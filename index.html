@@ -1,0 +1,1047 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080b12">
+
+<title>SOAIX—阿振后花园</title>
+<meta name="description" content="SOAIX — 阿振后花园，一个持续生长的数字空间。">
+
+<!-- SOAIX 专属网站图标 -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%238ba7ff'/%3E%3Cstop offset='1' stop-color='%2372e1e6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='3' y='3' width='58' height='58' rx='17' fill='%230d1423' stroke='url(%23g)' stroke-width='2'/%3E%3Cpath d='M43 19c-3-4-8-6-14-6-9 0-15 5-15 12 0 7 5 10 15 12 7 1 10 3 10 7 0 4-4 7-10 7-6 0-11-2-15-7' fill='none' stroke='url(%23g)' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='48' cy='16' r='3' fill='%2372e1e6'/%3E%3C/svg%3E">
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #080b12;
+  --text: #f3f6fc;
+  --muted: #8b95a8;
+  --line: rgba(160,180,220,.13);
+  --accent: #8ba7ff;
+  --cyan: #72e1e6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+  color: var(--text);
+
+  background:
+    radial-gradient(ellipse at 50% 25%, rgba(66,93,171,.17), transparent 45%),
+    radial-gradient(ellipse at 85% 65%, rgba(40,174,184,.07), transparent 35%),
+    var(--bg);
+
+  font-family: Inter, ui-sans-serif, system-ui,
+    -apple-system, BlinkMacSystemFont,
+    "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+}
+
+/* 科技网格背景 */
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+
+  opacity: .25;
+
+  background-image:
+    linear-gradient(rgba(150,170,210,.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(150,170,210,.055) 1px, transparent 1px);
+
+  background-size: 64px 64px;
+
+  mask-image: linear-gradient(to bottom, #000, transparent 90%);
+}
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  width: min(1160px, calc(100% - 64px));
+  min-height: 100vh;
+  margin: auto;
+}
+
+/* 顶部 */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 34px 0;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: .2em;
+  text-decoration: none;
+
+  text-shadow: 0 0 15px rgba(120,160,255,.25);
+}
+
+.mark {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+
+  border: 1px solid rgba(139,167,255,.6);
+  border-radius: 10px;
+
+  color: var(--cyan);
+  font-weight: 900;
+
+  box-shadow:
+    0 0 24px rgba(114,225,230,.15),
+    inset 0 0 16px rgba(139,167,255,.12);
+}
+
+.top-note {
+  color: #788398;
+  font-size: 11px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+/* 主视觉 */
+main {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  padding: 65px 0 75px;
+  text-align: center;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 30px;
+
+  color: #b9cbf5;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .28em;
+
+  text-shadow: 0 0 12px rgba(120,160,255,.35);
+}
+
+.eyebrow::before,
+.eyebrow::after {
+  width: 26px;
+  height: 1px;
+  content: "";
+  background: linear-gradient(90deg, transparent, #8ba7ff);
+}
+
+.eyebrow::after {
+  transform: rotate(180deg);
+}
+
+/* SOAIX 主标题 */
+h1 {
+  margin: 0;
+
+  font-size: clamp(70px, 12vw, 140px);
+  font-weight: 900;
+  line-height: .95;
+  letter-spacing: -.085em;
+
+  background: linear-gradient(
+    110deg,
+    #fff 0%,
+    #c5d5ff 22%,
+    #829eff 48%,
+    #72e1e6 75%,
+    #fff 100%
+  );
+
+  background-size: 250% auto;
+
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+
+  -webkit-text-stroke: 1px rgba(180,210,255,.12);
+
+  filter:
+    drop-shadow(0 0 12px rgba(120,160,255,.3))
+    drop-shadow(0 0 35px rgba(80,180,255,.2));
+
+  animation: soaixGlow 7s ease-in-out infinite;
+}
+
+@keyframes soaixGlow {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.headline {
+  margin: 30px 0 0;
+
+  color: #eaf2ff;
+  font-size: clamp(20px, 3vw, 28px);
+  font-weight: 800;
+  letter-spacing: .16em;
+
+  text-shadow:
+    0 0 8px rgba(170,200,255,.4),
+    0 0 20px rgba(110,150,255,.3),
+    0 0 45px rgba(70,160,255,.18);
+}
+
+.description {
+  margin: 20px auto 0;
+
+  color: #aab8d0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 2.1;
+
+  text-shadow: 0 0 12px rgba(120,160,255,.13);
+}
+
+/* 项目入口 */
+.project-link {
+  display: block;
+  width: min(100%, 430px);
+  margin-top: 52px;
+
+  color: inherit;
+  text-decoration: none;
+}
+
+.project {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+
+  padding: 18px 20px;
+
+  border: 1px solid var(--line);
+  border-radius: 16px;
+
+  background: linear-gradient(
+    135deg,
+    rgba(22,29,46,.85),
+    rgba(13,18,29,.78)
+  );
+
+  text-align: left;
+
+  box-shadow:
+    0 18px 70px rgba(0,0,0,.22),
+    inset 0 1px rgba(255,255,255,.035);
+
+  transition: .25s;
+}
+
+.project:hover {
+  transform: translateY(-4px);
+  border-color: rgba(139,167,255,.5);
+  box-shadow: 0 20px 70px rgba(80,130,255,.13);
+}
+
+.project-icon {
+  display: grid;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+
+  border: 1px solid rgba(114,225,230,.22);
+  border-radius: 13px;
+
+  color: var(--cyan);
+  background: rgba(80,190,200,.08);
+}
+
+.project-copy {
+  flex: 1;
+}
+
+.project-label {
+  display: block;
+  margin-bottom: 5px;
+
+  color: #77849d;
+  font-size: 10px;
+  letter-spacing: .17em;
+}
+
+.project-name {
+  display: block;
+  color: #f0f4fc;
+  font-size: 16px;
+  font-weight: 800;
+
+  text-shadow: 0 0 12px rgba(140,170,255,.2);
+}
+
+.project-sub {
+  display: block;
+  margin-top: 4px;
+  color: #8994a8;
+  font-size: 12px;
+}
+
+.arrow {
+  color: #a9baff;
+  font-size: 22px;
+  transition: .2s;
+}
+
+.project:hover .arrow {
+  transform: translateX(5px);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 26px;
+
+  color: #66748a;
+  font-size: 11px;
+  letter-spacing: .08em;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #70d8bd;
+  box-shadow: 0 0 10px rgba(112,216,189,.7);
+}
+
+/* =========================
+   留言建议模块
+========================= */
+
+.feedback-section {
+  width: min(100%, 760px);
+  margin: 0 auto 90px;
+  padding: 34px;
+
+  position: relative;
+  overflow: hidden;
+
+  border: 1px solid rgba(139,167,255,.17);
+  border-radius: 22px;
+
+  background: linear-gradient(
+    145deg,
+    rgba(19,27,44,.86),
+    rgba(10,15,25,.92)
+  );
+
+  box-shadow:
+    0 25px 80px rgba(0,0,0,.24),
+    inset 0 1px rgba(255,255,255,.035);
+}
+
+/* 卡片装饰光 */
+.feedback-section::before {
+  content: "";
+  position: absolute;
+  top: -130px;
+  right: -100px;
+
+  width: 260px;
+  height: 260px;
+
+  border-radius: 50%;
+
+  background: rgba(87,125,255,.12);
+  filter: blur(75px);
+
+  pointer-events: none;
+}
+
+.feedback-heading {
+  position: relative;
+  text-align: left;
+  margin-bottom: 28px;
+}
+
+.feedback-kicker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  color: var(--cyan);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .22em;
+}
+
+.feedback-kicker span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 12px var(--cyan);
+}
+
+.feedback-title {
+  margin: 14px 0 9px;
+
+  color: #edf3ff;
+  font-size: clamp(22px, 4vw, 30px);
+  font-weight: 800;
+  letter-spacing: .04em;
+
+  text-shadow: 0 0 20px rgba(120,160,255,.22);
+}
+
+.feedback-description {
+  margin: 0;
+
+  color: #8996ad;
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+/* 表单 */
+.feedback-form {
+  position: relative;
+  display: grid;
+  gap: 19px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  text-align: left;
+}
+
+.form-group label {
+  color: #aebbd2;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+
+.form-group label i {
+  color: #64738c;
+  font-style: normal;
+  font-weight: 400;
+}
+
+.form-control {
+  width: 100%;
+  min-width: 0;
+
+  padding: 13px 15px;
+
+  border: 1px solid rgba(150,175,220,.15);
+  border-radius: 10px;
+
+  outline: none;
+
+  color: #edf3ff;
+  background: rgba(5,10,19,.65);
+
+  font: inherit;
+  font-size: 13px;
+
+  transition: .2s;
+}
+
+.form-control::placeholder {
+  color: #58657b;
+}
+
+.form-control:focus {
+  border-color: rgba(114,190,255,.65);
+
+  box-shadow:
+    0 0 0 3px rgba(100,145,255,.09),
+    0 0 22px rgba(100,145,255,.08);
+}
+
+select.form-control {
+  cursor: pointer;
+}
+
+select.form-control option {
+  color: #fff;
+  background: #111827;
+}
+
+textarea.form-control {
+  min-height: 135px;
+  resize: vertical;
+  line-height: 1.8;
+}
+
+/* 隐藏的反垃圾字段 */
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* 提交按钮 */
+.submit-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  width: 100%;
+  min-height: 48px;
+  margin-top: 2px;
+
+  border: 1px solid rgba(139,167,255,.5);
+  border-radius: 11px;
+
+  color: #07111c;
+
+  background: linear-gradient(
+    105deg,
+    #a8baff,
+    #72e1e6
+  );
+
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: .08em;
+
+  cursor: pointer;
+
+  box-shadow: 0 8px 28px rgba(90,160,255,.16);
+
+  transition: .25s;
+}
+
+.submit-btn:hover {
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 12px 35px rgba(90,160,255,.3),
+    0 0 25px rgba(114,225,230,.15);
+}
+
+.submit-btn:disabled {
+  opacity: .55;
+  cursor: wait;
+  transform: none;
+}
+
+.form-tip {
+  margin: 0;
+  color: #65738a;
+  font-size: 11px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+/* 提交反馈状态 */
+.form-message {
+  display: none;
+  padding: 12px 14px;
+
+  border-radius: 9px;
+
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.form-message.success {
+  display: block;
+  color: #8ce6c7;
+  border: 1px solid rgba(112,216,189,.25);
+  background: rgba(112,216,189,.07);
+}
+
+.form-message.error {
+  display: block;
+  color: #ffaaaa;
+  border: 1px solid rgba(255,120,120,.25);
+  background: rgba(255,120,120,.07);
+}
+
+/* 页脚 */
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  padding: 24px 0 30px;
+
+  border-top: 1px solid rgba(160,180,220,.1);
+
+  color: #5f6b80;
+  font-size: 10px;
+  letter-spacing: .16em;
+}
+
+.footer-right {
+  color: #748198;
+}
+
+/* 手机适配 */
+@media (max-width: 600px) {
+  .shell {
+    width: calc(100% - 40px);
+  }
+
+  header {
+    padding: 25px 0;
+  }
+
+  .top-note {
+    font-size: 9px;
+    letter-spacing: .1em;
+  }
+
+  main {
+    padding: 55px 0 65px;
+  }
+
+  .description {
+    font-size: 13px;
+  }
+
+  .project-link {
+    margin-top: 40px;
+  }
+
+  .feedback-section {
+    margin-bottom: 60px;
+    padding: 23px 18px;
+    border-radius: 17px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  footer {
+    font-size: 9px;
+    letter-spacing: .1em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="shell">
+
+  <!-- 顶部品牌 -->
+  <header>
+    <a class="brand" href="/" aria-label="SOAIX 首页">
+      <span class="mark">S</span>
+      <span>SOAIX</span>
+    </a>
+
+    <span class="top-note">
+      Independent digital space
+    </span>
+  </header>
+
+
+  <!-- 首页主视觉 -->
+  <main>
+
+    <div class="eyebrow">
+      A SPACE FOR NEW POSSIBILITIES
+    </div>
+
+    <h1>SOAIX</h1>
+
+    <p class="headline">
+      连接想法，探索可能。
+    </p>
+
+    <p class="description">
+      一个持续生长的数字空间。<br>
+      从一个想法开始，让有趣的产品与体验在这里发生。
+    </p>
+
+
+    <!-- PROJECT ONCE -->
+    <a
+      class="project-link"
+      href="https://once.soaix.com"
+      aria-label="进入 PROJECT ONCE"
+    >
+
+      <section class="project">
+
+        <span class="project-icon">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M4 12h16M13 5l7 7-7 7"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </span>
+
+        <span class="project-copy">
+
+          <span class="project-label">
+            FEATURED PROJECT
+          </span>
+
+          <span class="project-name">
+            PROJECT ONCE
+          </span>
+
+          <span class="project-sub">
+            一次相遇，一段真实的连接
+          </span>
+
+        </span>
+
+        <span class="arrow">↗</span>
+
+      </section>
+
+    </a>
+
+
+    <div class="status">
+      <span class="dot"></span>
+      SOAIX 主站已上线 · 持续构建中
+    </div>
+
+  </main>
+
+
+  <!-- 留言与建议模块 -->
+  <section class="feedback-section" id="feedback">
+
+    <div class="feedback-heading">
+
+      <div class="feedback-kicker">
+        <span></span>
+        OPEN TO IDEAS
+      </div>
+
+      <h2 class="feedback-title">
+        留下你的想法。
+      </h2>
+
+      <p class="feedback-description">
+        每一个想法，都可能让 SOAIX 变得更好。<br>
+        无论是功能建议、体验反馈，还是新的创意，都欢迎告诉我。
+      </p>
+
+    </div>
+
+
+    <form class="feedback-form" id="feedbackForm">
+
+      <!-- 反垃圾隐藏字段 -->
+      <div class="honeypot" aria-hidden="true">
+        <label>
+          请勿填写
+          <input type="text" name="_honey" tabindex="-1" autocomplete="off">
+        </label>
+      </div>
+
+      <div class="form-row">
+
+        <div class="form-group">
+
+          <label for="nickname">
+            怎么称呼你？ <i>（选填）</i>
+          </label>
+
+          <input
+            class="form-control"
+            id="nickname"
+            name="昵称"
+            type="text"
+            maxlength="40"
+            placeholder="留下你的昵称"
+          >
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="email">
+            联系方式 <i>（选填）</i>
+          </label>
+
+          <input
+            class="form-control"
+            id="email"
+            name="联系方式"
+            type="text"
+            maxlength="100"
+            placeholder="邮箱或其他联系方式"
+          >
+
+        </div>
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label for="category">
+          你想分享什么？
+        </label>
+
+        <select
+          class="form-control"
+          id="category"
+          name="留言类型"
+          required
+        >
+
+          <option value="" disabled selected>
+            选择留言类型
+          </option>
+
+          <option value="功能开发建议">
+            功能开发建议
+          </option>
+
+          <option value="网站体验反馈">
+            网站体验反馈
+          </option>
+
+          <option value="BUG问题反馈">
+            BUG / 问题反馈
+          </option>
+
+          <option value="新项目创意">
+            新项目创意
+          </option>
+
+          <option value="其他留言">
+            其他留言
+          </option>
+
+        </select>
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label for="content">
+          留言内容
+        </label>
+
+        <textarea
+          class="form-control"
+          id="content"
+          name="留言内容"
+          required
+          minlength="3"
+          maxlength="2000"
+          placeholder="告诉我你的想法、建议，或者你希望 SOAIX 未来增加什么功能……"
+        ></textarea>
+
+      </div>
+
+
+      <div
+        class="form-message"
+        id="formMessage"
+        role="status"
+        aria-live="polite"
+      ></div>
+
+
+      <button
+        type="submit"
+        class="submit-btn"
+        id="submitBtn"
+      >
+
+        <span>提交我的想法</span>
+        <span>↗</span>
+
+      </button>
+
+
+      <p class="form-tip">
+        你的建议将用于 SOAIX 后续产品优化与功能开发。
+      </p>
+
+    </form>
+
+  </section>
+
+
+  <!-- 页脚 -->
+  <footer>
+
+    <span>© 2026 SOAIX</span>
+
+    <span class="footer-right">
+      SOAIX · DIGITAL SPACE
+    </span>
+
+  </footer>
+
+</div>
+
+
+<!-- 留言提交逻辑 -->
+<script>
+
+const feedbackForm = document.getElementById("feedbackForm");
+const submitBtn = document.getElementById("submitBtn");
+const formMessage = document.getElementById("formMessage");
+
+/*
+  重要：
+  将下面的 YOUR_EMAIL@example.com
+  替换成你真正接收留言的邮箱。
+
+  使用 FormSubmit 邮件服务。
+  首次提交后，需要到邮箱完成验证。
+*/
+
+const FEEDBACK_EMAIL = "admin@soaix.com";
+
+feedbackForm.addEventListener("submit", async function(event) {
+
+  event.preventDefault();
+
+  formMessage.className = "form-message";
+  formMessage.textContent = "";
+
+  if (!feedbackForm.reportValidity()) {
+    return;
+  }
+
+  // 检查反垃圾字段
+  const honeypot = feedbackForm.querySelector('[name="_honey"]');
+
+  if (honeypot.value) {
+    return;
+  }
+
+  if (
+    FEEDBACK_EMAIL === "YOUR_EMAIL@example.com" ||
+    !FEEDBACK_EMAIL.includes("@")
+  ) {
+
+    formMessage.textContent =
+      "留言系统尚未配置，请联系网站管理员。";
+
+    formMessage.className = "form-message error";
+
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.querySelector("span").textContent = "正在提交...";
+
+  const formData = new FormData(feedbackForm);
+
+  formData.delete("_honey");
+
+  formData.append(
+    "_subject",
+    "SOAIX 网站收到一条新留言"
+  );
+
+  const data = Object.fromEntries(formData.entries());
+
+  try {
+
+    const response = await fetch(
+      "https://formsubmit.co/ajax/" + encodeURIComponent(FEEDBACK_EMAIL),
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify(data)
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || result.success !== "true" && result.success !== true) {
+      throw new Error("提交失败");
+    }
+
+    formMessage.textContent =
+      "感谢你的留言！你的想法已经成功提交，感谢参与 SOAIX 的建设。";
+
+    formMessage.className = "form-message success";
+
+    feedbackForm.reset();
+
+  } catch (error) {
+
+    formMessage.textContent =
+      "提交暂时没有成功，请检查网络后重试。";
+
+    formMessage.className = "form-message error";
+
+  } finally {
+
+    submitBtn.disabled = false;
+
+    submitBtn.querySelector("span").textContent =
+      "提交我的想法";
+
+  }
+
+});
+
+</script>
+
+</body>
+</html>
