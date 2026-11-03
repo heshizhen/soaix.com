@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SOAIX — 极简科技与未来视界</title>
+    <title>SOAIX — 阿振后花园</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -20,7 +20,6 @@
             border: 1px solid rgba(255, 255, 255, 0.08);
             transition: transform 0.3s ease, border-color 0.3s ease;
         }
-        /* 鼠标悬停时平滑上浮 */
         .glass-card:hover {
             transform: translateY(-4px);
             border-color: rgba(41, 151, 255, 0.3);
@@ -154,10 +153,10 @@
 
         <!-- 吉祥物与运行状态区 -->
         <section id="stats" class="mb-24 grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
-            <!-- 吉祥物展示卡片 (使用真实 Twitter 图片地址) -->
+            <!-- 吉祥物展示卡片 (使用本地 image/奶娃.jpg) -->
             <div class="glass-card rounded-3xl p-8 text-center flex flex-col items-center justify-between min-h-[300px]">
-                <div class="w-32 h-32 mb-4 mascot-float relative mx-auto rounded-2xl overflow-hidden border border-white/10 shadow-lg">
-                    <img src="https://pbs.twimg.com/media/HFeSpIYWAAAQscM.jpg" alt="SOAIX 吉祥物" class="w-full h-full object-cover">
+                <div class="w-32 h-32 mb-4 mascot-float relative mx-auto rounded-2xl overflow-hidden border border-white/10 shadow-lg bg-slate-900">
+                    <img src="./image/奶娃.jpg" alt="SOAIX 吉祥物" class="w-full h-full object-cover">
                 </div>
                 <div>
                     <h4 class="text-sm font-bold text-white mb-1">“时刻在线陪伴”</h4>
