@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>奶龙五子棋 — SOAIX</title>
-<meta name="description" content="和奶龙下五子棋：你执黑子，奶龙的棋子就是它自己。15×15 标准棋盘，先连成五子者胜，免费免登录，手机电脑都能玩。">
+<meta name="description" content="奶龙五子棋：挑战奶龙 AI，或进入在线匹配池与真人对弈。一方执黑子，另一方棋子是圆滚滚的奶龙。15×15 标准棋盘，免费免登录。">
 <meta name="theme-color" content="#fbfaf7">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111111'/%3E%3Ctext x='32' y='43' font-size='34' font-family='Arial,sans-serif' font-weight='700' fill='%23f5c542' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
 <style>
@@ -104,6 +104,28 @@
   .foot-links{display:flex;gap:28px;font-size:13.5px;color:var(--muted)}
   .foot-links a:hover{color:var(--ink)}
 
+  .seg.three{grid-template-columns:repeat(3,1fr)}
+  .online-status{font-size:14px;color:var(--muted);margin-bottom:14px;min-height:44px}
+  .online-status b{color:var(--ink)}
+  .online-meta{display:flex;gap:18px;font-size:12.5px;color:var(--faint);margin-bottom:14px;font-variant-numeric:tabular-nums}
+  .searching-avatar{animation:bounce 1s ease-in-out infinite}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  .bubble{transition:transform .18s ease}
+  .bubble.pop{transform:scale(1.03)}
+  .panel{animation:fadeUp .45s ease both}
+  .side .panel:nth-child(2){animation-delay:.05s}
+  .side .panel:nth-child(3){animation-delay:.1s}
+  .side .panel:nth-child(4){animation-delay:.15s}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .board-card{box-shadow:0 18px 44px rgba(90,65,20,.08)}
+  .win-card{animation:winPop .38s cubic-bezier(.2,1.4,.4,1) both}
+  @keyframes winPop{from{opacity:0;transform:scale(.86) translateY(14px)}to{opacity:1;transform:none}}
+  .timer-track{height:5px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 6px 2px;display:none}
+  .timer-fill{height:100%;background:linear-gradient(90deg,var(--yellow),#e8a812);border-radius:99px;transition:width .25s linear}
+  .timer-fill.urgent{background:#d64541}
+  .hidden{display:none !important}
+  @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+
   @media (max-width:1020px){
     .game-grid{grid-template-columns:minmax(0,640px)}
     .side{width:100%}
@@ -135,7 +157,7 @@
   <div class="wrap hero">
     <span class="eyebrow">SOAIX 小游戏</span>
     <h1><span class="hl">奶龙五子棋</span></h1>
-    <p class="hero-sub">你执<b>黑子</b>，奶龙的棋子就是<b>它自己</b>——圆滚滚一颗，摆满棋盘全是奶龙。规则还是老规矩：15×15 棋盘，先连成五子者胜。</p>
+    <p class="hero-sub">挑战奶龙 AI，或者进入<b>在线匹配池</b>和真人对弈——一方执黑子，另一方的棋子是圆滚滚的<b>奶龙本龙</b>。15×15 棋盘，先连成五子者胜。</p>
   </div>
 
   <div class="wrap game-grid">
@@ -155,12 +177,13 @@
         <span class="turn"><span class="piece-dot piece-black" id="turnDot"></span><span id="turnText">轮到你落子</span></span>
         <span class="move-count" id="moveCount">第 1 手</span>
       </div>
+      <div class="timer-track" id="timerTrack"><div class="timer-fill" id="timerFill"></div></div>
     </section>
 
     <aside class="side">
       <section class="panel" aria-label="奶龙说">
         <div class="nailong-box">
-          <img class="nailong-avatar" src="../image/奶娃.jpg" alt="奶龙头像">
+          <img class="nailong-avatar" id="nailongAvatar" src="../image/奶娃.jpg" alt="奶龙头像">
           <div class="bubble"><b>奶龙说</b><span id="speech">来吧来吧，我先说好，输了不许捏我肚子。</span></div>
         </div>
       </section>
@@ -175,17 +198,28 @@
 
       <section class="panel" aria-label="游戏设置">
         <h2>模式</h2>
-        <div class="seg two" id="modeSeg">
+        <div class="seg three" id="modeSeg">
           <button type="button" data-mode="ai" class="on">挑战奶龙</button>
+          <button type="button" data-mode="online">在线匹配</button>
           <button type="button" data-mode="pvp">双人对弈</button>
         </div>
+        <div id="onlineBox" class="hidden">
+          <p class="online-status" id="onlineStatus">进入匹配池，随机匹配一位在线玩家。匿名对弈，不用注册。</p>
+          <div class="online-meta"><span id="onlineCount">在线 —</span><span id="waitingCount">匹配池 —</span><span id="searchTime"></span></div>
+          <div class="actions">
+            <button type="button" class="btn btn-dark" id="matchBtn">开始匹配</button>
+            <button type="button" class="btn btn-light" id="resignBtn" disabled>认输</button>
+          </div>
+        </div>
+        <div id="levelBox">
         <h2>奶龙智商</h2>
         <div class="seg" id="levelSeg">
           <button type="button" data-level="easy">呆萌</button>
           <button type="button" data-level="normal" class="on">正常</button>
           <button type="button" data-level="hard">认真</button>
         </div>
-        <div class="actions">
+        </div>
+        <div class="actions" id="localActions">
           <button type="button" class="btn btn-dark" id="restartBtn">重新开局</button>
           <button type="button" class="btn btn-light" id="undoBtn">悔棋</button>
         </div>
@@ -198,6 +232,7 @@
           <li>横、竖、斜任意方向先连成五子获胜。</li>
           <li>奶龙子就是奶龙本龙，圆的，放心。</li>
           <li>悔棋可以撤回一轮，奶龙大度，不计较。</li>
+          <li>在线匹配每步限时 90 秒，超时判负；断线 20 秒内可重连。</li>
         </ul>
       </section>
     </aside>
@@ -223,6 +258,14 @@
 
   var board, history, current, gameOver, winLine, hover, aiThinking;
   var mode = "ai", level = "normal";
+  var pieceAnim = {};       // "x,y" -> 落子动画开始时间
+  var confetti = [];        // 胜利彩带粒子
+  var rafId = null;
+  var online = {
+    ws: null, connected: false, searching: false, matched: false,
+    myColor: 0, myName: "", opponentName: "", deadline: 0,
+    searchStart: 0, searchTimer: null, over: false
+  };
   var scores = { you: 0, draw: 0, nailong: 0 };
   try {
     var saved = JSON.parse(localStorage.getItem("soaix-gomoku-scores") || "null");
@@ -290,6 +333,16 @@
       "悔棋？行吧，奶龙大度，就当没看见。",
       "撤回就撤回，反正我肚子大，装得下。"
     ],
+    onlineWait: [
+      "已经在匹配池里啦，奶龙帮你盯着门口。",
+      "等一位有缘人……顺便活动一下肚子。",
+      "匹配中，奶龙先热个身，扭一扭。"
+    ],
+    onlineMatched: [
+      "匹配成功！奶龙裁判就位，双方请落子。",
+      "对手来了！奶龙搬好小板凳围观。",
+      "开局！记住，输了不许捏裁判肚子。"
+    ],
     pvp: [
       "双人模式！我当裁判，谁赢了请我吃奶酪。",
       "你们下，我围观。黑子先行哦。"
@@ -297,7 +350,14 @@
   };
 
   function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-  function say(text) { document.getElementById("speech").textContent = text; }
+  function say(text) {
+    var el = document.getElementById("speech");
+    el.textContent = text;
+    var bubble = el.parentElement;
+    bubble.classList.remove("pop");
+    void bubble.offsetWidth;
+    bubble.classList.add("pop");
+  }
   function sayFrom(key) { say(pick(LINES[key])); }
 
   function reset(keepSpeech) {
@@ -309,6 +369,8 @@
     winLine = null;
     hover = null;
     aiThinking = false;
+    pieceAnim = {};
+    confetti = [];
     document.getElementById("winBanner").classList.remove("show");
     if (!keepSpeech) sayFrom(mode === "pvp" ? "pvp" : "start");
     updateBar();
@@ -320,12 +382,17 @@
     var text = document.getElementById("turnText");
     if (gameOver) {
       text.textContent = "本局结束";
+    } else if (mode === "online") {
+      if (!online.matched) text.textContent = online.searching ? "匹配中，奶龙在帮你找对手…" : "点击「开始匹配」进入匹配池";
+      else if (current === online.myColor) text.textContent = "轮到你落子（" + (online.myColor === BLACK ? "黑子" : "奶龙子") + "）";
+      else text.textContent = "等待 " + online.opponentName + " 落子…";
     } else if (mode === "ai") {
       text.textContent = current === BLACK ? "轮到你落子（黑子）" : "奶龙思考中…";
     } else {
       text.textContent = current === BLACK ? "黑子落子" : "奶龙子落子";
     }
-    dot.className = "piece-dot " + (current === BLACK ? "piece-black" : "piece-nailong");
+    var dotWho = mode === "online" && online.matched ? current : current;
+    dot.className = "piece-dot " + (dotWho === BLACK ? "piece-black" : "piece-nailong");
     document.getElementById("moveCount").textContent = "第 " + (history.length + 1) + " 手";
     document.getElementById("scoreYou").textContent = scores.you;
     document.getElementById("scoreDraw").textContent = scores.draw;
@@ -369,7 +436,9 @@
       });
     });
 
-    if (hover && !gameOver && board[hover[1]][hover[0]] === EMPTY && !(mode === "ai" && current !== BLACK)) {
+    if (hover && !gameOver && board[hover[1]][hover[0]] === EMPTY &&
+        !(mode === "ai" && current !== BLACK) &&
+        !(mode === "online" && (!online.matched || current !== online.myColor))) {
       drawPiece(hover[0], hover[1], current, g, 0.45);
     }
 
@@ -387,6 +456,7 @@
       ctx.beginPath(); ctx.arc(lc[0], lc[1], g.cell * 0.16, 0, Math.PI * 2); ctx.stroke();
     }
 
+    drawConfetti(g);
     if (winLine) {
       var a = xy(winLine[0][0], winLine[0][1], g);
       var b = xy(winLine[1][0], winLine[1][1], g);
@@ -407,9 +477,19 @@
     ctx.closePath();
   }
 
+  function easeOutBack(t) {
+    var c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  }
   function drawPiece(x, y, who, g, alpha) {
     var c = xy(x, y, g);
     var r = g.cell * 0.46;
+    var started = pieceAnim[x + "," + y];
+    if (started) {
+      var t = Math.min(1, (performance.now() - started) / 260);
+      r *= 0.3 + 0.7 * easeOutBack(t);
+      if (t >= 1) delete pieceAnim[x + "," + y];
+    }
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.shadowColor = "rgba(80,55,15,.35)";
@@ -442,6 +522,42 @@
     ctx.restore();
   }
 
+  function ensureAnimLoop() {
+    if (rafId) return;
+    var step = function () {
+      rafId = null;
+      draw();
+      if (Object.keys(pieceAnim).length || confetti.length) rafId = requestAnimationFrame(step);
+    };
+    rafId = requestAnimationFrame(step);
+  }
+  function launchConfetti() {
+    var colors = ["#f5c542", "#1a9e54", "#d64541", "#4a90d9", "#f2a65a"];
+    for (var i = 0; i < 90; i++) {
+      confetti.push({
+        x: Math.random(), y: -0.05 - Math.random() * 0.25,
+        vx: (Math.random() - 0.5) * 0.0016, vy: 0.0022 + Math.random() * 0.003,
+        size: 0.008 + Math.random() * 0.012, rot: Math.random() * Math.PI,
+        vr: (Math.random() - 0.5) * 0.2, color: colors[i % colors.length]
+      });
+    }
+    ensureAnimLoop();
+  }
+  function drawConfetti(g) {
+    if (!confetti.length) return;
+    confetti = confetti.filter(function (c) { return c.y < 1.05; });
+    confetti.forEach(function (c) {
+      c.x += c.vx; c.y += c.vy; c.rot += c.vr;
+      ctx.save();
+      ctx.translate(c.x * g.w, c.y * g.w);
+      ctx.rotate(c.rot);
+      ctx.fillStyle = c.color;
+      var s = c.size * g.w;
+      ctx.fillRect(-s / 2, -s / 4, s, s / 2);
+      ctx.restore();
+    });
+  }
+
   /* ---------- 规则 ---------- */
   function checkWin(x, y, who) {
     for (var d = 0; d < DIRS.length; d++) {
@@ -466,6 +582,8 @@
   function place(x, y, who) {
     board[y][x] = who;
     history.push([x, y, who]);
+    pieceAnim[x + "," + y] = performance.now();
+    ensureAnimLoop();
     pop(who === NAILONG ? 520 : 380);
     var line = checkWin(x, y, who);
     if (line) {
@@ -507,6 +625,7 @@
       text.textContent = pick(LINES.win);
       say(text.textContent);
     }
+    if (who !== EMPTY) launchConfetti();
     try { localStorage.setItem("soaix-gomoku-scores", JSON.stringify(scores)); } catch (e) {}
     setTimeout(function () {
       document.getElementById("winBanner").classList.add("show");
@@ -636,6 +755,11 @@
     if (mode === "ai" && current !== BLACK) return;
     var cell = eventCell(e);
     if (!cell || board[cell[1]][cell[0]] !== EMPTY) return;
+    if (mode === "online") {
+      if (!online.matched || current !== online.myColor) return;
+      wsSend({ type: "move", x: cell[0], y: cell[1] });
+      return;
+    }
     var threatBefore = pointScore(cell[0], cell[1], BLACK);
     place(cell[0], cell[1], current);
     if (gameOver) return;
@@ -665,7 +789,24 @@
       fn(btn.dataset[attr]);
     });
   }
-  bindSeg("modeSeg", "mode", function (v) { mode = v; reset(false); });
+  bindSeg("modeSeg", "mode", function (v) {
+    var prev = mode;
+    mode = v;
+    document.getElementById("onlineBox").classList.toggle("hidden", v !== "online");
+    document.getElementById("levelBox").classList.toggle("hidden", v !== "ai");
+    document.getElementById("localActions").classList.toggle("hidden", v === "online");
+    document.getElementById("timerTrack").style.display = v === "online" ? "block" : "none";
+    if (prev === "online" && v !== "online") {
+      wsSend({ type: "leave" });
+      online.matched = false; online.searching = false;
+      stopSearchUi();
+    }
+    reset(false);
+    if (v === "online") {
+      say("在线匹配模式！点「开始匹配」，奶龙帮你找对手。");
+      connectOnline();
+    }
+  });
   bindSeg("levelSeg", "level", function (v) {
     level = v;
     say(v === "easy" ? "呆萌模式？我可能会下着下着去想奶酪。" :
@@ -674,7 +815,15 @@
   });
 
   document.getElementById("restartBtn").addEventListener("click", function () { reset(false); });
-  document.getElementById("againBtn").addEventListener("click", function () { reset(false); });
+  document.getElementById("againBtn").addEventListener("click", function () {
+    if (mode === "online" && online.matched) {
+      wsSend({ type: "rematch" });
+      document.getElementById("winText").textContent = "已发送再来一局，等待对方同意…";
+      say("奶龙已经把再来一局的邀请递过去了。");
+      return;
+    }
+    reset(false);
+  });
   document.getElementById("undoBtn").addEventListener("click", function () {
     if (!history.length || aiThinking) return;
     var steps = mode === "ai" ? Math.min(2, history.length) : 1;
@@ -691,6 +840,198 @@
     updateBar();
     draw();
   });
+
+  /* ---------- 在线匹配 ---------- */
+  var WS_URL = "wss://once.soaix.com/gomoku-ws";
+  function wsSend(obj) {
+    if (online.ws && online.ws.readyState === 1) online.ws.send(JSON.stringify(obj));
+  }
+  function setOnlineStatus(html) { document.getElementById("onlineStatus").innerHTML = html; }
+  function stopSearchUi() {
+    clearInterval(online.searchTimer);
+    document.getElementById("searchTime").textContent = "";
+    document.getElementById("nailongAvatar").classList.remove("searching-avatar");
+    var btn = document.getElementById("matchBtn");
+    btn.textContent = online.matched ? "退出对局" : "开始匹配";
+    document.getElementById("resignBtn").disabled = !(online.matched && !gameOver);
+  }
+  function connectOnline() {
+    if (online.ws && (online.ws.readyState === 0 || online.ws.readyState === 1)) return;
+    setOnlineStatus("正在连接匹配服务器…");
+    var ws = new WebSocket(WS_URL);
+    online.ws = ws;
+    ws.onopen = function () {
+      online.connected = true;
+      var token = null;
+      try { token = localStorage.getItem("soaix-gomoku-token"); } catch (e) {}
+      wsSend({ type: "hello", token: token || undefined });
+    };
+    ws.onmessage = function (e) {
+      var msg;
+      try { msg = JSON.parse(e.data); } catch (err) { return; }
+      handleOnlineMessage(msg);
+    };
+    ws.onclose = function () {
+      online.connected = false;
+      if (mode === "online") {
+        setOnlineStatus("连接已断开，奶龙正在帮你重连…");
+        setTimeout(function () { if (mode === "online") connectOnline(); }, 2500);
+      }
+    };
+    ws.onerror = function () { try { ws.close(); } catch (e) {} };
+  }
+  function handleOnlineMessage(msg) {
+    switch (msg.type) {
+      case "hello":
+        online.myName = msg.name;
+        try { localStorage.setItem("soaix-gomoku-token", msg.token); } catch (e) {}
+        if (!online.matched && !online.searching) {
+          setOnlineStatus("已连接，你是 <b>" + msg.name + "</b>。进入匹配池，随机匹配一位在线玩家。");
+        }
+        updateOnlineCounts(msg);
+        break;
+      case "stats":
+        updateOnlineCounts(msg);
+        break;
+      case "queued":
+        setOnlineStatus("匹配中…你在匹配池第 <b>" + msg.position + "</b> 位，奶龙盯着门口呢。");
+        break;
+      case "cancelled":
+        online.searching = false;
+        stopSearchUi();
+        setOnlineStatus("已取消匹配。想玩的时候再点「开始匹配」。");
+        say("不匹配啦？奶龙把小板凳收起来。");
+        break;
+      case "matched":
+        online.searching = false;
+        online.matched = true;
+        online.over = false;
+        online.myColor = msg.you;
+        online.opponentName = msg.opponent.name;
+        online.deadline = msg.deadline || 0;
+        board = msg.board;
+        history = msg.history || [];
+        current = msg.turn;
+        gameOver = !!msg.over;
+        winLine = null;
+        pieceAnim = {};
+        document.getElementById("winBanner").classList.remove("show");
+        stopSearchUi();
+        setOnlineStatus("对手：<b>" + online.opponentName + "</b> · 你执" +
+          (online.myColor === BLACK ? "<b>黑子</b>，先行" : "<b>奶龙子</b>，后行") + "。每步限时 90 秒。");
+        sayFrom("onlineMatched");
+        updateBar();
+        draw();
+        break;
+      case "move":
+        online.deadline = msg.deadline || 0;
+        if (board[msg.y][msg.x] === EMPTY) {
+          board[msg.y][msg.x] = msg.who;
+          history.push([msg.x, msg.y, msg.who]);
+          pieceAnim[msg.x + "," + msg.y] = performance.now();
+          ensureAnimLoop();
+          pop(msg.who === NAILONG ? 520 : 380);
+        }
+        current = msg.turn;
+        if (msg.who !== online.myColor && !gameOver) {
+          say(pick(["对方落子了，奶龙裁判看得很清楚。", "轮到你啦，肚子借你一点灵感。", "对方这步有点意思，你怎么接？"]));
+        }
+        updateBar();
+        draw();
+        break;
+      case "gameover":
+        online.over = true;
+        gameOver = true;
+        winLine = msg.line || null;
+        finishOnline(msg.winner, msg.reason);
+        updateBar();
+        draw();
+        break;
+      case "rematch_request":
+        say("对方想再来一局！点结算卡片上的「再来一局」就开新局。");
+        document.getElementById("winText").textContent = "对方想再来一局，点下面按钮同意。";
+        break;
+      case "opponent_away":
+        say("对方掉线了，奶龙给他 20 秒爬回来。");
+        setOnlineStatus("对手 <b>" + online.opponentName + "</b> 断线中，20 秒内未重连将判负。");
+        break;
+      case "opponent_back":
+        say("对方回来了，比赛继续！");
+        break;
+      case "error":
+        say("奶龙裁判吹哨：" + msg.message);
+        break;
+    }
+  }
+  function updateOnlineCounts(msg) {
+    if (typeof msg.online === "number") document.getElementById("onlineCount").textContent = "在线 " + msg.online + " 人";
+    if (typeof msg.waiting === "number") document.getElementById("waitingCount").textContent = "匹配池 " + msg.waiting + " 人";
+  }
+  function finishOnline(winner, reason) {
+    var title = document.getElementById("winTitle");
+    var text = document.getElementById("winText");
+    var reasonText = { five: "五子连珠！", resign: "对方认输。", timeout: "对方超时。", disconnect: "对方断线超时。", left: "对方离开了对局。", draw: "棋盘下满了。" }[reason] || "";
+    if (winner === 0) {
+      scores.draw++;
+      title.textContent = "平局";
+      text.textContent = reasonText + "奶龙裁判宣布：势均力敌。";
+    } else if (winner === online.myColor) {
+      scores.you++;
+      title.textContent = "你赢啦";
+      text.textContent = reasonText + "奶龙裁判为你鼓掌，肚子都跟着抖。";
+      launchConfetti();
+    } else {
+      scores.nailong++;
+      title.textContent = "对方获胜";
+      text.textContent = reasonText + "别灰心，奶龙陪你再来一局。";
+    }
+    say(text.textContent);
+    try { localStorage.setItem("soaix-gomoku-scores", JSON.stringify(scores)); } catch (e) {}
+    document.getElementById("resignBtn").disabled = true;
+    setTimeout(function () { document.getElementById("winBanner").classList.add("show"); }, 650);
+  }
+  document.getElementById("matchBtn").addEventListener("click", function () {
+    if (online.matched) {
+      wsSend({ type: "leave" });
+      online.matched = false;
+      reset(true);
+      stopSearchUi();
+      setOnlineStatus("已退出对局。想玩的时候再点「开始匹配」。");
+      say("退出啦，奶龙把棋盘擦干净等下一位。");
+      return;
+    }
+    if (online.searching) { wsSend({ type: "cancel" }); return; }
+    connectOnline();
+    var tryQueue = function () {
+      if (online.ws && online.ws.readyState === 1) {
+        online.searching = true;
+        online.searchStart = Date.now();
+        wsSend({ type: "queue" });
+        document.getElementById("matchBtn").textContent = "取消匹配";
+        document.getElementById("nailongAvatar").classList.add("searching-avatar");
+        sayFrom("onlineWait");
+        clearInterval(online.searchTimer);
+        online.searchTimer = setInterval(function () {
+          var sec = Math.floor((Date.now() - online.searchStart) / 1000);
+          document.getElementById("searchTime").textContent = "已等待 " + sec + " 秒";
+        }, 500);
+      } else {
+        setTimeout(tryQueue, 400);
+      }
+    };
+    tryQueue();
+  });
+  document.getElementById("resignBtn").addEventListener("click", function () {
+    if (online.matched && !gameOver) wsSend({ type: "resign" });
+  });
+  // 回合计时条
+  setInterval(function () {
+    if (mode !== "online" || !online.matched || gameOver || !online.deadline) return;
+    var remain = Math.max(0, online.deadline - Date.now());
+    var fill = document.getElementById("timerFill");
+    fill.style.width = (remain / 90000 * 100) + "%";
+    fill.classList.toggle("urgent", remain < 15000);
+  }, 250);
 
   function resize() {
     var size = Math.min(canvas.parentElement.clientWidth, 640);
