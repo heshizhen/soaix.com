@@ -1,295 +1,426 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SOAIX — 阿振后花园</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-            background-color: #030712;
-            color: #f3f4f6;
-            overflow-x: hidden;
-        }
-        .glass-card {
-            background: rgba(15, 23, 42, 0.6);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            transition: transform 0.3s ease, border-color 0.3s ease;
-        }
-        .glass-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(41, 151, 255, 0.3);
-        }
-        @keyframes floatMascot {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-6px); }
-        }
-        .mascot-float {
-            animation: floatMascot 4s ease-in-out infinite;
-        }
-        .gradient-text {
-            background: linear-gradient(135deg, #60a5fa 0%, #2997ff 50%, #818cf8 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOAIX — 阿振后花园</title>
+<meta name="description" content="SOAIX 核心生态门户，收录正在运行与筹备中的独立项目：PROJECT ONCE（一晤）匿名匹配社交、AI 智能工具箱。">
+<meta name="theme-color" content="#fbfaf7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111111'/%3E%3Ctext x='32' y='43' font-size='34' font-family='Arial,sans-serif' font-weight='700' fill='%23f5c542' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#fbfaf7;
+    --surface:#ffffff;
+    --ink:#161513;
+    --muted:#6f6a61;
+    --faint:#9a958a;
+    --line:#e8e3d9;
+    --accent:#111111;
+    --yellow:#f5c542;
+    --yellow-soft:#fdf3d7;
+    --green:#1a9e54;
+    --green-soft:#e7f6ec;
+    --radius:20px;
+    --max:1120px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei","Segoe UI",Roboto,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  ::selection{background:var(--yellow);color:var(--ink)}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+
+  /* ---------- 顶部导航 ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(251,250,247,.86);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{height:64px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.14em;font-size:16px}
+  .brand-mark{
+    width:30px;height:30px;border-radius:9px;background:var(--ink);color:var(--yellow);
+    display:flex;align-items:center;justify-content:center;font-size:16px;letter-spacing:0;
+  }
+  .nav-links{display:flex;gap:32px;font-size:14px;color:var(--muted)}
+  .nav-links a{transition:color .2s}
+  .nav-links a:hover{color:var(--ink)}
+  .status-pill{
+    display:inline-flex;align-items:center;gap:7px;
+    font-size:12.5px;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;
+    padding:5px 12px;background:var(--surface);white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+  }
+  .status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex:none}
+
+  /* ---------- Hero ---------- */
+  .hero{padding:88px 0 72px}
+  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:13px;color:var(--muted);letter-spacing:.08em;margin-bottom:22px;
+  }
+  .eyebrow::before{content:"";width:22px;height:1px;background:var(--faint)}
+  h1{
+    font-size:clamp(38px,5.4vw,60px);
+    line-height:1.16;font-weight:750;letter-spacing:-.01em;
+    margin-bottom:22px;
+  }
+  h1 .hl{
+    background:linear-gradient(transparent 62%,var(--yellow-soft) 62%,var(--yellow) 96%,transparent 96%);
+    padding:0 2px;
+  }
+  .hero-sub{font-size:17px;color:var(--muted);max-width:520px;margin-bottom:34px}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:12px 24px;border-radius:999px;font-size:15px;font-weight:550;
+    transition:transform .18s ease,background .18s ease,border-color .18s ease;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn-dark{background:var(--ink);color:#fff}
+  .btn-dark:hover{background:#2c2a26}
+  .btn-light{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+  .btn-light:hover{border-color:#cfc8b8}
+  .hero-meta{
+    display:flex;flex-wrap:wrap;gap:14px 36px;margin-top:48px;
+    padding-top:26px;border-top:1px solid var(--line);
+  }
+  .hero-meta div{display:flex;flex-direction:column}
+  .hero-meta b{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+  .hero-meta span{font-size:12.5px;color:var(--faint)}
+  .mascot{
+    background:var(--surface);border:1px solid var(--line);border-radius:28px;
+    padding:28px 28px 20px;text-align:center;
+  }
+  .mascot img{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+  .mascot figcaption{margin-top:14px;font-size:13.5px;color:var(--muted)}
+  .mascot figcaption b{color:var(--ink);font-weight:600}
+
+  /* ---------- 通用区块 ---------- */
+  section{padding:64px 0}
+  .section-head{
+    display:flex;align-items:baseline;justify-content:space-between;gap:20px;
+    margin-bottom:30px;
+  }
+  .section-head h2{font-size:26px;font-weight:720;letter-spacing:-.01em}
+  .section-head p{font-size:14px;color:var(--muted);margin-top:4px}
+  .section-count{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  /* ---------- 项目 ---------- */
+  .projects{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:32px;display:flex;flex-direction:column;
+    transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease;
+  }
+  .card:hover{border-color:#d8d1c0;transform:translateY(-2px);box-shadow:0 14px 34px rgba(60,50,20,.06)}
+  .card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:12.5px;font-weight:550;padding:4px 11px;border-radius:999px;
+  }
+  .badge-live{background:var(--green-soft);color:var(--green)}
+  .badge-soon{background:var(--yellow-soft);color:#8a6d14}
+  .card-kind{font-size:12px;color:var(--faint);letter-spacing:.1em;text-transform:uppercase}
+  .card h3{font-size:22px;font-weight:720;margin-bottom:10px}
+  .card p{font-size:14.5px;color:var(--muted);flex:1}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 26px}
+  .tags span{
+    font-size:12.5px;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;padding:3px 11px;
+  }
+  .card-foot{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding-top:20px;border-top:1px solid var(--line);
+  }
+  .card-domain{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .card-link{font-size:14.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+  .card-link .arrow{transition:transform .18s ease}
+  .card-link:hover .arrow{transform:translateX(3px)}
+  .card-soon{color:var(--faint);font-size:14px}
+
+  /* ---------- 运行状态 ---------- */
+  .stats{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .stat{padding:28px 30px}
+  .stat + .stat{border-left:1px solid var(--line)}
+  .stat label{display:block;font-size:12.5px;color:var(--faint);margin-bottom:8px;letter-spacing:.06em}
+  .stat b{font-size:17px;font-weight:680;font-variant-numeric:tabular-nums;line-height:1.4;display:block}
+  .stat small{font-size:12.5px;color:var(--muted)}
+
+  /* ---------- 反馈 ---------- */
+  .feedback-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:56px;align-items:start}
+  .feedback-intro h2{font-size:26px;font-weight:720;margin-bottom:12px}
+  .feedback-intro p{font-size:14.5px;color:var(--muted);max-width:380px}
+  form{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:32px;
+  }
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:13px;font-weight:550;margin-bottom:7px}
+  .field input,.field select,.field textarea{
+    width:100%;font:inherit;font-size:14.5px;color:var(--ink);
+    background:var(--bg);border:1px solid var(--line);border-radius:12px;
+    padding:11px 14px;outline:none;transition:border-color .18s ease,box-shadow .18s ease;
+  }
+  .field textarea{resize:vertical;min-height:110px}
+  .field input:focus,.field select:focus,.field textarea:focus{
+    border-color:#c9bfa5;box-shadow:0 0 0 3px var(--yellow-soft);background:#fff;
+  }
+  .form-submit{width:100%;justify-content:center;border:none;cursor:pointer;font:inherit}
+  .form-success{
+    display:none;margin-top:16px;text-align:center;
+    font-size:14px;color:var(--green);font-weight:550;
+  }
+  .form-success.show{display:block}
+
+  /* ---------- 页脚 ---------- */
+  footer{border-top:1px solid var(--line);padding:34px 0 42px;margin-top:24px}
+  .foot{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  .foot p{font-size:13px;color:var(--faint)}
+  .foot-links{display:flex;gap:28px;font-size:13.5px;color:var(--muted)}
+  .foot-links a:hover{color:var(--ink)}
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width:900px){
+    .hero{padding:56px 0 52px}
+    .hero-grid{grid-template-columns:1fr;gap:40px}
+    .mascot{max-width:420px}
+    .projects{grid-template-columns:1fr}
+    .stats{grid-template-columns:1fr 1fr}
+    .stat:nth-child(3){border-left:none}
+    .stat:nth-child(n+3){border-top:1px solid var(--line)}
+    .feedback-grid{grid-template-columns:1fr;gap:28px}
+  }
+  @media (max-width:620px){
+    .wrap{padding:0 20px}
+    .nav-links{display:none}
+    section{padding:48px 0}
+    .card{padding:26px 24px}
+    form{padding:26px 22px}
+    .form-row{grid-template-columns:1fr}
+    .hero-meta{gap:14px 26px}
+    .stat{padding:22px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{transition:none !important}
+  }
+</style>
 </head>
-<body class="min-h-screen flex flex-col justify-between selection:bg-blue-500 selection:text-white">
+<body>
 
-    <!-- 顶部导航栏 -->
-    <header class="fixed top-0 left-0 right-0 z-50 glass-card border-b border-white/5">
-        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-3 cursor-pointer" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
-                <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-cyan-400 flex items-center justify-center font-bold text-white shadow-md">
-                    S
-                </div>
-                <span class="text-lg font-semibold tracking-wider text-white">SOAIX</span>
-            </div>
-            <nav class="hidden md:flex items-center space-x-8 text-sm text-gray-300">
-                <a href="#subsites" class="hover:text-blue-400 transition-colors">子站矩阵</a>
-                <a href="#stats" class="hover:text-blue-400 transition-colors">运行状态</a>
-                <a href="#feedback" class="hover:text-blue-400 transition-colors">意见反馈</a>
-            </nav>
-            <div>
-                <span id="uptime" class="text-xs px-3 py-1.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20 font-mono">
-                    运行中: 计算中...
-                </span>
-            </div>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#" aria-label="SOAIX 首页">
+      <span class="brand-mark">S</span>SOAIX
+    </a>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#projects">项目</a>
+      <a href="#status">运行状态</a>
+      <a href="#feedback">意见反馈</a>
+    </nav>
+    <span class="status-pill"><span class="status-dot"></span><span id="uptime">运行中</span></span>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <div class="wrap hero">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">阿振后花园 · SOAIX</span>
+        <h1>连接未来，<br><span class="hl">探索无限可能</span></h1>
+        <p class="hero-sub">这里收录 SOAIX 正在运行与筹备中的独立项目：高隐私的匿名社交，以及正在构建的 AI 工具。</p>
+        <div class="hero-actions">
+          <a class="btn btn-dark" href="https://once.soaix.com" target="_blank" rel="noopener">进入 PROJECT ONCE</a>
+          <a class="btn btn-light" href="#projects">查看全部项目</a>
         </div>
-    </header>
-
-    <!-- 主视觉 Hero 区域 -->
-    <main class="pt-32 pb-16 px-6 max-w-7xl mx-auto w-full flex-grow">
-        <div class="text-center max-w-3xl mx-auto mb-20 relative">
-            <div class="absolute -top-20 left-1/2 -translate-x-1/2 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none"></div>
-            
-            <span class="inline-block text-xs uppercase tracking-widest px-4 py-1 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20 mb-6 font-medium">
-                Next-Gen Ecosystem Portal
-            </span>
-            <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight mb-6 text-white leading-tight">
-                连接未来，<span class="gradient-text">探索无限可能</span>
-            </h1>
-            <p class="text-base md:text-lg text-gray-400 mb-10 leading-relaxed">
-                SOAIX 核心生态门户。集成高隐私安全社交、前沿工具矩阵与智能服务。
-            </p>
-            <div class="flex flex-wrap justify-center gap-4">
-                <a href="#subsites" class="px-8 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-medium transition-all">
-                    探索子站集群
-                </a>
-                <a href="#feedback" class="px-8 py-3.5 rounded-2xl glass-card text-gray-300 hover:text-white font-medium transition-all">
-                    提交意见反馈
-                </a>
-            </div>
+        <div class="hero-meta">
+          <div><b>2</b><span>独立子项目</span></div>
+          <div><b>1</b><span>已上线运行</span></div>
+          <div><b id="uptimeDays">—</b><span>连续运行天数</span></div>
         </div>
+      </div>
+      <figure class="mascot">
+        <img src="./image/奶娃.jpg" alt="SOAIX 吉祥物：一只圆滚滚的黄色小生物" width="300" height="300">
+        <figcaption><b>时刻在线陪伴</b> · 感谢每一位访问者的驻足</figcaption>
+      </figure>
+    </div>
+  </div>
 
-        <!-- 子站简易介绍与大空间展示区 -->
-        <section id="subsites" class="mb-24">
-            <div class="flex justify-between items-end mb-10">
-                <div>
-                    <h2 class="text-2xl md:text-3xl font-bold text-white mb-2">子站生态矩阵</h2>
-                    <p class="text-sm text-gray-400">精选核心独立子项目，提供沉浸式服务体验。</p>
-                </div>
-                <span class="text-xs text-blue-400 font-mono">Subsite Matrix (02)</span>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <!-- 子站 1: PROJECT ONCE -->
-                <div class="glass-card rounded-3xl p-8 relative overflow-hidden flex flex-col justify-between min-h-[380px]">
-                    <div>
-                        <div class="flex justify-between items-start mb-6">
-                            <span class="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-mono border border-emerald-500/20">
-                                🟢 运行正常 (Online)
-                            </span>
-                            <span class="text-xs text-gray-500 font-mono">SECURE MVP</span>
-                        </div>
-                        <h3 class="text-2xl font-bold text-white mb-3">
-                            PROJECT ONCE (一晤)
-                        </h3>
-                        <p class="text-gray-400 text-sm leading-relaxed mb-6">
-                            高端 1v1 匿名实时匹配社交平台。主打零痕迹文字交流与私密语音传输，结合端到端安全加密与会话结束秒级自动销毁技术。
-                        </p>
-                        <div class="flex flex-wrap gap-2 mb-8">
-                            <span class="text-xs px-2.5 py-1 rounded-lg bg-white/5 text-gray-300 border border-white/5">1v1 智能匹配</span>
-                            <span class="text-xs px-2.5 py-1 rounded-lg bg-white/5 text-gray-300 border border-white/5">阅后即焚语音</span>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center justify-between pt-6 border-t border-white/5">
-                        <span class="text-xs text-gray-500 font-mono">once.soaix.com</span>
-                        <a href="https://once.soaix.com" target="_blank" class="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-blue-600 text-white text-sm font-medium transition-all">
-                            <span>立即进入</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- 子站 2: 预留 -->
-                <div class="glass-card rounded-3xl p-8 relative overflow-hidden flex flex-col justify-between min-h-[380px] border-dashed border-white/10">
-                    <div>
-                        <div class="flex justify-between items-start mb-6">
-                            <span class="px-3 py-1 rounded-full bg-blue-500/10 text-blue-400 text-xs font-mono border border-blue-500/20">
-                                🚀 筹备中 (Coming Soon)
-                            </span>
-                            <span class="text-xs text-gray-500 font-mono">NEXT ECOSYSTEM</span>
-                        </div>
-                        <h3 class="text-2xl font-bold text-white mb-3">
-                            AI 智能工具箱 & 实验舱
-                        </h3>
-                        <p class="text-gray-400 text-sm leading-relaxed mb-6">
-                            正在构建中的全新下一代独立子站。计划集成多模态 AI 生产力工具与开发者效率套件。
-                        </p>
-                    </div>
-                    <div class="flex items-center justify-between pt-6 border-t border-white/5">
-                        <span class="text-xs text-gray-600 font-mono">准备就绪中...</span>
-                        <span class="text-xs text-gray-500 px-4 py-2 rounded-xl bg-white/5">敬请期待</span>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 吉祥物与运行状态区 -->
-        <section id="stats" class="mb-24 grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
-            <!-- 吉祥物展示卡片 (使用本地 image/奶娃.jpg) -->
-            <div class="glass-card rounded-3xl p-8 text-center flex flex-col items-center justify-between min-h-[300px]">
-                <div class="w-32 h-32 mb-4 mascot-float relative mx-auto rounded-2xl overflow-hidden border border-white/10 shadow-lg bg-slate-900">
-                    <img src="./image/奶娃.jpg" alt="SOAIX 吉祥物" class="w-full h-full object-cover">
-                </div>
-                <div>
-                    <h4 class="text-sm font-bold text-white mb-1">“时刻在线陪伴”</h4>
-                    <p class="text-xs text-gray-400">感谢每一位访问者的驻足。</p>
-                </div>
-            </div>
-
-            <!-- 运行状态 1 -->
-            <div class="glass-card rounded-3xl p-8 flex flex-col justify-between min-h-[300px]">
-                <div>
-                    <span class="text-xs text-blue-400 font-mono uppercase tracking-widest">System Metrics</span>
-                    <h3 class="text-xl font-bold text-white mt-2 mb-4">核心服务器状态</h3>
-                </div>
-                <div class="space-y-4">
-                    <div>
-                        <div class="flex justify-between text-xs text-gray-400 mb-1">
-                            <span>服务器负载</span>
-                            <span class="text-emerald-400">极低 (Optimal)</span>
-                        </div>
-                        <div class="w-full bg-white/5 h-2 rounded-full overflow-hidden">
-                            <div class="bg-blue-500 h-full w-[12%] rounded-full"></div>
-                        </div>
-                    </div>
-                    <div>
-                        <div class="flex justify-between text-xs text-gray-400 mb-1">
-                            <span>全球 CDN</span>
-                            <span class="text-blue-400">Cloudflare 边缘加速</span>
-                        </div>
-                        <div class="w-full bg-white/5 h-2 rounded-full overflow-hidden">
-                            <div class="bg-cyan-400 h-full w-full rounded-full"></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="pt-4 border-t border-white/5 text-xs text-gray-500">
-                    稳定运行于 Oracle Cloud ARM 架构服务器
-                </div>
-            </div>
-
-            <!-- 运行状态 2：动态运行时间 -->
-            <div class="glass-card rounded-3xl p-8 flex flex-col justify-between min-h-[300px]">
-                <div>
-                    <span class="text-xs text-blue-400 font-mono uppercase tracking-widest">Uptime Monitor</span>
-                    <h3 class="text-xl font-bold text-white mt-2 mb-2">已连续稳定运行</h3>
-                </div>
-                <div class="my-auto py-4">
-                    <div id="liveUptime" class="text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300 font-mono">
-                        00天 00小时 00分 00秒
-                    </div>
-                </div>
-                <p class="text-xs text-gray-400">自 2026 年 11 月 01 日上线起计算。</p>
-            </div>
-        </section>
-
-        <!-- 意见反馈表单 -->
-        <section id="feedback" class="max-w-3xl mx-auto glass-card rounded-3xl p-8 md:p-12">
-            <div class="text-center mb-10">
-                <h2 class="text-2xl md:text-3xl font-bold text-white mb-3">意见与建议反馈</h2>
-                <p class="text-sm text-gray-400">如果您在使用时遇到任何问题，请随时告诉我们。</p>
-            </div>
-
-            <form id="feedbackForm" onsubmit="handleFeedback(event)" class="space-y-6">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                        <label class="block text-xs font-medium text-gray-300 mb-2">您的称呼 / 邮箱</label>
-                        <input type="text" id="fbContact" placeholder="name@example.com" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-gray-300 mb-2">反馈模块</label>
-                        <select id="fbCategory" class="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500">
-                            <option value="main">主站 (SOAIX Portal)</option>
-                            <option value="once">子站 (PROJECT ONCE)</option>
-                            <option value="bug">Bug 错误反馈</option>
-                            <option value="feature">新功能建议</option>
-                        </select>
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-gray-300 mb-2">详细内容</label>
-                    <textarea id="fbContent" rows="4" required placeholder="请详细描述您的想法..." class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500 resize-none"></textarea>
-                </div>
-                <div class="text-center">
-                    <button type="submit" class="px-8 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-medium transition-all w-full md:w-auto">
-                        提交反馈意见
-                    </button>
-                </div>
-                <div id="fbSuccess" class="hidden text-center text-sm text-emerald-400 font-medium">
-                    ✨ 感谢您的反馈！我们已收到您的宝贵意见。
-                </div>
-            </form>
-        </section>
-    </main>
-
-    <!-- 底部版权栏 -->
-    <footer class="border-t border-white/5 py-8 px-6 text-center text-xs text-gray-500">
-        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-            <p>&copy; 2026 SOAIX. All Rights Reserved.</p>
-            <div class="flex space-x-6">
-                <a href="https://github.com/heshizhen" target="_blank" class="hover:text-gray-300">GitHub</a>
-                <a href="https://once.soaix.com" target="_blank" class="hover:text-gray-300">PROJECT ONCE</a>
-            </div>
+  <!-- 项目 -->
+  <section id="projects">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>项目</h2>
+          <p>每个子站独立运行，专注做好一件事。</p>
         </div>
-    </footer>
+        <span class="section-count">02 个项目</span>
+      </div>
 
-    <!-- 运行时间与反馈脚本 -->
-    <script>
-        const startTime = new Date('2026-11-01T00:00:00').getTime();
+      <div class="projects">
+        <article class="card">
+          <div class="card-top">
+            <span class="badge badge-live"><span class="status-dot"></span>已上线</span>
+            <span class="card-kind">匿名社交</span>
+          </div>
+          <h3>PROJECT ONCE（一晤）</h3>
+          <p>匿名一对一随机匹配，无需注册。文字与语音限时聊天，同一匿名身份不会再次相遇，聊天结束即销毁。</p>
+          <div class="tags">
+            <span>1v1 随机匹配</span>
+            <span>语音消息</span>
+            <span>结束即销毁</span>
+          </div>
+          <div class="card-foot">
+            <span class="card-domain">once.soaix.com</span>
+            <a class="card-link" href="https://once.soaix.com" target="_blank" rel="noopener">立即进入 <span class="arrow">→</span></a>
+          </div>
+        </article>
 
-        function updateUptime() {
-            const now = new Date().getTime();
-            const diff = now - startTime;
+        <article class="card">
+          <div class="card-top">
+            <span class="badge badge-soon">筹备中</span>
+            <span class="card-kind">AI 工具</span>
+          </div>
+          <h3>AI 智能工具箱</h3>
+          <p>正在构建的下一代独立子站，计划集成多模态 AI 生产力工具与开发者效率套件。</p>
+          <div class="tags">
+            <span>多模态 AI</span>
+            <span>开发者工具</span>
+          </div>
+          <div class="card-foot">
+            <span class="card-domain">即将推出</span>
+            <span class="card-soon">敬请期待</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
 
-            if (diff > 0) {
-                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+  <!-- 运行状态 -->
+  <section id="status" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>运行状态</h2>
+          <p>自 2026 年 11 月 1 日上线以来持续运行。</p>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <label>已连续运行</label>
+          <b id="liveUptime">计算中…</b>
+          <small>实时计时</small>
+        </div>
+        <div class="stat">
+          <label>服务器</label>
+          <b>Oracle Cloud</b>
+          <small>ARM 架构 · 负载极低</small>
+        </div>
+        <div class="stat">
+          <label>全球加速</label>
+          <b>Cloudflare</b>
+          <small>边缘网络 · HTTPS</small>
+        </div>
+        <div class="stat">
+          <label>子站状态</label>
+          <b>运行正常</b>
+          <small>once.soaix.com 在线</small>
+        </div>
+      </div>
+    </div>
+  </section>
 
-                document.getElementById('liveUptime').innerText = 
-                    `${days}天 ${String(hours).padStart(2, '0')}小时 ${String(minutes).padStart(2, '0')}分 ${String(seconds).padStart(2, '0')}秒`;
-                
-                document.getElementById('uptime').innerText = `运行中: ${days}天 ${hours}时`;
-            }
-        }
-        setInterval(updateUptime, 1000);
-        updateUptime();
+  <!-- 意见反馈 -->
+  <section id="feedback" style="padding-top:0">
+    <div class="wrap feedback-grid">
+      <div class="feedback-intro">
+        <h2>意见与建议</h2>
+        <p>使用中遇到问题，或者对新功能有想法，都欢迎告诉我们。每一条反馈都会被认真看。</p>
+      </div>
+      <form id="feedbackForm">
+        <div class="form-row">
+          <div class="field">
+            <label for="fbContact">您的称呼 / 邮箱</label>
+            <input type="text" id="fbContact" name="contact" placeholder="name@example.com" autocomplete="email">
+          </div>
+          <div class="field">
+            <label for="fbCategory">反馈模块</label>
+            <select id="fbCategory" name="category">
+              <option value="main">主站（SOAIX）</option>
+              <option value="once">子站（PROJECT ONCE）</option>
+              <option value="bug">Bug 错误反馈</option>
+              <option value="feature">新功能建议</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="fbContent">详细内容</label>
+          <textarea id="fbContent" name="content" required placeholder="请详细描述您的想法…"></textarea>
+        </div>
+        <button type="submit" class="btn btn-dark form-submit">提交反馈</button>
+        <p class="form-success" id="fbSuccess" role="status">感谢您的反馈，我们已收到。</p>
+      </form>
+    </div>
+  </section>
+</main>
 
-        function handleFeedback(e) {
-            e.preventDefault();
-            document.getElementById('feedbackForm').reset();
-            const successMsg = document.getElementById('fbSuccess');
-            successMsg.classList.remove('hidden');
-            setTimeout(() => { successMsg.classList.add('hidden'); }, 5000);
-        }
-    </script>
+<footer>
+  <div class="wrap foot">
+    <p>© 2026 SOAIX · 阿振后花园</p>
+    <nav class="foot-links" aria-label="页脚链接">
+      <a href="https://once.soaix.com" target="_blank" rel="noopener">PROJECT ONCE</a>
+      <a href="https://github.com/heshizhen" target="_blank" rel="noopener">GitHub</a>
+      <a href="#feedback">意见反馈</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  var startTime = new Date('2026-11-01T00:00:00').getTime();
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function updateUptime() {
+    var diff = Date.now() - startTime;
+    if (diff <= 0) return;
+    var days = Math.floor(diff / 86400000);
+    var hours = Math.floor(diff % 86400000 / 3600000);
+    var minutes = Math.floor(diff % 3600000 / 60000);
+    var seconds = Math.floor(diff % 60000 / 1000);
+
+    document.getElementById('liveUptime').textContent =
+      days + ' 天 ' + pad(hours) + ':' + pad(minutes) + ':' + pad(seconds);
+    document.getElementById('uptime').textContent = '运行中 · ' + days + ' 天';
+    document.getElementById('uptimeDays').textContent = days + ' 天';
+  }
+  updateUptime();
+  setInterval(updateUptime, 1000);
+
+  document.getElementById('feedbackForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    e.target.reset();
+    var msg = document.getElementById('fbSuccess');
+    msg.classList.add('show');
+    setTimeout(function () { msg.classList.remove('show'); }, 5000);
+  });
+</script>
 </body>
 </html>
