@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>奶龙五子棋 — SOAIX</title>
+<meta name="description" content="和奶龙下五子棋：你执黑子，奶龙的棋子就是它自己。15×15 标准棋盘，先连成五子者胜，免费免登录，手机电脑都能玩。">
+<meta name="theme-color" content="#fbfaf7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111111'/%3E%3Ctext x='32' y='43' font-size='34' font-family='Arial,sans-serif' font-weight='700' fill='%23f5c542' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#fbfaf7;--surface:#fff;--ink:#161513;--muted:#6f6a61;--faint:#9a958a;
+    --line:#e8e3d9;--yellow:#f5c542;--yellow-soft:#fdf3d7;--green:#1a9e54;--green-soft:#e7f6ec;
+    --radius:20px;--max:1120px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei","Segoe UI",Roboto,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.65;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  }
+  ::selection{background:var(--yellow);color:var(--ink)}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+
+  header{position:sticky;top:0;z-index:50;background:rgba(251,250,247,.86);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .nav{height:64px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.14em;font-size:16px}
+  .brand-mark{width:30px;height:30px;border-radius:9px;background:var(--ink);color:var(--yellow);
+    display:flex;align-items:center;justify-content:center;font-size:16px;letter-spacing:0}
+  .nav-links{display:flex;gap:32px;font-size:14px;color:var(--muted)}
+  .nav-links a:hover{color:var(--ink)}
+  .nav-links a.active{color:var(--ink);font-weight:600}
+
+  .hero{padding:52px 0 30px;text-align:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);letter-spacing:.08em;margin-bottom:16px}
+  .eyebrow::before,.eyebrow::after{content:"";width:22px;height:1px;background:var(--faint)}
+  h1{font-size:clamp(34px,5vw,52px);line-height:1.18;font-weight:750;letter-spacing:-.01em;margin-bottom:14px}
+  h1 .hl{background:linear-gradient(transparent 62%,var(--yellow-soft) 62%,var(--yellow) 96%,transparent 96%);padding:0 2px}
+  .hero-sub{font-size:16px;color:var(--muted);max-width:640px;margin:0 auto}
+  .hero-sub b{color:var(--ink);font-weight:600}
+
+  .game-grid{display:grid;grid-template-columns:minmax(0,640px) 340px;gap:24px;justify-content:center;align-items:start;padding-bottom:72px}
+  .board-card{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:18px}
+  .board-wrap{position:relative}
+  canvas#board{display:block;width:100%;height:auto;border-radius:14px;cursor:pointer;touch-action:manipulation}
+  .turn-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 6px 2px;flex-wrap:wrap}
+  .turn{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:600}
+  .piece-dot{width:20px;height:20px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.14)}
+  .piece-black{background:radial-gradient(circle at 34% 30%,#5a5a5a,#111 62%)}
+  .piece-nailong{background:#f7c948 url("../image/奶娃.jpg") center 18%/190% no-repeat;border-color:#e3ac1c}
+  .move-count{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
+
+  .side{display:flex;flex-direction:column;gap:16px}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .nailong-box{display:flex;gap:16px;align-items:flex-start}
+  .nailong-avatar{width:76px;height:76px;border-radius:20px;object-fit:cover;object-position:center 12%;flex:none;
+    border:1px solid var(--line);background:#fff}
+  .bubble{position:relative;flex:1;background:var(--yellow-soft);border:1px solid #f0dfae;border-radius:16px;
+    padding:12px 15px;font-size:14.5px;line-height:1.6;min-height:66px}
+  .bubble::before{content:"";position:absolute;left:-7px;top:24px;width:12px;height:12px;
+    background:var(--yellow-soft);border-left:1px solid #f0dfae;border-bottom:1px solid #f0dfae;transform:rotate(45deg)}
+  .bubble b{display:block;font-size:12px;color:#8a6d14;letter-spacing:.08em;margin-bottom:2px}
+
+  .score{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center}
+  .score div + div{border-left:1px solid var(--line)}
+  .score b{display:block;font-size:24px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1.25}
+  .score span{font-size:12.5px;color:var(--faint)}
+
+  .panel h2{font-size:14px;font-weight:700;margin-bottom:12px;letter-spacing:.04em}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+  .seg.two{grid-template-columns:1fr 1fr}
+  .seg button{font:inherit;font-size:13.5px;padding:9px 4px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:var(--bg);color:var(--muted);transition:all .15s}
+  .seg button:hover{color:var(--ink)}
+  .seg button.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .btn{font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;border-radius:999px;padding:12px;
+    transition:background .18s,transform .18s,border-color .18s}
+  .btn:active{transform:scale(.98)}
+  .btn-dark{background:var(--ink);color:#fff;border:1px solid var(--ink)}
+  .btn-dark:hover{background:#2c2a26}
+  .btn-light{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn-light:hover{border-color:#cfc8b8}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .rules{font-size:13px;color:var(--muted)}
+  .rules li{margin:0 0 6px 18px}
+
+  .win-banner{
+    position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(251,250,247,.72);backdrop-filter:blur(3px);border-radius:14px;z-index:5;
+  }
+  .win-banner.show{display:flex}
+  .win-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:30px 36px;text-align:center;
+    box-shadow:0 22px 50px rgba(60,50,20,.14);max-width:86%}
+  .win-card img{width:92px;height:92px;object-fit:cover;object-position:center 12%;border-radius:24px;margin-bottom:14px}
+  .win-card h3{font-size:24px;font-weight:750;margin-bottom:8px}
+  .win-card p{font-size:14.5px;color:var(--muted);margin-bottom:20px}
+
+  footer{border-top:1px solid var(--line);padding:34px 0 42px}
+  .foot{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  .foot p{font-size:13px;color:var(--faint)}
+  .foot-links{display:flex;gap:28px;font-size:13.5px;color:var(--muted)}
+  .foot-links a:hover{color:var(--ink)}
+
+  @media (max-width:1020px){
+    .game-grid{grid-template-columns:minmax(0,640px)}
+    .side{width:100%}
+  }
+  @media (max-width:620px){
+    .wrap{padding:0 16px}
+    .nav-links{display:none}
+    .hero{padding:38px 0 24px}
+    .board-card{padding:10px;border-radius:18px}
+    .panel{padding:18px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="../" aria-label="返回 SOAIX 首页"><span class="brand-mark">S</span>SOAIX</a>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="../">首页</a>
+      <a href="../tools/">AI 工具箱</a>
+      <a href="./" class="active">奶龙五子棋</a>
+      <a href="https://once.soaix.com" target="_blank" rel="noopener">PROJECT ONCE</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <span class="eyebrow">SOAIX 小游戏</span>
+    <h1><span class="hl">奶龙五子棋</span></h1>
+    <p class="hero-sub">你执<b>黑子</b>，奶龙的棋子就是<b>它自己</b>——圆滚滚一颗，摆满棋盘全是奶龙。规则还是老规矩：15×15 棋盘，先连成五子者胜。</p>
+  </div>
+
+  <div class="wrap game-grid">
+    <section class="board-card" aria-label="五子棋棋盘">
+      <div class="board-wrap">
+        <canvas id="board" width="640" height="640" aria-label="15乘15五子棋棋盘，点击交叉点落子"></canvas>
+        <div class="win-banner" id="winBanner">
+          <div class="win-card">
+            <img src="../image/奶娃.jpg" alt="奶龙">
+            <h3 id="winTitle">你赢啦</h3>
+            <p id="winText">奶龙躺平了。</p>
+            <button type="button" class="btn btn-dark" id="againBtn">再来一局</button>
+          </div>
+        </div>
+      </div>
+      <div class="turn-bar">
+        <span class="turn"><span class="piece-dot piece-black" id="turnDot"></span><span id="turnText">轮到你落子</span></span>
+        <span class="move-count" id="moveCount">第 1 手</span>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" aria-label="奶龙说">
+        <div class="nailong-box">
+          <img class="nailong-avatar" src="../image/奶娃.jpg" alt="奶龙头像">
+          <div class="bubble"><b>奶龙说</b><span id="speech">来吧来吧，我先说好，输了不许捏我肚子。</span></div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="战绩">
+        <div class="score">
+          <div><b id="scoreYou">0</b><span>你赢</span></div>
+          <div><b id="scoreDraw">0</b><span>平局</span></div>
+          <div><b id="scoreNailong">0</b><span>奶龙赢</span></div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="游戏设置">
+        <h2>模式</h2>
+        <div class="seg two" id="modeSeg">
+          <button type="button" data-mode="ai" class="on">挑战奶龙</button>
+          <button type="button" data-mode="pvp">双人对弈</button>
+        </div>
+        <h2>奶龙智商</h2>
+        <div class="seg" id="levelSeg">
+          <button type="button" data-level="easy">呆萌</button>
+          <button type="button" data-level="normal" class="on">正常</button>
+          <button type="button" data-level="hard">认真</button>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-dark" id="restartBtn">重新开局</button>
+          <button type="button" class="btn btn-light" id="undoBtn">悔棋</button>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="玩法说明">
+        <h2>玩法</h2>
+        <ul class="rules">
+          <li>点击棋盘交叉点落子，黑子先行。</li>
+          <li>横、竖、斜任意方向先连成五子获胜。</li>
+          <li>奶龙子就是奶龙本龙，圆的，放心。</li>
+          <li>悔棋可以撤回一轮，奶龙大度，不计较。</li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <p>© 2026 SOAIX · 阿振后花园</p>
+    <nav class="foot-links" aria-label="页脚链接">
+      <a href="../">首页</a>
+      <a href="../tools/">AI 工具箱</a>
+      <a href="https://once.soaix.com" target="_blank" rel="noopener">PROJECT ONCE</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var SIZE = 15;
+  var EMPTY = 0, BLACK = 1, NAILONG = 2;
+  var DIRS = [[1,0],[0,1],[1,1],[1,-1]];
+
+  var board, history, current, gameOver, winLine, hover, aiThinking;
+  var mode = "ai", level = "normal";
+  var scores = { you: 0, draw: 0, nailong: 0 };
+  try {
+    var saved = JSON.parse(localStorage.getItem("soaix-gomoku-scores") || "null");
+    if (saved) scores = saved;
+  } catch (e) {}
+
+  var canvas = document.getElementById("board");
+  var ctx = canvas.getContext("2d");
+  var mascot = new Image();
+  mascot.src = "../image/奶娃.jpg";
+  mascot.onload = draw;
+
+  var LINES = {
+    start: [
+      "来吧来吧，我先说好，输了不许捏我肚子。",
+      "我可是练过的，昨天跟镜子下了三局。",
+      "黑子先行，你先请。我肚子大，我让着你。",
+      "这局赢了的话，今晚加餐奶酪。"
+    ],
+    thinking: [
+      "嗯……让我摸摸肚子想一想。",
+      "这一步很关键，奶龙要认真了。",
+      "别催别催，肚子在帮我算呢。",
+      "我好像看到一条五连……等一下。"
+    ],
+    aiMove: [
+      "就下这里，我的肚子说没问题。",
+      "嘿嘿，这颗奶龙子摆得真圆。",
+      "轮到你了，不许偷看我的战术。",
+      "这一步，我愿称之为奶龙摆尾。",
+      "稳住，奶龙从不慌张。",
+      "你看，棋盘上又多了一只我。"
+    ],
+    playerThreat: [
+      "等等等等，你是不是快连成五了？！",
+      "奶龙眼睛瞪圆了，这步有点东西。",
+      "坏了坏了，肚子开始报警了。",
+      "你这棋下得，我奶酪都不香了。"
+    ],
+    aiThreat: [
+      "嘿嘿，我好像快连成五了哦。",
+      "奶龙叉腰：这局我势在必得。",
+      "看到没，五只奶龙排排坐指日可待。"
+    ],
+    blocked: [
+      "可恶，被你堵住了。奶龙记仇了。",
+      "行，你厉害，我换个方向排队。",
+      "堵我？那我从肚子另一边绕过去。"
+    ],
+    win: [
+      "我赢啦！今晚奶酪加倍，谁也别拦我！",
+      "五只奶龙排排坐，整整齐齐，舒服。",
+      "承让承让，肚子大果然有优势。"
+    ],
+    lose: [
+      "呜……奶龙躺平了，你赢了。",
+      "这局不算，我肚子饿了才输的。再来！",
+      "你赢了，奶龙的肚子借你捏一下，就一下。"
+    ],
+    draw: [
+      "棋盘都下满了，咱俩谁也奈何不了谁。",
+      "平局！奶龙表示可以接受，肚子也接受。"
+    ],
+    undo: [
+      "悔棋？行吧，奶龙大度，就当没看见。",
+      "撤回就撤回，反正我肚子大，装得下。"
+    ],
+    pvp: [
+      "双人模式！我当裁判，谁赢了请我吃奶酪。",
+      "你们下，我围观。黑子先行哦。"
+    ]
+  };
+
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function say(text) { document.getElementById("speech").textContent = text; }
+  function sayFrom(key) { say(pick(LINES[key])); }
+
+  function reset(keepSpeech) {
+    board = [];
+    for (var y = 0; y < SIZE; y++) { board.push(new Array(SIZE).fill(EMPTY)); }
+    history = [];
+    current = BLACK;
+    gameOver = false;
+    winLine = null;
+    hover = null;
+    aiThinking = false;
+    document.getElementById("winBanner").classList.remove("show");
+    if (!keepSpeech) sayFrom(mode === "pvp" ? "pvp" : "start");
+    updateBar();
+    draw();
+  }
+
+  function updateBar() {
+    var dot = document.getElementById("turnDot");
+    var text = document.getElementById("turnText");
+    if (gameOver) {
+      text.textContent = "本局结束";
+    } else if (mode === "ai") {
+      text.textContent = current === BLACK ? "轮到你落子（黑子）" : "奶龙思考中…";
+    } else {
+      text.textContent = current === BLACK ? "黑子落子" : "奶龙子落子";
+    }
+    dot.className = "piece-dot " + (current === BLACK ? "piece-black" : "piece-nailong");
+    document.getElementById("moveCount").textContent = "第 " + (history.length + 1) + " 手";
+    document.getElementById("scoreYou").textContent = scores.you;
+    document.getElementById("scoreDraw").textContent = scores.draw;
+    document.getElementById("scoreNailong").textContent = scores.nailong;
+    document.getElementById("undoBtn").disabled = history.length === 0 || aiThinking;
+  }
+
+  /* ---------- 绘制 ---------- */
+  function geometry() {
+    var w = canvas.width;
+    var pad = w * 0.045;
+    var cell = (w - pad * 2) / (SIZE - 1);
+    return { w: w, pad: pad, cell: cell };
+  }
+  function xy(x, y, g) { return [g.pad + x * g.cell, g.pad + y * g.cell]; }
+
+  function draw() {
+    var g = geometry();
+    var w = g.w;
+    ctx.clearRect(0, 0, w, w);
+
+    var grad = ctx.createLinearGradient(0, 0, w, w);
+    grad.addColorStop(0, "#f6dcab");
+    grad.addColorStop(1, "#eec98d");
+    ctx.fillStyle = grad;
+    roundRect(0, 0, w, w, 14);
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(146,104,52,.75)";
+    ctx.lineWidth = Math.max(1, w / 640);
+    for (var i = 0; i < SIZE; i++) {
+      var p = g.pad + i * g.cell;
+      ctx.beginPath(); ctx.moveTo(g.pad, p); ctx.lineTo(w - g.pad, p); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(p, g.pad); ctx.lineTo(p, w - g.pad); ctx.stroke();
+    }
+    ctx.fillStyle = "rgba(120,82,38,.9)";
+    [3, 7, 11].forEach(function (a) {
+      [3, 7, 11].forEach(function (b) {
+        var c = xy(a, b, g);
+        ctx.beginPath(); ctx.arc(c[0], c[1], g.cell * 0.09, 0, Math.PI * 2); ctx.fill();
+      });
+    });
+
+    if (hover && !gameOver && board[hover[1]][hover[0]] === EMPTY && !(mode === "ai" && current !== BLACK)) {
+      drawPiece(hover[0], hover[1], current, g, 0.45);
+    }
+
+    for (var y = 0; y < SIZE; y++) {
+      for (var x = 0; x < SIZE; x++) {
+        if (board[y][x] !== EMPTY) drawPiece(x, y, board[y][x], g, 1);
+      }
+    }
+
+    if (history.length && !winLine) {
+      var last = history[history.length - 1];
+      var lc = xy(last[0], last[1], g);
+      ctx.strokeStyle = "#d64541";
+      ctx.lineWidth = Math.max(1.6, w / 380);
+      ctx.beginPath(); ctx.arc(lc[0], lc[1], g.cell * 0.16, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    if (winLine) {
+      var a = xy(winLine[0][0], winLine[0][1], g);
+      var b = xy(winLine[1][0], winLine[1][1], g);
+      ctx.strokeStyle = "#d64541";
+      ctx.lineWidth = Math.max(3, w / 170);
+      ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    }
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawPiece(x, y, who, g, alpha) {
+    var c = xy(x, y, g);
+    var r = g.cell * 0.46;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.shadowColor = "rgba(80,55,15,.35)";
+    ctx.shadowBlur = g.cell * 0.12;
+    ctx.shadowOffsetY = g.cell * 0.06;
+
+    if (who === BLACK) {
+      var grad = ctx.createRadialGradient(c[0] - r * 0.35, c[1] - r * 0.4, r * 0.15, c[0], c[1], r);
+      grad.addColorStop(0, "#6a6a6a");
+      grad.addColorStop(0.55, "#232323");
+      grad.addColorStop(1, "#050505");
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.fillStyle = "#f7c948";
+      ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowColor = "transparent";
+      if (mascot.complete && mascot.naturalWidth) {
+        ctx.save();
+        ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, Math.PI * 2); ctx.clip();
+        var iw = mascot.naturalWidth, ih = mascot.naturalHeight;
+        var crop = iw * 0.62;
+        ctx.drawImage(mascot, iw * 0.19, ih * 0.01, crop, crop, c[0] - r, c[1] - r, r * 2, r * 2);
+        ctx.restore();
+      }
+      ctx.strokeStyle = "#dd9f12";
+      ctx.lineWidth = Math.max(1.2, g.cell * 0.045);
+      ctx.beginPath(); ctx.arc(c[0], c[1], r - ctx.lineWidth / 2, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* ---------- 规则 ---------- */
+  function checkWin(x, y, who) {
+    for (var d = 0; d < DIRS.length; d++) {
+      var dx = DIRS[d][0], dy = DIRS[d][1];
+      var cells = [[x, y]];
+      var i, nx, ny;
+      for (i = 1; i < 5; i++) {
+        nx = x + dx * i; ny = y + dy * i;
+        if (nx < 0 || ny < 0 || nx >= SIZE || ny >= SIZE || board[ny][nx] !== who) break;
+        cells.push([nx, ny]);
+      }
+      for (i = 1; i < 5; i++) {
+        nx = x - dx * i; ny = y - dy * i;
+        if (nx < 0 || ny < 0 || nx >= SIZE || ny >= SIZE || board[ny][nx] !== who) break;
+        cells.unshift([nx, ny]);
+      }
+      if (cells.length >= 5) return [cells[0], cells[cells.length - 1]];
+    }
+    return null;
+  }
+
+  function place(x, y, who) {
+    board[y][x] = who;
+    history.push([x, y, who]);
+    pop(who === NAILONG ? 520 : 380);
+    var line = checkWin(x, y, who);
+    if (line) {
+      gameOver = true;
+      winLine = line;
+      finish(who);
+    } else if (history.length === SIZE * SIZE) {
+      gameOver = true;
+      finish(EMPTY);
+    } else {
+      current = who === BLACK ? NAILONG : BLACK;
+    }
+    updateBar();
+    draw();
+    return line;
+  }
+
+  function finish(who) {
+    var title = document.getElementById("winTitle");
+    var text = document.getElementById("winText");
+    if (who === EMPTY) {
+      scores.draw++;
+      title.textContent = "平局";
+      text.textContent = pick(LINES.draw);
+      say(text.textContent);
+    } else if (mode === "pvp") {
+      if (who === BLACK) { scores.you++; title.textContent = "黑子获胜"; }
+      else { scores.nailong++; title.textContent = "奶龙子获胜"; }
+      text.textContent = "五子连珠，漂亮！奶龙裁判表示服气。";
+      say("裁判奶龙宣布：" + title.textContent + "！");
+    } else if (who === BLACK) {
+      scores.you++;
+      title.textContent = "你赢啦";
+      text.textContent = pick(LINES.lose);
+      say(text.textContent);
+    } else {
+      scores.nailong++;
+      title.textContent = "奶龙获胜";
+      text.textContent = pick(LINES.win);
+      say(text.textContent);
+    }
+    try { localStorage.setItem("soaix-gomoku-scores", JSON.stringify(scores)); } catch (e) {}
+    setTimeout(function () {
+      document.getElementById("winBanner").classList.add("show");
+    }, 650);
+  }
+
+  /* ---------- AI ---------- */
+  function lineScore(count, openEnds) {
+    if (count >= 5) return 10000000;
+    if (count === 4) return openEnds === 2 ? 1000000 : openEnds === 1 ? 100000 : 0;
+    if (count === 3) return openEnds === 2 ? 60000 : openEnds === 1 ? 6000 : 0;
+    if (count === 2) return openEnds === 2 ? 1200 : openEnds === 1 ? 200 : 0;
+    if (count === 1) return openEnds === 2 ? 60 : 8;
+    return 0;
+  }
+
+  function pointScore(x, y, who) {
+    var total = 0;
+    for (var d = 0; d < DIRS.length; d++) {
+      var dx = DIRS[d][0], dy = DIRS[d][1];
+      var count = 1, open = 0, i, nx, ny;
+      for (i = 1; i < 5; i++) {
+        nx = x + dx * i; ny = y + dy * i;
+        if (nx < 0 || ny < 0 || nx >= SIZE || ny >= SIZE) break;
+        if (board[ny][nx] === who) count++;
+        else { if (board[ny][nx] === EMPTY) open++; break; }
+      }
+      for (i = 1; i < 5; i++) {
+        nx = x - dx * i; ny = y - dy * i;
+        if (nx < 0 || ny < 0 || nx >= SIZE || ny >= SIZE) break;
+        if (board[ny][nx] === who) count++;
+        else { if (board[ny][nx] === EMPTY) open++; break; }
+      }
+      total += lineScore(count, open);
+    }
+    return total;
+  }
+
+  function aiChoose() {
+    if (!history.length) return [7, 7];
+    var candidates = {};
+    history.forEach(function (h) {
+      for (var dy = -2; dy <= 2; dy++) {
+        for (var dx = -2; dx <= 2; dx++) {
+          var x = h[0] + dx, y = h[1] + dy;
+          if (x >= 0 && y >= 0 && x < SIZE && y < SIZE && board[y][x] === EMPTY) {
+            candidates[x + "," + y] = [x, y];
+          }
+        }
+      }
+    });
+    var attackW = level === "hard" ? 1.05 : 1.0;
+    var defenseW = level === "easy" ? 0.5 : level === "hard" ? 1.0 : 0.92;
+    var scored = Object.keys(candidates).map(function (k) {
+      var c = candidates[k];
+      var atk = pointScore(c[0], c[1], NAILONG);
+      var def = pointScore(c[0], c[1], BLACK);
+      var centerBonus = 14 - (Math.abs(c[0] - 7) + Math.abs(c[1] - 7));
+      return { x: c[0], y: c[1], atk: atk, def: def, score: atk * attackW + def * defenseW + centerBonus };
+    }).sort(function (a, b) { return b.score - a.score; });
+
+    if (!scored.length) return null;
+    if (level === "easy" && scored[0].atk < 100000 && Math.random() < 0.4) {
+      return scored[Math.floor(Math.random() * Math.min(8, scored.length))];
+    }
+    if (level === "normal" && scored.length > 1 && scored[0].score < 60000 && Math.random() < 0.18) {
+      return scored[1];
+    }
+    return scored[0];
+  }
+
+  function aiTurn() {
+    if (gameOver || mode !== "ai" || current !== NAILONG) return;
+    aiThinking = true;
+    sayFrom("thinking");
+    updateBar();
+    setTimeout(function () {
+      var move = aiChoose();
+      aiThinking = false;
+      if (!move || gameOver) { updateBar(); return; }
+      var wasBlocking = move.def >= 100000;
+      var createsThreat = move.atk >= 60000;
+      place(move.x, move.y, NAILONG);
+      if (!gameOver) {
+        if (wasBlocking && Math.random() < 0.7) sayFrom("blocked");
+        else if (createsThreat) sayFrom("aiThreat");
+        else sayFrom("aiMove");
+      }
+      updateBar();
+    }, 480 + Math.random() * 520);
+  }
+
+  /* ---------- 声音 ---------- */
+  var audioCtx = null;
+  function pop(freq) {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      var o = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(freq * 0.55, audioCtx.currentTime + 0.09);
+      gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+      o.connect(gain); gain.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + 0.11);
+    } catch (e) {}
+  }
+
+  /* ---------- 交互 ---------- */
+  function eventCell(e) {
+    var rect = canvas.getBoundingClientRect();
+    var scale = canvas.width / rect.width;
+    var px = (e.clientX - rect.left) * scale;
+    var py = (e.clientY - rect.top) * scale;
+    var g = geometry();
+    var x = Math.round((px - g.pad) / g.cell);
+    var y = Math.round((py - g.pad) / g.cell);
+    if (x < 0 || y < 0 || x >= SIZE || y >= SIZE) return null;
+    var c = xy(x, y, g);
+    if (Math.abs(px - c[0]) > g.cell * 0.52 || Math.abs(py - c[1]) > g.cell * 0.52) return null;
+    return [x, y];
+  }
+
+  canvas.addEventListener("click", function (e) {
+    if (gameOver || aiThinking) return;
+    if (mode === "ai" && current !== BLACK) return;
+    var cell = eventCell(e);
+    if (!cell || board[cell[1]][cell[0]] !== EMPTY) return;
+    var threatBefore = pointScore(cell[0], cell[1], BLACK);
+    place(cell[0], cell[1], current);
+    if (gameOver) return;
+    if (mode === "ai") {
+      if (threatBefore >= 60000) sayFrom("playerThreat");
+      aiTurn();
+    } else {
+      say(current === BLACK ? "黑子请落子，奶龙裁判盯着呢。" : "轮到奶龙子了，圆滚滚的那种。");
+    }
+  });
+
+  canvas.addEventListener("mousemove", function (e) {
+    var cell = eventCell(e);
+    var changed = JSON.stringify(cell) !== JSON.stringify(hover);
+    hover = cell;
+    if (changed) draw();
+  });
+  canvas.addEventListener("mouseleave", function () { hover = null; draw(); });
+
+  function bindSeg(id, attr, fn) {
+    var seg = document.getElementById(id);
+    seg.addEventListener("click", function (e) {
+      var btn = e.target.closest("button");
+      if (!btn) return;
+      seg.querySelectorAll("button").forEach(function (b) { b.classList.remove("on"); });
+      btn.classList.add("on");
+      fn(btn.dataset[attr]);
+    });
+  }
+  bindSeg("modeSeg", "mode", function (v) { mode = v; reset(false); });
+  bindSeg("levelSeg", "level", function (v) {
+    level = v;
+    say(v === "easy" ? "呆萌模式？我可能会下着下着去想奶酪。" :
+        v === "hard" ? "认真模式！奶龙的肚子开始高速运转了。" :
+        "正常模式，公平对决，谁也不许耍赖。");
+  });
+
+  document.getElementById("restartBtn").addEventListener("click", function () { reset(false); });
+  document.getElementById("againBtn").addEventListener("click", function () { reset(false); });
+  document.getElementById("undoBtn").addEventListener("click", function () {
+    if (!history.length || aiThinking) return;
+    var steps = mode === "ai" ? Math.min(2, history.length) : 1;
+    for (var i = 0; i < steps; i++) {
+      var last = history.pop();
+      board[last[1]][last[0]] = EMPTY;
+    }
+    gameOver = false;
+    winLine = null;
+    current = history.length % 2 === 0 ? BLACK : NAILONG;
+    if (mode === "ai") current = BLACK;
+    document.getElementById("winBanner").classList.remove("show");
+    sayFrom("undo");
+    updateBar();
+    draw();
+  });
+
+  function resize() {
+    var size = Math.min(canvas.parentElement.clientWidth, 640);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(size * dpr);
+    canvas.height = Math.round(size * dpr);
+    draw();
+  }
+  window.addEventListener("resize", resize);
+
+  reset(false);
+  resize();
+})();
+</script>
+</body>
+</html>

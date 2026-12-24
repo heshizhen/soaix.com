@@ -118,7 +118,7 @@
   .section-count{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
 
   /* ---------- 项目 ---------- */
-  .projects{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .projects{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
   .card{
     background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
     padding:32px;display:flex;flex-direction:column;
@@ -246,14 +246,14 @@
       <div>
         <span class="eyebrow">阿振后花园 · SOAIX</span>
         <h1>连接未来，<br><span class="hl">探索无限可能</span></h1>
-        <p class="hero-sub">这里收录 SOAIX 正在运行的独立项目：高隐私的匿名社交，以及免费好用的 AI 工具。</p>
+        <p class="hero-sub">这里收录 SOAIX 正在运行的独立项目：高隐私的匿名社交、免费好用的 AI 工具，还有能和奶龙下棋的小游戏。</p>
         <div class="hero-actions">
           <a class="btn btn-dark" href="https://once.soaix.com" target="_blank" rel="noopener">进入 PROJECT ONCE</a>
           <a class="btn btn-light" href="#projects">查看全部项目</a>
         </div>
         <div class="hero-meta">
-          <div><b>2</b><span>独立子项目</span></div>
-          <div><b>2</b><span>已上线运行</span></div>
+          <div><b>3</b><span>独立子项目</span></div>
+          <div><b>3</b><span>已上线运行</span></div>
           <div><b id="uptimeDays">—</b><span>连续运行天数</span></div>
         </div>
       </div>
@@ -272,7 +272,7 @@
           <h2>项目</h2>
           <p>每个子站独立运行，专注做好一件事。</p>
         </div>
-        <span class="section-count">02 个项目</span>
+        <span class="section-count">03 个项目</span>
       </div>
 
       <div class="projects">
@@ -309,6 +309,24 @@
           <div class="card-foot">
             <span class="card-domain">soaix.com/tools</span>
             <a class="card-link" href="./tools/">进入工具箱 <span class="arrow">→</span></a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <span class="badge badge-live"><span class="status-dot"></span>已上线</span>
+            <span class="card-kind">小游戏</span>
+          </div>
+          <h3>奶龙五子棋</h3>
+          <p>和奶龙下五子棋：你执黑子，奶龙的棋子就是它自己，圆滚滚一颗。三种智商可选，还能双人对弈。</p>
+          <div class="tags">
+            <span>人机对战</span>
+            <span>双人模式</span>
+            <span>奶龙陪聊</span>
+          </div>
+          <div class="card-foot">
+            <span class="card-domain">soaix.com/game</span>
+            <a class="card-link" href="./game/">开始下棋 <span class="arrow">→</span></a>
           </div>
         </article>
       </div>
