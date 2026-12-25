@@ -130,13 +130,18 @@
   .emote-btn:hover{border-color:#e8a812;transform:translateY(-1px)}
   .emote-btn:active{transform:scale(.94)}
   .emote-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
-  .emote-float{position:absolute;z-index:6;max-width:70%;background:#fff;border:1.5px solid #f0dfae;color:var(--ink);
-    border-radius:18px;padding:10px 16px;font-size:17px;font-weight:600;box-shadow:0 10px 28px rgba(90,65,20,.16);
+  .emote-float{position:fixed;z-index:60;left:50%;max-width:80vw;background:#fff;border:1.5px solid #f0dfae;color:var(--ink);
+    border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;box-shadow:0 8px 22px rgba(90,65,20,.16);
+    transform:translate(-50%,-8px) scale(.92);white-space:nowrap
     opacity:0;pointer-events:none;transform:translateY(8px) scale(.9);transition:all .22s cubic-bezier(.2,1.4,.4,1)}
-  .emote-float.show{opacity:1;transform:none}
-  .emote-float.opp{top:14px;left:14px;border-bottom-left-radius:4px}
-  .emote-float.me{bottom:14px;right:14px;border-bottom-right-radius:4px;background:var(--yellow-soft)}
-  .emote-float small{display:block;font-size:11px;color:var(--faint);font-weight:500;margin-bottom:1px}
+  .emote-float.show{opacity:1;transform:translate(-50%,0) scale(1)}
+  .emote-float.opp{top:64px}
+  .emote-float.me{top:104px;background:var(--yellow-soft)}
+  .emote-float small{display:inline;font-size:11px;color:var(--faint);font-weight:500;margin-right:6px}
+  .emote-toggle{font:inherit;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--line);background:#fff;
+    color:var(--ink);border-radius:999px;padding:7px 14px;margin-top:12px}
+  .emote-panel{display:none}
+  .emote-panel.open{display:block}
   .hidden{display:none !important}
   @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 
@@ -194,7 +199,8 @@
         <span class="move-count" id="moveCount">第 1 手</span>
       </div>
       <div class="timer-track" id="timerTrack"><div class="timer-fill" id="timerFill"></div></div>
-      <div class="emote-bar" id="emoteBar" aria-label="快捷表情"></div>
+      <button type="button" class="emote-toggle" id="emoteToggle">😀 表情 / 快捷短语 ▾</button>
+      <div class="emote-panel" id="emotePanel"><div class="emote-bar" id="emoteBar" aria-label="快捷表情"></div></div>
     </section>
 
     <aside class="side">
@@ -225,6 +231,7 @@
           <div class="online-meta"><span id="onlineCount">在线 —</span><span id="waitingCount">匹配池 —</span><span id="searchTime"></span></div>
           <div class="actions">
             <button type="button" class="btn btn-dark" id="matchBtn">开始匹配</button>
+            <button type="button" class="btn btn-light" id="undoOnlineBtn" disabled>悔棋</button>
             <button type="button" class="btn btn-light" id="resignBtn" disabled>认输</button>
           </div>
         </div>
@@ -872,6 +879,7 @@
     var btn = document.getElementById("matchBtn");
     btn.textContent = online.matched ? "退出对局" : "开始匹配";
     document.getElementById("resignBtn").disabled = !(online.matched && !gameOver);
+    document.getElementById("undoOnlineBtn").disabled = !(online.matched && !gameOver);
   }
   function connectOnline() {
     if (online.ws && (online.ws.readyState === 0 || online.ws.readyState === 1)) return;
@@ -985,6 +993,16 @@
       case "opponent_back":
         say("对方回来了，比赛继续！");
         break;
+      case "undo_request":
+        if (confirm((msg.from || "对方") + " 请求悔棋（撤回上一手），同意吗？")) wsSend({ type: "undo_accept" });
+        else wsSend({ type: "undo_decline" });
+        break;
+      case "undo_done":
+        say("悔棋成功，奶龙裁判把上一手收回来了。");
+        break;
+      case "undo_declined":
+        say("对方拒绝了悔棋，落子无悔哦。");
+        break;
       case "emote":
         showEmote("opp", msg.emote, msg.from || "对方");
         break;
@@ -1011,7 +1029,15 @@
   function finishOnline(winner, reason) {
     var title = document.getElementById("winTitle");
     var text = document.getElementById("winText");
-    var reasonText = { five: "五子连珠！", resign: "对方认输。", timeout: "对方超时。", disconnect: "对方断线超时。", left: "对方离开了对局。", draw: "棋盘下满了。" }[reason] || "";
+    var iWon = winner === online.myColor;
+    var reasonText = {
+      five: "五子连珠！",
+      resign: iWon ? "对方认输。" : "你认输了。",
+      timeout: iWon ? "对方超时。" : "你超时了。",
+      disconnect: iWon ? "对方断线超时。" : "你断线超时。",
+      left: iWon ? "对方离开了对局。" : "你离开了对局。",
+      draw: "棋盘下满了。"
+    }[reason] || "";
     if (winner === 0) {
       scores.draw++;
       title.textContent = "平局";
@@ -1104,7 +1130,7 @@
     el.querySelector("span").textContent = EMOTE_MAP[id];
     el.classList.add("show");
     clearTimeout(emoteTimers[side]);
-    emoteTimers[side] = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+    emoteTimers[side] = setTimeout(function(){ el.classList.remove("show"); }, 3500);
   }
   var lastEmoteAt = 0;
   function sendEmote(id) {
@@ -1121,6 +1147,17 @@
       }, 700 + Math.random()*800);
     }
   }
+  document.getElementById("undoOnlineBtn").addEventListener("click", function () {
+    if (mode === "online" && online.matched && !gameOver && history.length) {
+      wsSend({ type: "undo_request" });
+      say("已向对方请求悔棋，等他点头…");
+    }
+  });
+  document.getElementById("emoteToggle").addEventListener("click", function () {
+    var panel = document.getElementById("emotePanel");
+    var open = panel.classList.toggle("open");
+    this.textContent = open ? "😀 表情 / 快捷短语 ▴" : "😀 表情 / 快捷短语 ▾";
+  });
   (function buildEmoteBar(){
     var bar = document.getElementById("emoteBar");
     EMOTES.forEach(function(e){

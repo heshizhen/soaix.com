@@ -315,6 +315,32 @@ wss.on("connection", (ws, req) => {
         if (player.room) send(player, roomStateFor(player.room, player, true));
         else send(player, { type: "hello", token: player.token, name: player.name, inRoom: false, ...stats() });
         break;
+      case "undo_request": {
+        const room = player.room;
+        if (!room || room.over || room.history.length === 0) break;
+        room.undoBy = player.token;
+        send(opponentOf(room, player), { type: "undo_request", from: player.name });
+        break;
+      }
+      case "undo_accept": {
+        const room = player.room;
+        if (!room || room.over || !room.undoBy || room.undoBy === player.token) break;
+        const last = room.history.pop();
+        if (last) { room.board[last[1]][last[0]] = 0; room.turn = last[2]; }
+        room.undoBy = null;
+        startTurnTimer(room);
+        room.players.forEach((pp) => send(pp, roomStateFor(room, pp, true)));
+        room.players.forEach((pp) => send(pp, { type: "undo_done" }));
+        break;
+      }
+      case "undo_decline": {
+        const room = player.room;
+        if (!room || !room.undoBy || room.undoBy === player.token) break;
+        const req = room.players.find((pp) => pp.token === room.undoBy);
+        room.undoBy = null;
+        if (req) send(req, { type: "undo_declined" });
+        break;
+      }
       case "ping":
         send(player, { type: "pong" });
         break;
