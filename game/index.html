@@ -988,6 +988,9 @@
         online.over = false;
         online.myColor = msg.you;
         online.opponentName = msg.opponent.name;
+        online.roomCode = null;
+        document.getElementById("roomStatus").textContent = "";
+        document.getElementById("copyRoomBtn").disabled = true;
         online.deadline = msg.deadline || 0;
         board = msg.board;
         history = msg.history || [];
@@ -1049,6 +1052,21 @@
         break;
       case "undo_declined":
         say("对方拒绝了悔棋，落子无悔哦。");
+        break;
+      case "room_created":
+        online.roomCode = msg.code;
+        online.searching = true;
+        document.getElementById("roomStatus").innerHTML =
+          "房间码 <b style='font-size:20px;letter-spacing:.2em'>" + msg.code + "</b>，把邀请链接发给朋友，等他加入…（10分钟有效）";
+        document.getElementById("copyRoomBtn").disabled = false;
+        document.getElementById("matchBtn").textContent = "取消等待";
+        updateBar();
+        break;
+      case "room_expired":
+        online.roomCode = null; online.searching = false;
+        document.getElementById("roomStatus").textContent = "房间码已过期，重新创建吧。";
+        document.getElementById("copyRoomBtn").disabled = true;
+        stopSearchUi();
         break;
       case "chat":
         if (msg.echo) { logChatText("me", msg.text, "我"); }
@@ -1126,7 +1144,7 @@
       say("退出啦，奶龙把棋盘擦干净等下一位。");
       return;
     }
-    if (online.searching) { wsSend({ type: "cancel" }); return; }
+    if (online.searching) { wsSend({ type: online.roomCode ? "cancel_room" : "cancel" }); online.roomCode = null; document.getElementById("roomStatus").textContent = ""; document.getElementById("copyRoomBtn").disabled = true; return; }
     connectOnline();
     var tryQueue = function () {
       if (online.ws && online.ws.readyState === 1) {
@@ -1314,6 +1332,49 @@
       say("已向对方求和，等他点头…");
     }
   });
+
+  document.getElementById("createRoomBtn").addEventListener("click", function () {
+    connectOnline();
+    var tryCreate = function () {
+      if (online.ws && online.ws.readyState === 1) wsSend({ type: "create_room" });
+      else setTimeout(tryCreate, 400);
+    };
+    tryCreate();
+  });
+  document.getElementById("copyRoomBtn").addEventListener("click", function () {
+    if (!online.roomCode) return;
+    var link = location.origin + location.pathname + "?room=" + online.roomCode;
+    var done = function () { say("邀请链接复制好了，发给朋友吧！"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(done, function () { prompt("复制这个链接发给朋友：", link); });
+    } else prompt("复制这个链接发给朋友：", link);
+  });
+  document.getElementById("joinRoomForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var code = document.getElementById("roomCodeInput").value.trim();
+    if (!/^\d{4}$/.test(code)) { say("房间码是4位数字哦。"); return; }
+    connectOnline();
+    var tryJoin = function () {
+      if (online.ws && online.ws.readyState === 1) wsSend({ type: "join_room", code: code });
+      else setTimeout(tryJoin, 400);
+    };
+    tryJoin();
+  });
+  (function autoJoinRoom() {
+    var m = location.search.match(/[?&]room=(\d{4})/);
+    if (!m) return;
+    var seg = document.querySelector('#modeSeg button[data-mode="online"]');
+    if (seg) seg.click();
+    document.getElementById("roomCodeInput").value = m[1];
+    setTimeout(function () {
+      connectOnline();
+      var tryJoin = function () {
+        if (online.ws && online.ws.readyState === 1) wsSend({ type: "join_room", code: m[1] });
+        else setTimeout(tryJoin, 400);
+      };
+      tryJoin();
+    }, 300);
+  })();
 </script>
 </body>
 </html>

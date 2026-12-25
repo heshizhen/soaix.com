@@ -24,6 +24,7 @@ const ALLOWED_ORIGINS = [
 const players = new Map(); // token -> player
 const queue = [];          // 等待匹配的 player
 const rooms = new Map();   // roomId -> room
+const inviteRooms = new Map(); // code -> { player, timer }
 
 function newName() {
   const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -373,6 +374,49 @@ wss.on("connection", (ws, req) => {
         const req = room.players.find((pp) => pp.token === room.drawBy);
         room.drawBy = null;
         if (req) send(req, { type: "draw_declined" });
+        break;
+      }
+      case "create_room": {
+        if (player.room && !player.room.over) break;
+        if (player.room) leaveRoom(player, "left");
+        removeFromQueue(player);
+        let code;
+        do { code = String(Math.floor(1000 + Math.random() * 9000)); } while (inviteRooms.has(code));
+        const timer = setTimeout(() => {
+          if (inviteRooms.get(code) && inviteRooms.get(code).player === player) {
+            inviteRooms.delete(code);
+            send(player, { type: "room_expired" });
+          }
+        }, 10 * 60 * 1000);
+        inviteRooms.set(code, { player, timer });
+        player.inviteCode = code;
+        send(player, { type: "room_created", code });
+        break;
+      }
+      case "join_room": {
+        const code = String(msg.code || "");
+        const inv = inviteRooms.get(code);
+        if (!inv || inv.player === player || !inv.player.ws || inv.player.ws.readyState !== 1) {
+          send(player, { type: "error", message: "房间码无效或已过期" });
+          break;
+        }
+        if (player.room && !player.room.over) break;
+        if (player.room) leaveRoom(player, "left");
+        removeFromQueue(player);
+        removeFromQueue(inv.player);
+        clearTimeout(inv.timer);
+        inviteRooms.delete(code);
+        inv.player.inviteCode = null;
+        createRoom(inv.player, player);
+        break;
+      }
+      case "cancel_room": {
+        if (player.inviteCode && inviteRooms.has(player.inviteCode)) {
+          clearTimeout(inviteRooms.get(player.inviteCode).timer);
+          inviteRooms.delete(player.inviteCode);
+          player.inviteCode = null;
+        }
+        send(player, { type: "cancelled" });
         break;
       }
       case "ping":
