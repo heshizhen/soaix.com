@@ -342,6 +342,39 @@ wss.on("connection", (ws, req) => {
         if (req) send(req, { type: "undo_declined" });
         break;
       }
+      case "chat": {
+        if (!player.room || typeof msg.text !== "string") break;
+        const text = msg.text.trim().slice(0, 50);
+        if (!text) break;
+        const now = Date.now();
+        if (player.lastChat && now - player.lastChat < 1000) break;
+        player.lastChat = now;
+        send(opponentOf(player.room, player), { type: "chat", text, from: player.name });
+        send(player, { type: "chat", text, from: player.name, echo: true });
+        break;
+      }
+      case "draw_request": {
+        const room = player.room;
+        if (!room || room.over) break;
+        room.drawBy = player.token;
+        send(opponentOf(room, player), { type: "draw_request", from: player.name });
+        break;
+      }
+      case "draw_accept": {
+        const room = player.room;
+        if (!room || room.over || !room.drawBy || room.drawBy === player.token) break;
+        room.drawBy = null;
+        finishRoom(room, 0, null, "draw");
+        break;
+      }
+      case "draw_decline": {
+        const room = player.room;
+        if (!room || !room.drawBy || room.drawBy === player.token) break;
+        const req = room.players.find((pp) => pp.token === room.drawBy);
+        room.drawBy = null;
+        if (req) send(req, { type: "draw_declined" });
+        break;
+      }
       case "ping":
         send(player, { type: "pong" });
         break;

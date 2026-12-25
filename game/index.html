@@ -147,6 +147,26 @@
   .chat-line b{font-size:11px;color:var(--faint);font-weight:600;margin-right:6px}
   .emote-panel{display:none}
   .emote-panel.open{display:block}
+
+  .player-bar{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:16px;
+    border:1.5px solid transparent;transition:all .25s;margin-bottom:10px;background:var(--bg)}
+  .player-bar.me{margin:10px 0 0}
+  .player-bar.active{border-color:#e8a812;background:var(--yellow-soft);box-shadow:0 4px 16px rgba(232,168,18,.16)}
+  .player-bar .avatar{width:38px;height:38px;border-radius:50%;flex:none;border:2px solid #fff;
+    box-shadow:0 2px 8px rgba(0,0,0,.14)}
+  .player-bar .pname{font-weight:700;font-size:14.5px;line-height:1.3}
+  .player-bar .pstatus{font-size:12px;color:var(--faint)}
+  .player-bar.active .pstatus{color:#8a6d14;font-weight:600}
+  .player-bar .ptime{margin-left:auto;font-size:17px;font-weight:750;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .player-bar.active .ptime{color:var(--ink)}
+  .player-bar .ptime.urgent{color:#d64541}
+  .chat-form{display:flex;gap:8px;margin-top:10px}
+  .chat-form input{flex:1;font:inherit;font-size:14px;padding:10px 14px;border:1px solid var(--line);
+    border-radius:999px;background:#fff;color:var(--ink);outline:none;min-width:0}
+  .chat-form input:focus{border-color:#e8a812}
+  .chat-form button{font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;border:none;
+    background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px}
+  .board-card{background:linear-gradient(180deg,#fff,#fffdf6)}
   .hidden{display:none !important}
   @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 
@@ -186,6 +206,11 @@
 
   <div class="wrap game-grid">
     <section class="board-card" aria-label="五子棋棋盘">
+      <div class="player-bar opp" id="oppBar">
+        <span class="avatar piece-dot piece-nailong" id="oppAvatar"></span>
+        <span><span class="pname" id="oppName">奶龙</span><br><span class="pstatus" id="oppStatus">等待开局</span></span>
+        <span class="ptime" id="oppTime"></span>
+      </div>
       <div class="board-wrap">
         <canvas id="board" width="640" height="640" aria-label="15乘15五子棋棋盘，点击交叉点落子"></canvas>
         <div class="emote-float opp" id="emoteOpp"></div>
@@ -199,6 +224,11 @@
           </div>
         </div>
       </div>
+      <div class="player-bar me" id="meBar">
+        <span class="avatar piece-dot piece-black" id="meAvatar"></span>
+        <span><span class="pname" id="meName">我</span><br><span class="pstatus" id="meStatus">轮到你落子</span></span>
+        <span class="ptime" id="meTime"></span>
+      </div>
       <div class="turn-bar">
         <span class="turn"><span class="piece-dot piece-black" id="turnDot"></span><span id="turnText">轮到你落子</span></span>
         <span class="move-count" id="moveCount">第 1 手</span>
@@ -206,7 +236,8 @@
       <div class="timer-track" id="timerTrack"><div class="timer-fill" id="timerFill"></div></div>
       <button type="button" class="emote-toggle" id="emoteToggle">😀 表情 / 快捷短语 ▾</button>
       <div class="chat-log" id="chatLog" aria-label="消息记录"></div>
-      <div class="emote-panel" id="emotePanel"><div class="emote-bar" id="emoteBar" aria-label="快捷表情"></div></div>
+      <div class="emote-panel" id="emotePanel"><div class="emote-bar" id="emoteBar" aria-label="快捷表情"></div>
+        <form class="chat-form" id="chatForm"><input id="chatInput" maxlength="50" placeholder="说点什么…（在线对弈）" autocomplete="off"><button type="submit">发送</button></form></div>
     </section>
 
     <aside class="side">
@@ -238,6 +269,7 @@
           <div class="actions">
             <button type="button" class="btn btn-dark" id="matchBtn">开始匹配</button>
             <button type="button" class="btn btn-light" id="undoOnlineBtn" disabled>悔棋</button>
+            <button type="button" class="btn btn-light" id="drawBtn" disabled>求和</button>
             <button type="button" class="btn btn-light" id="resignBtn" disabled>认输</button>
           </div>
         </div>
@@ -424,6 +456,7 @@
     var dotWho = mode === "online" && online.matched ? current : current;
     dot.className = "piece-dot " + (dotWho === BLACK ? "piece-black" : "piece-nailong");
     document.getElementById("moveCount").textContent = "第 " + (history.length + 1) + " 手";
+    updatePlayerBars();
     document.getElementById("scoreYou").textContent = scores.you;
     document.getElementById("scoreDraw").textContent = scores.draw;
     document.getElementById("scoreNailong").textContent = scores.nailong;
@@ -466,6 +499,13 @@
       });
     });
 
+    ctx.fillStyle = "rgba(120,82,38,.65)";
+    ctx.font = "600 " + Math.max(9, g.cell * 0.34) + "px sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (var ci = 0; ci < SIZE; ci++) {
+      ctx.fillText("ABCDEFGHIJKLMNO"[ci], g.pad + ci * g.cell, g.pad * 0.42);
+      ctx.fillText(String(15 - ci), g.pad * 0.42, g.pad + ci * g.cell);
+    }
     if (hover && !gameOver && board[hover[1]][hover[0]] === EMPTY &&
         !(mode === "ai" && current !== BLACK) &&
         !(mode === "online" && (!online.matched || current !== online.myColor))) {
@@ -886,6 +926,7 @@
     btn.textContent = online.matched ? "退出对局" : "开始匹配";
     document.getElementById("resignBtn").disabled = !(online.matched && !gameOver);
     document.getElementById("undoOnlineBtn").disabled = !(online.matched && !gameOver);
+    document.getElementById("drawBtn").disabled = !(online.matched && !gameOver);
   }
   function connectOnline() {
     if (online.ws && (online.ws.readyState === 0 || online.ws.readyState === 1)) return;
@@ -1009,6 +1050,17 @@
       case "undo_declined":
         say("对方拒绝了悔棋，落子无悔哦。");
         break;
+      case "chat":
+        if (msg.echo) { logChatText("me", msg.text, "我"); }
+        else { logChatText("opp", msg.text, msg.from || "对方"); showEmoteToast(msg.text, msg.from); }
+        break;
+      case "draw_request":
+        if (confirm((msg.from || "对方") + " 请求和棋，同意吗？")) wsSend({ type: "draw_accept" });
+        else wsSend({ type: "draw_decline" });
+        break;
+      case "draw_declined":
+        say("对方拒绝和棋，继续战斗！");
+        break;
       case "emote":
         if (msg.echo) showEmote("me", msg.emote, "我");
         else showEmote("opp", msg.emote, msg.from || "对方");
@@ -1103,6 +1155,13 @@
   setInterval(function () {
     if (mode !== "online" || !online.matched || gameOver || !online.deadline) return;
     var remain = Math.max(0, online.deadline - Date.now());
+    var sec = Math.ceil(remain / 1000);
+    var myTurnNow = current === online.myColor;
+    var meT = document.getElementById("meTime"), oppT = document.getElementById("oppTime");
+    meT.textContent = myTurnNow ? sec + "s" : "";
+    oppT.textContent = myTurnNow ? "" : sec + "s";
+    meT.classList.toggle("urgent", myTurnNow && sec <= 15);
+    oppT.classList.toggle("urgent", !myTurnNow && sec <= 15);
     var fill = document.getElementById("timerFill");
     fill.style.width = (remain / 90000 * 100) + "%";
     fill.classList.toggle("urgent", remain < 15000);
@@ -1129,6 +1188,15 @@
   ];
   var EMOTE_MAP = {}; EMOTES.forEach(function(e){ EMOTE_MAP[e[0]] = e[1]; });
   var emoteTimers = {};
+  function showEmoteToast(text, who) {
+    var el = document.getElementById("emoteOpp");
+    el.innerHTML = "<small></small><span></span>";
+    el.querySelector("small").textContent = who || "对方";
+    el.querySelector("span").textContent = text;
+    el.classList.add("show");
+    clearTimeout(emoteTimers.opp);
+    emoteTimers.opp = setTimeout(function(){ el.classList.remove("show"); }, 3500);
+  }
   function logChat(side, id, who) {
     var log = document.getElementById("chatLog");
     if (!log || !EMOTE_MAP[id]) return;
@@ -1193,6 +1261,59 @@
       bar.appendChild(b);
     });
   })();
+
+  function updatePlayerBars() {
+    var oppName = "奶龙", meName = "我", oppColor = NAILONG, meColor = BLACK;
+    if (mode === "online") {
+      oppName = online.matched ? online.opponentName : "等待对手…";
+      meName = online.myName || "我";
+      if (online.matched) { meColor = online.myColor; oppColor = meColor === BLACK ? NAILONG : BLACK; }
+    } else if (mode === "pvp") { oppName = "奶龙子"; meName = "黑子"; }
+    document.getElementById("oppName").textContent = oppName;
+    document.getElementById("meName").textContent = meName;
+    document.getElementById("oppAvatar").className = "avatar piece-dot " + (oppColor === BLACK ? "piece-black" : "piece-nailong");
+    document.getElementById("meAvatar").className = "avatar piece-dot " + (meColor === BLACK ? "piece-black" : "piece-nailong");
+    var myTurn = !gameOver && current === meColor && (mode !== "online" || online.matched);
+    var oppTurn = !gameOver && current === oppColor && (mode !== "online" || online.matched);
+    document.getElementById("meBar").classList.toggle("active", myTurn);
+    document.getElementById("oppBar").classList.toggle("active", oppTurn);
+    document.getElementById("meStatus").textContent = gameOver ? "本局结束" : myTurn ? "轮到你落子" : "等待对方";
+    document.getElementById("oppStatus").textContent = gameOver ? "本局结束" :
+      (mode === "online" && !online.matched) ? "点开始匹配找对手" : oppTurn ? (mode === "ai" ? "思考中…" : "落子中…") : "等待中";
+    if (mode !== "online" || !online.matched) {
+      document.getElementById("meTime").textContent = "";
+      document.getElementById("oppTime").textContent = "";
+    }
+  }
+  function logChatText(side, text, who) {
+    var log = document.getElementById("chatLog");
+    var line = document.createElement("div");
+    line.className = "chat-line" + (side === "me" ? " me" : "");
+    var b = document.createElement("b"); b.textContent = who;
+    line.appendChild(b);
+    line.appendChild(document.createTextNode(text));
+    log.appendChild(line);
+    while (log.children.length > 30) log.removeChild(log.firstChild);
+    log.scrollTop = log.scrollHeight;
+  }
+  document.getElementById("chatForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var input = document.getElementById("chatInput");
+    var text = input.value.trim().slice(0, 50);
+    if (!text) return;
+    if (mode === "online" && online.matched && online.ws && online.ws.readyState === 1) {
+      online.ws.send(JSON.stringify({ type: "chat", text: text }));
+      input.value = "";
+    } else {
+      say("在线匹配到对手后才能聊天哦。");
+    }
+  });
+  document.getElementById("drawBtn").addEventListener("click", function () {
+    if (mode === "online" && online.matched && !gameOver) {
+      wsSend({ type: "draw_request" });
+      say("已向对方求和，等他点头…");
+    }
+  });
 </script>
 </body>
 </html>
