@@ -108,6 +108,7 @@ function opponentOf(room, player) {
 }
 
 function createRoom(a, b) {
+  console.log("match", a.name, b.name);
   const room = {
     id: crypto.randomUUID(),
     players: [a, b],
@@ -275,9 +276,9 @@ wss.on("connection", (ws, req) => {
 
     switch (msg.type) {
       case "queue":
-        if (player.room && !player.room.over) return;
         if (player.room) leaveRoom(player, "left");
         if (!queue.includes(player)) queue.push(player);
+        console.log("queue", player.name, "waiting", queue.length);
         tryMatch();
         broadcastStats();
         break;

@@ -1144,7 +1144,7 @@
       say("退出啦，奶龙把棋盘擦干净等下一位。");
       return;
     }
-    if (online.searching) { wsSend({ type: online.roomCode ? "cancel_room" : "cancel" }); online.roomCode = null; document.getElementById("roomStatus").textContent = ""; document.getElementById("copyRoomBtn").disabled = true; return; }
+    if (online.searching) { wsSend({ type: online.roomCode ? "cancel_room" : "cancel" }); online.searching = false; online.roomCode = null; stopSearchUi(); document.getElementById("roomStatus").textContent = ""; document.getElementById("copyRoomBtn").disabled = true; return; }
     connectOnline();
     var tryQueue = function () {
       if (online.ws && online.ws.readyState === 1) {
