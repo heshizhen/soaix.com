@@ -343,6 +343,18 @@
   </div>
 </footer>
 
+<div class="modal-mask" id="inviteModal">
+    <div class="modal-card">
+      <h3>等待好友加入 <span class="waiting-dots">🦖</span></h3>
+      <p>把邀请码告诉朋友，或复制邀请链接发给他</p>
+      <div class="big-code" id="inviteCodeBig">----</div>
+      <p id="inviteCountdown">邀请码 10 分钟内有效</p>
+      <div class="actions">
+        <button type="button" class="btn btn-dark" id="copyRoomBtn">复制邀请链接</button>
+        <button type="button" class="btn btn-light" id="cancelInviteBtn">取消</button>
+      </div>
+    </div>
+  </div>
 <script>
 (function () {
   var SIZE = 15;
@@ -1423,17 +1435,5 @@
   resize();
 })();
 </script>
-<div class="modal-mask" id="inviteModal">
-    <div class="modal-card">
-      <h3>等待好友加入 <span class="waiting-dots">🦖</span></h3>
-      <p>把邀请码告诉朋友，或复制邀请链接发给他</p>
-      <div class="big-code" id="inviteCodeBig">----</div>
-      <p id="inviteCountdown">邀请码 10 分钟内有效</p>
-      <div class="actions">
-        <button type="button" class="btn btn-dark" id="copyRoomBtn">复制邀请链接</button>
-        <button type="button" class="btn btn-light" id="cancelInviteBtn">取消</button>
-      </div>
-    </div>
-  </div>
 </body>
 </html>
