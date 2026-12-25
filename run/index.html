@@ -123,6 +123,37 @@
     border:3px solid #ffd98a;border-bottom-width:5px;transition:transform .12s;text-decoration:none}
   .ghost-btn:active{transform:translateY(2px)}
   .card .big-btn{font-size:20px;padding:14px 40px}
+  /* ---------- 在线竞技 ---------- */
+  .menu-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;align-items:center}
+  .race-btn{pointer-events:auto;border:none;cursor:pointer;font:inherit;
+    font-size:20px;font-weight:900;letter-spacing:.1em;text-indent:.1em;color:#fff;
+    padding:15px 34px;border-radius:999px;
+    background:linear-gradient(180deg,#38bdf8,#2563eb 58%,#1d4ed8);
+    border-bottom:6px solid #123a8a;
+    box-shadow:0 14px 30px rgba(37,99,235,.5),inset 0 2px 0 rgba(255,255,255,.55);
+    text-shadow:0 2px 0 rgba(10,40,110,.5);transition:transform .12s}
+  .race-btn:active{transform:translateY(3px);border-bottom-width:2px}
+  #raceBar{position:absolute;left:50%;transform:translateX(-50%);
+    top:calc(env(safe-area-inset-top,0px) + 118px);width:min(430px,92vw);
+    background:rgba(43,26,62,.55);border:2px solid rgba(255,255,255,.35);
+    border-radius:16px;padding:8px 14px 10px;color:#fff;backdrop-filter:blur(6px);
+    box-shadow:0 8px 22px rgba(0,0,0,.3)}
+  #raceBar .rb-head{display:flex;justify-content:space-between;font-size:12.5px;
+    font-weight:800;letter-spacing:.04em;margin-bottom:6px;white-space:nowrap}
+  #raceBar .rb-me{color:#ffe27a}#raceBar .rb-opp{color:#7dd3fc}
+  .rb-track{position:relative;height:12px;border-radius:999px;
+    background:rgba(255,255,255,.18);overflow:visible}
+  .rb-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;width:50%;
+    background:linear-gradient(90deg,#ffd93b,#ff9a3d);transition:width .25s ease}
+  .rb-dot{position:absolute;top:50%;width:20px;height:20px;border-radius:50%;
+    transform:translate(-50%,-50%);border:3px solid #fff;transition:left .25s ease;
+    box-shadow:0 3px 8px rgba(0,0,0,.4)}
+  #rbMe{left:50%;background:#ffc93c;z-index:2}
+  #rbOpp{left:50%;background:#38bdf8}
+  #queueSpin{width:64px;height:64px;margin:8px auto 14px;border-radius:50%;
+    border:8px solid #ffe1a8;border-top-color:#ff7a1a;animation:spin 0.9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #raceResult{font-size:21px;font-weight:900;margin:-4px 0 14px;display:none}
   @media (max-height:640px){
     .mascot-wrap{width:104px;height:104px}
     .logo{font-size:52px}.howto{display:none}.tagline{margin-bottom:12px}
@@ -149,6 +180,10 @@
       </div>
     </div>
   </div>
+  <div id="raceBar" class="hidden">
+    <div class="rb-head"><span class="rb-me" id="rbMeTxt">我 0m</span><span id="rbDiff">势均力敌</span><span class="rb-opp" id="rbOppTxt">对手 0m</span></div>
+    <div class="rb-track"><div class="rb-fill" id="rbFill"></div><div class="rb-dot" id="rbOpp"></div><div class="rb-dot" id="rbMe"></div></div>
+  </div>
   <div id="distLine">0 m</div>
   <div id="hint"></div>
   <div id="toast"></div>
@@ -167,7 +202,10 @@
       <div><b>↓</b> / 下滑<br>翻滚</div>
       <div><b>斜坡</b><br>冲上列车顶</div>
     </div>
-    <button class="big-btn" id="startBtn">开始奔跑</button>
+    <div class="menu-btns">
+      <button class="big-btn" id="startBtn">开始奔跑</button>
+      <button class="race-btn" id="raceBtn">⚔ 在线竞技</button>
+    </div>
     <div><span class="best-chip" id="menuBest">最高分 0</span></div>
     <a class="back-link" href="../">← 回到 SOAIX 主页</a>
   </div>
@@ -178,6 +216,7 @@
     <h2 id="overTitle">撞上啦！</h2>
     <p class="sub" id="overSub">奶娃揉了揉肚皮，决定再跑一次。</p>
     <div id="newRecord">★ 新纪录！★</div>
+    <div id="raceResult"></div>
     <div class="stats">
       <div><label>得分</label><b id="finalScore">0</b></div>
       <div><label>金币</label><b class="gold" id="finalCoins">0</b></div>
@@ -185,7 +224,21 @@
     </div>
     <div class="btn-row">
       <button class="big-btn" id="restartBtn">再跑一次</button>
+      <button class="race-btn hidden" id="rematchBtn" style="font-size:17px;padding:13px 28px">竞技再来一局</button>
       <a class="ghost-btn" href="../">回主页</a>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="queueMenu">
+  <div class="panel card">
+    <h2 id="queueTitle">在线竞技</h2>
+    <p class="sub" id="queueSub">正在连接竞技服务器…</p>
+    <div id="queueSpin"></div>
+    <p class="sub" style="margin-top:-6px">同一条赛道 · 谁先撞谁输 · 跑得远者胜</p>
+    <div class="btn-row">
+      <button class="ghost-btn" id="queueCancelBtn">取消</button>
+      <button class="big-btn hidden" id="queueRetryBtn">重新连接</button>
     </div>
   </div>
 </div>
@@ -225,7 +278,7 @@ scene.fog=new THREE.Fog(0xffb37a,42,150);
 var camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.1,400);
 var renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -233,13 +286,19 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.12;
 $('game').appendChild(renderer.domElement);
 
+var toonGrad=(function(){
+  var d=new Uint8Array([90,150,205,255]);
+  var t=new THREE.DataTexture(d,4,1,THREE.RedFormat);
+  t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t;
+})();
 addEventListener('resize',function(){
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight);
 });
 
 /* ================= 灯光与天空 ================= */
-scene.add(new THREE.HemisphereLight(0xfff2d9,0x6b4a8f,0.95));
+scene.add(new THREE.HemisphereLight(0xfff2d9,0x6b4a8f,1.25));
+scene.add(new THREE.AmbientLight(0xffe8cc,0.35));
 var sun=new THREE.DirectionalLight(0xffe3b3,2.1);
 sun.position.set(-14,24,10);sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);
@@ -451,12 +510,90 @@ for(var ai=0;ai<8;ai++){
   scene.add(board);adBoards.push(board);
 }
 
+/* 站台道具：长椅 + 自动贩卖机 + 站名牌（两侧滚动，不挡视野） */
+var props=[];
+function makeBench(){
+  var g=new THREE.Group();
+  var woodM=new THREE.MeshStandardMaterial({color:0x9a6535,roughness:.85});
+  [0,0.34].forEach(function(y){
+    var slat=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.07,2.2),woodM);
+    slat.position.set(y?0.24:0,0.62+y,0);g.add(slat);
+  });
+  [-0.85,0.85].forEach(function(z){
+    var leg=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.62,0.1),steelMat);
+    leg.position.set(0,0.31,z);g.add(leg);
+  });
+  return g;
+}
+function makeVending(){
+  var g=new THREE.Group();
+  var body=new THREE.Mesh(new THREE.BoxGeometry(0.7,1.9,1.05),
+    new THREE.MeshStandardMaterial({color:0xff4757,roughness:.4}));
+  body.position.y=0.95;g.add(body);
+  var win=new THREE.Mesh(new THREE.BoxGeometry(0.06,1.25,0.78),
+    new THREE.MeshStandardMaterial({color:0xbfeaff,roughness:.15,metalness:.3,
+      emissive:0x88ccff,emissiveIntensity:.35}));
+  win.position.set(0,1.12,0);win.position.x=0.36;g.add(win);
+  for(var r=0;r<3;r++)for(var c=0;c<3;c++){
+    var can=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,0.2,10),
+      mat(pick([0xffd93b,0x37c978,0x2ea8e0,0xff9ff3]),0.35));
+    can.position.set(0.4,0.72+r*0.4,-0.26+c*0.26);g.add(can);
+  }
+  return g;
+}
+var stationTex=canvasTex(512,128,function(g,w,h){
+  g.fillStyle='#123a6e';g.fillRect(0,0,w,h);
+  g.fillStyle='#fff';g.font='900 56px sans-serif';g.textAlign='center';
+  g.fillText('奶娃站  NAIWA',w/2,82);
+  g.fillStyle='#ffd93b';g.fillRect(0,h-14,w,14);
+});
+function makeStationSign(){
+  var g=new THREE.Group();
+  var post=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.07,2.2,8),steelMat);
+  post.position.y=1.1;g.add(post);
+  var board=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.62,2.6),
+    [new THREE.MeshStandardMaterial({map:stationTex,roughness:.5}),
+     new THREE.MeshStandardMaterial({map:stationTex,roughness:.5}),
+     steelMat,steelMat,steelMat,steelMat]);
+  board.position.y=2.15;g.add(board);
+  return g;
+}
+for(var ppi=0;ppi<12;ppi++){
+  var prop=ppi%3===0?makeVending():ppi%3===1?makeBench():makeStationSign();
+  var pside=ppi%2?1:-1;
+  prop.position.set(pside*7.6,0.55,-ppi*20-16);
+  if(ppi%3===0)prop.rotation.y=pside>0?Math.PI:0;
+  scene.add(prop);props.push(prop);
+}
+/* 远山剪影 + 飞鸟 */
+[-70,-30,25,70].forEach(function(x,i){
+  var hill=new THREE.Mesh(new THREE.ConeGeometry(46+i*7,30+i*5,5),
+    new THREE.MeshBasicMaterial({color:0x7a5a9e,fog:true}));
+  hill.position.set(x,4,-235);scene.add(hill);
+});
+var birds=[];
+for(var bdi=0;bdi<7;bdi++){
+  var bird=new THREE.Group();
+  [-1,1].forEach(function(sd){
+    var wing=new THREE.Mesh(new THREE.BoxGeometry(0.85,0.05,0.22),
+      new THREE.MeshBasicMaterial({color:0x3a2a55}));
+    wing.position.x=sd*0.42;wing.rotation.z=sd*0.5;bird.add(wing);
+  });
+  bird.position.set(rand(-40,40),rand(17,27),rand(-150,-60));
+  scene.add(bird);birds.push(bird);
+}
+
 /* ================= 奶娃角色（按 image/奶娃.jpg：蛋形身体/大肚皮/绿眼睛/橄榄手脚） ================= */
-function mat(color,rough){return new THREE.MeshStandardMaterial({color:color,roughness:rough==null?0.42:rough});}
+function mat(color,rough){
+  return new THREE.MeshToonMaterial({color:color,gradientMap:toonGrad});
+}
+function stdMat(color,rough,metal){
+  return new THREE.MeshStandardMaterial({color:color,roughness:rough==null?0.45:rough,metalness:metal||0});
+}
 var YELLOW=mat(0xffc93c,0.38),CREAM=mat(0xffe3ae,0.45),OLIVE=mat(0x6e6428,0.55),
     GREEN=mat(0x63c74d,0.25),BLACK=mat(0x141414,0.2),TEAL=mat(0x12b5a5,0.45),RED=mat(0xff4757,0.45);
 function ball(r,m,sx,sy,sz){
-  var mesh=new THREE.Mesh(new THREE.SphereGeometry(r,32,24),m);
+  var mesh=new THREE.Mesh(new THREE.SphereGeometry(r,48,34),m);
   mesh.scale.set(sx||1,sy||1,sz||1);mesh.castShadow=true;return mesh;
 }
 var player=new THREE.Group(),bodyG=new THREE.Group();player.add(bodyG);scene.add(player);
@@ -464,7 +601,7 @@ var player=new THREE.Group(),bodyG=new THREE.Group();player.add(bodyG);scene.add
 var profile=[[0.001,0.40],[0.30,0.42],[0.52,0.55],[0.67,0.80],[0.73,1.10],[0.72,1.38],
   [0.66,1.66],[0.55,1.90],[0.40,2.08],[0.22,2.20],[0.001,2.26]].map(function(pt){
   return new THREE.Vector2(pt[0],pt[1]);});
-var torso=new THREE.Mesh(new THREE.LatheGeometry(profile,40),YELLOW);
+var torso=new THREE.Mesh(new THREE.LatheGeometry(profile,72),YELLOW);
 torso.scale.set(1,1,0.92);torso.castShadow=true;bodyG.add(torso);
 /* 大奶油肚皮 */
 var belly=ball(0.56,CREAM,0.80,1.02,0.52);belly.position.set(0,1.02,-0.40);bodyG.add(belly);
@@ -495,7 +632,7 @@ var packPocket=ball(0.24,mat(0xffd93b,0.45),0.95,0.9,0.45);packPocket.position.s
 /* 手臂与腿：粗短圆润，橄榄绿手脚 */
 function limb(r,len,m){
   var grp=new THREE.Group();
-  var seg=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,8,16),m);
+  var seg=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,12,28),m);
   seg.position.y=-len/2-r*0.35;seg.castShadow=true;grp.add(seg);
   return grp;
 }
@@ -519,6 +656,25 @@ legL.position.set(-0.31,0.60,0);legR.position.set(0.31,0.60,0);
   }
   bodyG.add(l);
 });
+/* 圆滚滚小尾巴（背面视角的萌点） */
+var tail=ball(0.21,YELLOW,1,0.92,0.9);tail.position.set(0,0.72,0.66);bodyG.add(tail);
+var packStar=ball(0.11,mat(0xffffff,0.3),1,1,0.4);packStar.position.set(0,0.28,0.30);pack.add(packStar);
+var scarfStripe=new THREE.Mesh(new THREE.TorusGeometry(0.47,0.03,10,40),mat(0xffffff,0.4));
+scarfStripe.rotation.x=Math.PI/2.15;scarfStripe.position.set(0,1.72,0.02);scarfStripe.scale.set(1,0.92,1);bodyG.add(scarfStripe);
+/* 动漫描边：反向外壳（眼睛/嘴/高光不描） */
+(function addOutlines(root){
+  var outlineMat=new THREE.MeshBasicMaterial({color:0x5b3410,side:THREE.BackSide});
+  var targets=[];
+  root.traverse(function(o){
+    if(o.isMesh&&o.material!==BLACK&&o.material!==GREEN&&
+       !(o.geometry&&o.geometry.type==='TorusGeometry'))targets.push(o);
+  });
+  targets.forEach(function(o){
+    var ol=new THREE.Mesh(o.geometry,outlineMat);
+    ol.scale.set(1.045,1.035,1.045);ol.castShadow=false;ol.receiveShadow=false;
+    o.add(ol);
+  });
+})(bodyG);
 /* 地面投影圈（跳跃落点提示） */
 var blobShadow=new THREE.Mesh(new THREE.CircleGeometry(0.66,24),
   new THREE.MeshBasicMaterial({color:0x1a0f2e,transparent:true,opacity:0.32,depthWrite:false}));
@@ -555,14 +711,14 @@ function makeOverhead(){ /* 高架牌：翻滚钻过去 */
     var post=shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.09,2.5,8),darkMetal));
     post.position.set(x,1.25,0);g.add(post);
   });
-  var signTex=canvasTex(512,160,function(c,w,h){
+  var signTex=signTexCache||(signTexCache=canvasTex(512,160,function(c,w,h){
     c.fillStyle='#123a6e';c.fillRect(0,0,w,h);
     c.strokeStyle='#ffd93b';c.lineWidth=10;c.strokeRect(8,8,w-16,h-16);
     c.fillStyle='#fff';c.font='900 62px sans-serif';c.textAlign='center';
     c.fillText('限 高 1.1m',w/2,78);
     c.fillStyle='#ffd93b';c.font='900 44px sans-serif';
     c.fillText('▼ 低 头 通 过 ▼',w/2,134);
-  });
+  }));
   var sign=shadowed(new THREE.Mesh(new THREE.BoxGeometry(2.15,0.95,0.14),
     [darkMetal,darkMetal,darkMetal,darkMetal,
      new THREE.MeshStandardMaterial({map:signTex,roughness:.5}),darkMetal]));
@@ -586,18 +742,40 @@ function makeCone(){ /* 锥桶+工具箱：跳过去 */
   return g;
 }
 var trainColors=[0x2ea8e0,0xff5a5a,0x37c978,0x9b5de5,0xff9a3d,0x00b8a9];
+var trainSideCache={},signTexCache=null,woodTexCache=null;
 function trainSideTexture(colorCss){
-  return canvasTex(1024,256,function(g,w,h){
-    g.fillStyle=colorCss;g.fillRect(0,0,w,h);
+  if(trainSideCache[colorCss])return trainSideCache[colorCss];
+  var tex=canvasTex(1024,256,function(g,w,h){
+    var gr=g.createLinearGradient(0,0,0,h);
+    gr.addColorStop(0,colorCss);gr.addColorStop(1,'rgba(0,0,0,0.28)');
+    g.fillStyle=colorCss;g.fillRect(0,0,w,h);g.fillStyle=gr;g.fillRect(0,0,w,h);
     g.fillStyle='rgba(255,255,255,.92)';g.fillRect(0,168,w,34);
     g.fillStyle='#ffd93b';g.fillRect(0,202,w,14);
-    g.fillStyle='#22304a';
-    for(var x=36;x<w-70;x+=118){g.beginPath();g.roundRect(x,42,88,92,14);g.fill();
-      g.fillStyle='rgba(190,235,255,.95)';g.beginPath();g.roundRect(x+8,50,72,44,10);g.fill();
-      g.fillStyle='#22304a';}
-    g.fillStyle='rgba(255,255,255,.95)';g.font='900 40px sans-serif';
-    g.fillText('SOAIX EXPRESS',330,246);
+    /* 车窗（带乘客剪影） */
+    for(var x=30;x<w-70;x+=104){
+      if(x>430&&x<560)continue; /* 车门位置 */
+      g.fillStyle='#1d2a44';g.beginPath();g.roundRect(x,40,84,94,14);g.fill();
+      g.fillStyle='rgba(190,235,255,.95)';g.beginPath();g.roundRect(x+7,47,70,46,10);g.fill();
+      g.fillStyle='rgba(29,42,68,.85)';
+      g.beginPath();g.arc(x+42,112,15,0,7);g.fill();
+      g.beginPath();g.roundRect(x+20,122,44,14,7);g.fill();
+    }
+    /* 双开车门 */
+    g.fillStyle='rgba(255,255,255,.88)';g.fillRect(448,30,128,186);
+    g.fillStyle='#1d2a44';g.fillRect(460,44,44,76);g.fillRect(520,44,44,76);
+    g.fillStyle='rgba(190,235,255,.9)';g.fillRect(466,50,32,38);g.fillRect(526,50,32,38);
+    g.strokeStyle='rgba(20,30,50,.7)';g.lineWidth=4;g.strokeRect(448,30,128,186);
+    g.beginPath();g.moveTo(512,30);g.lineTo(512,216);g.stroke();
+    /* 涂鸦与车号 */
+    g.fillStyle='rgba(255,255,255,.95)';g.font='900 38px sans-serif';
+    g.fillText('SOAIX EXPRESS',44,246);
+    g.font='900 30px sans-serif';g.fillText('奶娃号 · 07',800,246);
+    g.globalAlpha=.75;g.fillStyle='#ffd93b';
+    g.beginPath();g.arc(948,66,30,0,7);g.fill();
+    g.fillStyle='#ff6b6b';g.beginPath();g.arc(84,196,20,0,7);g.fill();
+    g.globalAlpha=1;
   });
+  trainSideCache[colorCss]=tex;return tex;
 }
 function makeTrain(hasRamp){
   var color=pick(trainColors);
@@ -627,6 +805,23 @@ function makeTrain(hasRamp){
   [-0.68,0.68].forEach(function(x){
     var lamp=ball(0.17,new THREE.MeshStandardMaterial({color:0xfff6c9,emissive:0xffd93b,emissiveIntensity:2.6}));
     lamp.position.set(x,0.95,LEN/2+0.05);g.add(lamp);
+  });
+  /* 受电弓 + 车顶通风口 */
+  [-3.4,3.4].forEach(function(z){
+    var pant=new THREE.Group();
+    [-0.4,0.4].forEach(function(x){
+      var arm=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,1.15,6),darkMetal);
+      arm.position.set(x,0.3,0);arm.rotation.z=x>0?0.6:-0.6;pant.add(arm);
+    });
+    var bar=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.07,0.22),darkMetal);
+    bar.position.y=0.62;pant.add(bar);
+    pant.position.set(0,ROOF_H+0.12,z);g.add(pant);
+  });
+  var shieldFrame=new THREE.Mesh(new THREE.BoxGeometry(1.82,1.0,0.05),mat(0xffd93b,0.5));
+  shieldFrame.position.set(0,1.95,LEN/2+0.015);g.add(shieldFrame);
+  [-0.68,0.68].forEach(function(x){
+    var tail=ball(0.11,new THREE.MeshStandardMaterial({color:0xff4757,emissive:0xd90429,emissiveIntensity:2}));
+    tail.position.set(x,1.0,-LEN/2-0.04);g.add(tail);
   });
   var stripe=new THREE.Mesh(new THREE.BoxGeometry(2.07,0.34,0.06),mat(0xffd93b,0.5));
   stripe.position.set(0,0.52,LEN/2+0.03);g.add(stripe);
@@ -658,6 +853,65 @@ function makeTrain(hasRamp){
   g.userData={len:LEN,hasRamp:hasRamp};
   return g;
 }
+function woodTexture(){
+  if(woodTexCache)return woodTexCache;
+  woodTexCache=canvasTex(256,256,function(g,w,h){
+    g.fillStyle='#b07a3f';g.fillRect(0,0,w,h);
+    for(var y=0;y<h;y+=52){
+      g.fillStyle=y%104?'#a06c34':'#bc8647';g.fillRect(0,y,w,50);
+      g.strokeStyle='rgba(70,42,14,.8)';g.lineWidth=4;g.strokeRect(2,y+2,w-4,48);
+    }
+    g.strokeStyle='rgba(70,42,14,.9)';g.lineWidth=16;
+    g.beginPath();g.moveTo(0,0);g.lineTo(w,h);g.moveTo(w,0);g.lineTo(0,h);g.stroke();
+    g.fillStyle='#5b3a14';g.font='900 34px sans-serif';g.textAlign='center';
+    g.fillText('鹦鹉用品',w/2,h/2+12);
+  });
+  return woodTexCache;
+}
+function makeCrate(){ /* 木箱堆：跳过去 */
+  var g=new THREE.Group();
+  var wood=new THREE.MeshStandardMaterial({map:woodTexture(),roughness:.85});
+  var big=shadowed(new THREE.Mesh(new THREE.BoxGeometry(1.05,1.0,1.0),wood));
+  big.position.set(-0.28,0.5,0);g.add(big);
+  var small=shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.72,0.7,0.72),wood));
+  small.position.set(0.62,0.35,0.18);small.rotation.y=0.35;g.add(small);
+  var top=shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.62,0.55,0.6),wood));
+  top.position.set(-0.3,1.28,-0.05);top.rotation.y=-0.2;g.add(top);
+  return g;
+}
+function makeGate(){ /* 道口栏杆：跳过去 */
+  var g=new THREE.Group();
+  var post=shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.34,1.15,0.34),mat(0xffd93b,0.5)));
+  post.position.set(-0.95,0.57,0);g.add(post);
+  var box=shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.44,0.4,0.44),darkMetal));
+  box.position.set(-0.95,1.28,0);g.add(box);
+  [-0.12,0.12].forEach(function(off,i){
+    var lamp=ball(0.085,new THREE.MeshStandardMaterial({
+      color:i?0xff4757:0xffb03a,emissive:i?0xd90429:0xff8a00,emissiveIntensity:2.4}));
+    lamp.position.set(-0.95+off,1.3,0.24);g.add(lamp);
+  });
+  var arm=shadowed(new THREE.Mesh(new THREE.BoxGeometry(1.95,0.17,0.1),stripeMat));
+  arm.position.set(0.05,0.86,0);g.add(arm);
+  var arm2=shadowed(new THREE.Mesh(new THREE.BoxGeometry(1.95,0.13,0.08),stripeMat));
+  arm2.position.set(0.05,0.48,0);g.add(arm2);
+  var rest=shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.14,0.9,0.2),darkMetal));
+  rest.position.set(0.98,0.45,0);g.add(rest);
+  return g;
+}
+function makeLuggage(){ /* 行李箱堆：跳过去 */
+  var g=new THREE.Group();
+  var cols=[0xff5a8a,0x2ea8e0,0x37c978];
+  cols.forEach(function(c,i){
+    var suit=shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.78,0.98,0.34),mat(c,0.4)));
+    suit.position.set(-0.55+i*0.55,0.49,(i%2?0.16:-0.12));
+    suit.rotation.y=(i-1)*0.22;g.add(suit);
+    var strap=new THREE.Mesh(new THREE.BoxGeometry(0.8,0.14,0.36),mat(0xffffff,0.5));
+    strap.position.copy(suit.position);strap.rotation.y=suit.rotation.y;g.add(strap);
+    var handle=new THREE.Mesh(new THREE.TorusGeometry(0.14,0.03,8,16,Math.PI),darkMetal);
+    handle.position.set(suit.position.x,1.0,suit.position.z);g.add(handle);
+  });
+  return g;
+}
 var obstacles=[];
 function spawnObstacle(type,laneIdx,z){
   var mesh,ob;
@@ -665,7 +919,9 @@ function spawnObstacle(type,laneIdx,z){
     mesh=makeTrain(type==='rampTrain');
     ob={type:'train',lane:laneIdx,mesh:mesh,len:20,hasRamp:type==='rampTrain',passed:false};
   }else{
-    mesh=type==='barrier'?makeBarrier():type==='overhead'?makeOverhead():makeCone();
+    mesh=type==='barrier'?makeBarrier():type==='overhead'?makeOverhead():
+         type==='crate'?makeCrate():type==='gate'?makeGate():
+         type==='luggage'?makeLuggage():makeCone();
     ob={type:type,lane:laneIdx,mesh:mesh,len:0.7,passed:false};
   }
   mesh.position.set(LANES[laneIdx],0,z);
@@ -809,6 +1065,16 @@ function freeLanes(dist){
   return [0,1,2].filter(function(l){return !laneReserved(l,dist);});
 }
 var spawnCount=0;
+var spawnSeed=0;
+function srand(){ /* 竞技同种子赛道：mulberry32 */
+  spawnSeed|=0;spawnSeed=spawnSeed+0x6D2B79F5|0;
+  var t=Math.imul(spawnSeed^spawnSeed>>>15,1|spawnSeed);
+  t=t+Math.imul(t^t>>>7,61|t)^t;
+  return ((t^t>>>14)>>>0)/4294967296;
+}
+function spick(arr){return arr[Math.floor(srand()*arr.length)];}
+var LOW_OBS=['barrier','cone','crate','gate','luggage','barrier','cone'];
+var ALL_OBS=['barrier','cone','overhead','crate','gate','luggage','barrier','overhead'];
 function spawnRow(zOverride){
   var z=zOverride==null?SPAWN_Z:zOverride,dist=distance+(-z);
   spawnCount++;
@@ -822,43 +1088,54 @@ function spawnRow(zOverride){
     coinLine(1,ROOF_H+0.95,z-4,7,1.9);return;}
 
   var free=freeLanes(dist);
-  if(!free.length){coinLine(randi(0,2),0.95,z,6);return;}
-  var roll=Math.random();
+  if(!free.length){coinLine(Math.floor(srand()*3),0.95,z,6);return;}
+  var roll=srand();
   var hard=clamp(distance/1600,0,1); /* 难度随距离上升 */
 
-  if(roll<0.16&&free.length>=2){ /* 列车 */
-    var tl=pick(free),ramp=Math.random()<0.55;
+  if(roll<0.09&&free.length===3){ /* 双列车夹道：中间活路或上车顶 */
+    var mid=spick([0,1,2]);
+    [0,1,2].forEach(function(l){
+      if(l===mid)return;
+      var ramp2=srand()<0.4;
+      spawnObstacle(ramp2?'rampTrain':'train',l,z);
+      reservations.push({lane:l,until:dist+32});
+      if(ramp2)coinLine(l,ROOF_H+0.95,z-4,7,1.9);
+    });
+    coinLine(mid,0.95,z+2,8);
+    if(srand()<0.5)spawnObstacle(spick(LOW_OBS),mid,z-16);
+  }else if(roll<0.24&&free.length>=2){ /* 列车 */
+    var tl=spick(free),ramp=srand()<0.55;
     spawnObstacle(ramp?'rampTrain':'train',tl,z);
     reservations.push({lane:tl,until:dist+32});
-    if(ramp&&Math.random()<0.8)coinLine(tl,ROOF_H+0.95,z-4,7,1.9);
+    if(ramp&&srand()<0.8)coinLine(tl,ROOF_H+0.95,z-4,7,1.9);
     var others=free.filter(function(l){return l!==tl;});
-    if(others.length>1&&Math.random()<0.55+hard*0.3){
-      var bl=pick(others);
-      spawnObstacle(pick(['barrier','cone','overhead']),bl,z-rand(2,7));
+    if(others.length>1&&srand()<0.55+hard*0.3){
+      var bl=spick(others);
+      spawnObstacle(spick(ALL_OBS),bl,z-(2+srand()*5));
     }
-    var coinLane=pick(others);
-    if(Math.random()<0.7)coinLine(coinLane,0.95,z-rand(0,6),6);
-  }else if(roll<0.42&&free.length>=2){ /* 双障碍，留一条活路 */
-    var safe=pick(free);
+    var coinLane=spick(others);
+    if(srand()<0.7)coinLine(coinLane,0.95,z-srand()*6,6);
+  }else if(roll<0.48&&free.length>=2){ /* 双障碍，留一条活路 */
+    var safe=spick(free);
     free.forEach(function(l){
-      if(l!==safe)spawnObstacle(pick(['barrier','cone','overhead','barrier']),l,z+rand(-1,1));
+      if(l!==safe)spawnObstacle(spick(ALL_OBS),l,z+(srand()*2-1));
     });
-    if(Math.random()<0.75)coinLine(safe,0.95,z+2,6);
-  }else if(roll<0.62){ /* 单障碍 + 金币弧/线 */
-    var ol=pick(free),type=pick(['barrier','cone','overhead','barrier','overhead']);
+    if(srand()<0.75)coinLine(safe,0.95,z+2,6);
+  }else if(roll<0.68){ /* 单障碍 + 金币弧/线 */
+    var ol=spick(free),type=spick(ALL_OBS);
     spawnObstacle(type,ol,z);
     if(type==='overhead')coinLine(ol,0.6,z+3,5);
-    else if(Math.random()<0.7)coinArc(ol,z);
-    else coinLine(pick(free),0.95,z,6);
-  }else if(roll<0.78&&free.length===3){ /* 双跳栏，可跳任意道 */
-    var skip=randi(0,2);
+    else if(srand()<0.7)coinArc(ol,z);
+    else coinLine(spick(free),0.95,z,6);
+  }else if(roll<0.82&&free.length===3){ /* 双跳栏，可跳任意道 */
+    var skip=Math.floor(srand()*3);
     [0,1,2].forEach(function(l){if(l!==skip)spawnObstacle('barrier',l,z);});
-    coinArc(pick([0,1,2].filter(function(l){return l!==skip;})),z);
+    coinArc(spick([0,1,2].filter(function(l){return l!==skip;})),z);
   }else{ /* 金币喘息段：直线/之字 */
-    if(Math.random()<0.5){
-      coinLine(pick(free),0.95,z,8);
+    if(srand()<0.5){
+      coinLine(spick(free),0.95,z,8);
     }else{
-      var startL=pick(free),dir=startL===2?-1:1;
+      var startL=spick(free),dir=startL===2?-1:1;
       for(var i=0;i<9;i++){
         var l=clamp(startL+Math.round(Math.sin(i/8*Math.PI)*dir),0,2);
         spawnCoin(l,0.95,z-i*1.8);
@@ -894,8 +1171,8 @@ addEventListener('keydown',function(e){
     if(state==='playing')pauseGame();else if(state==='paused')resumeGame();
   }
   else if(k==='Enter'){
-    if(state==='menu')startGame();
-    else if(state==='over')startGame();
+    if(state==='menu')startGame(null,false);
+    else if(state==='over')startGame(null,false);
   }
 });
 var touchX=0,touchY=0,touchT=0;
@@ -927,7 +1204,8 @@ function clearWorld(){
   coins.forEach(function(c){scene.remove(c.mesh);});coins=[];
   reservations=[];spawnCount=0;
 }
-function resetRun(){
+function resetRun(seed){
+  spawnSeed=(seed==null?(Math.random()*1e9)|0:seed)|0;
   clearWorld();
   lane=1;playerX=0;laneVelX=0;playerY=0;vy=0;grounded=true;sliding=0;slideQueued=false;
   distance=0;coinCount=0;score=0;runTime=0;speed=15;spawnIn=34;
@@ -944,9 +1222,11 @@ function updateHUD(){
   $('bestLine').textContent='最高 '+Math.max(best,Math.floor(score));
   $('distLine').textContent=Math.floor(distance)+' m';
 }
-function startGame(){
+function startGame(seed,isRace){
   ensureAudio();sfx.click();
-  resetRun();
+  raceMode=!!isRace;
+  if(!raceMode)$('raceBar').classList.add('hidden');
+  resetRun(seed);
   $('menu').classList.add('hidden');
   $('overMenu').classList.add('hidden');
   $('pauseMenu').classList.add('hidden');
@@ -986,7 +1266,9 @@ function gameOver(reason){
   burst(playerX,playerY+1.1,0,0xff6b6b,16,2.6,3.6);
   var final=Math.floor(score),isRecord=final>best;
   if(isRecord){best=final;localStorage.setItem('naiwa-run-best',String(best));}
-  $('overTitle').textContent=reason==='train'?'撞上列车啦！':reason==='overhead'?'头撞到牌子啦！':'撞上啦！';
+  $('overTitle').textContent=reason==='train'?'撞上列车啦！':reason==='overhead'?'头撞到牌子啦！':
+    reason==='crate'?'撞翻木箱啦！':reason==='gate'?'撞上栏杆啦！':
+    reason==='luggage'?'被行李箱绊倒啦！':'撞上啦！';
   $('overSub').textContent=pick([
     '奶娃揉了揉肚皮，决定再跑一次。',
     '差一点点！奶娃表示不服。',
@@ -996,17 +1278,170 @@ function gameOver(reason){
   $('finalCoins').textContent=coinCount;
   $('finalDist').textContent=Math.floor(distance)+'m';
   $('newRecord').style.display=isRecord?'block':'none';
+  if(raceMode){
+    raceSend({t:'finish',dist:Math.floor(distance),coins:coinCount,
+      score:final,reason:reason||'crash'});
+    var rr=$('raceResult');rr.style.display='block';rr.style.color='#8a5a1e';
+    rr.textContent=raceResultText||('⚔ 已撞毁 '+Math.floor(distance)+'m，等待对手结果…');
+    $('rematchBtn').classList.remove('hidden');
+  }else{
+    $('raceResult').style.display='none';
+    $('rematchBtn').classList.add('hidden');
+  }
   $('menuBest').textContent='最高分 '+best;
   setTimeout(function(){if(state==='over')$('overMenu').classList.remove('hidden');},950);
 }
-$('startBtn').addEventListener('click',startGame);
-$('restartBtn').addEventListener('click',startGame);
+$('startBtn').addEventListener('click',function(){startGame(null,false);});
+$('restartBtn').addEventListener('click',function(){startGame(null,false);});
 $('resumeBtn').addEventListener('click',resumeGame);
 $('pauseBtn').addEventListener('click',function(e){e.stopPropagation();pauseGame();});
 $('quitBtn').addEventListener('click',function(){
   sfx.click();$('pauseMenu').classList.add('hidden');state='playing';gameOver('quit');
 });
 $('menuBest').textContent='最高分 '+best;
+/* ================= 在线竞技 =================
+   协议（JSON / WebSocket wss://once.soaix.com/run-ws）：
+   C→S hello{token,name} queue{} cancel{} state{dist,coins,score,alive}
+       finish{dist,coins,score,reason} rematch{} ping{}
+   S→C hello_ok{name} queued{} matched{room,opponent:{name},seed}
+       opponent{dist,coins,score,alive} result{win,draw,oppDist,oppCoins,reason}
+       rematch_request{} opponent_left{} error{message} pong{}        */
+var raceMode=false,raceWs=null,raceResultText='',lastStateSend=0;
+var opp={name:'对手',dist:0,coins:0,alive:true};
+var myName=localStorage.getItem('naiwa-run-name');
+if(!myName){
+  myName='奶娃骑士·'+Math.floor(1000+Math.random()*9000);
+  localStorage.setItem('naiwa-run-name',myName);
+}
+var myToken=localStorage.getItem('naiwa-run-token');
+if(!myToken){
+  myToken='r'+Math.random().toString(36).slice(2)+Date.now().toString(36);
+  localStorage.setItem('naiwa-run-token',myToken);
+}
+function raceSend(obj){
+  if(raceWs&&raceWs.readyState===1){
+    try{raceWs.send(JSON.stringify(obj));}catch(e){}
+  }
+}
+function queueShow(title,sub,retry){
+  $('queueTitle').textContent=title;
+  $('queueSub').textContent=sub;
+  $('queueSpin').style.display=retry?'none':'block';
+  $('queueRetryBtn').classList.toggle('hidden',!retry);
+  $('queueMenu').classList.remove('hidden');
+}
+function connectRace(){
+  ensureAudio();sfx.click();
+  if(raceWs&&(raceWs.readyState===0||raceWs.readyState===1)){
+    raceSend({t:'queue'});
+    queueShow('寻找对手中','正在为你匹配一位奶娃骑士…');
+    return;
+  }
+  queueShow('在线竞技','正在连接竞技服务器…');
+  var ws;
+  try{ws=new WebSocket('wss://once.soaix.com/run-ws');}
+  catch(e){queueShow('连接失败','竞技服务器暂时连不上，单人模式不受影响。',true);return;}
+  raceWs=ws;
+  var opened=false;
+  var failTimer=setTimeout(function(){
+    if(!opened){try{ws.close();}catch(e){}
+      queueShow('连接超时','竞技服务器暂时连不上，单人模式不受影响。',true);}
+  },8000);
+  ws.onopen=function(){
+    opened=true;clearTimeout(failTimer);
+    raceSend({t:'hello',token:myToken,name:myName});
+    raceSend({t:'queue'});
+    queueShow('寻找对手中','正在为你匹配一位奶娃骑士…');
+  };
+  ws.onmessage=function(ev){
+    var m;try{m=JSON.parse(ev.data);}catch(e){return;}
+    if(m.t==='matched'){
+      opp={name:(m.opponent&&m.opponent.name)||'对手',dist:0,coins:0,alive:true};
+      raceResultText='';
+      $('queueMenu').classList.add('hidden');
+      $('raceBar').classList.remove('hidden');
+      updateRaceBar();
+      showToast('对手：'+opp.name);
+      startGame(m.seed,true);
+    }else if(m.t==='opponent'){
+      opp.dist=m.dist||0;opp.coins=m.coins||0;opp.alive=m.alive!==false;
+      updateRaceBar();
+      if(!opp.alive&&state==='playing')showToast('对手撞毁啦！继续跑！');
+    }else if(m.t==='result'){
+      onRaceResult(m);
+    }else if(m.t==='rematch_request'){
+      showToast('对手想再来一局！');
+      var rb=$('rematchBtn');rb.textContent='接受再来一局';
+    }else if(m.t==='opponent_left'){
+      if(state==='playing'||state==='countdown'){
+        onRaceResult({win:true,draw:false,oppDist:opp.dist,oppCoins:opp.coins,reason:'left'});
+      }else{
+        var rr=$('raceResult');
+        if(rr.style.display==='block'&&!raceResultText)
+          rr.textContent='🏆 对手离开了，你获胜！';
+        raceResultText='🏆 对手离开了，你获胜！';
+      }
+    }else if(m.t==='error'){
+      queueShow('竞技提示',m.message||'服务器开小差了，请稍后再试。',true);
+    }
+  };
+  ws.onclose=function(){
+    if(raceWs===ws)raceWs=null;
+    if(!$('queueMenu').classList.contains('hidden')&&opened)
+      queueShow('连接已断开','竞技服务器连接中断，单人模式不受影响。',true);
+  };
+  ws.onerror=function(){};
+}
+function onRaceResult(m){
+  var txt=m.draw?'🤝 平局！跑得一样远':
+    m.win?'🏆 你赢了！对手 '+(m.oppDist||0)+'m':'💥 你输了，对手 '+(m.oppDist||0)+'m';
+  if(m.reason==='left')txt='🏆 对手离开了，你获胜！';
+  raceResultText=txt;
+  if(state==='playing'||state==='countdown'){
+    /* 对手先撞/离开判负，或超时比距离：直接结算 */
+    state='over';stopMusic();sfx.near();
+    var final=Math.floor(score),isRecord=final>best;
+    if(isRecord){best=final;localStorage.setItem('naiwa-run-best',String(best));}
+    $('overTitle').textContent=m.win?'竞技获胜！':m.draw?'势均力敌！':'竞技惜败';
+    $('overSub').textContent='你跑了 '+Math.floor(distance)+'m，对手 '+(m.oppDist||0)+'m。';
+    $('finalScore').textContent=final;
+    $('finalCoins').textContent=coinCount;
+    $('finalDist').textContent=Math.floor(distance)+'m';
+    $('newRecord').style.display=isRecord?'block':'none';
+    $('menuBest').textContent='最高分 '+best;
+    $('overMenu').classList.remove('hidden');
+  }
+  var rr=$('raceResult');rr.style.display='block';
+  rr.style.color=m.win?'#1a9e4b':m.draw?'#8a5a1e':'#d90429';
+  rr.textContent=txt;
+  $('rematchBtn').classList.remove('hidden');
+  $('rematchBtn').textContent='竞技再来一局';
+}
+function updateRaceBar(){
+  var me=Math.floor(distance),diff=me-opp.dist;
+  $('rbMeTxt').textContent='我 '+me+'m · ★'+coinCount;
+  $('rbOppTxt').textContent=opp.name+' '+opp.dist+'m · ★'+opp.coins;
+  $('rbDiff').textContent=!opp.alive?'对手已撞毁':
+    diff>0?'领先 '+diff+'m':diff<0?'落后 '+(-diff)+'m':'势均力敌';
+  var pct=50+clamp(diff/1.2,-46,46);
+  $('rbMe').style.left=pct+'%';
+  $('rbOpp').style.left=(100-pct)+'%';
+  $('rbFill').style.width=pct+'%';
+}
+$('raceBtn').addEventListener('click',connectRace);
+$('queueRetryBtn').addEventListener('click',connectRace);
+$('queueCancelBtn').addEventListener('click',function(){
+  sfx.click();raceSend({t:'cancel'});
+  $('queueMenu').classList.add('hidden');
+});
+$('rematchBtn').addEventListener('click',function(){
+  ensureAudio();sfx.click();
+  if(!raceWs||raceWs.readyState!==1){connectRace();return;}
+  raceResultText='';
+  $('overMenu').classList.add('hidden');
+  raceSend({t:'rematch'});
+  queueShow('再来一局','已向对手发起再战，等待对方确认…');
+});
 document.addEventListener('visibilitychange',function(){
   if(document.hidden&&state==='playing')pauseGame();
 });
@@ -1043,8 +1478,9 @@ function checkCollisions(){
         if(o.type==='overhead'){
           if(sliding<=0&&playerY<1.05){gameOver('overhead');return;}
           if(playerY>=0.55){gameOver('overhead');return;}
-        }else{ /* barrier / cone 需要跳起 */
-          if(playerY<0.78){gameOver(o.type);return;}
+        }else{ /* barrier / cone / crate / gate / luggage 需要跳起 */
+          var needY=o.type==='crate'?1.05:0.78;
+          if(playerY<needY){gameOver(o.type);return;}
         }
       }
       if(!o.passed&&z>0.9){
@@ -1087,6 +1523,12 @@ function animate(){
       spawnIn=clamp(27-speed*0.3,15.5,24)+rand(0,5);
     }
     updateHUD();
+    if(raceMode&&menuTime-lastStateSend>0.2){
+      lastStateSend=menuTime;
+      raceSend({t:'state',dist:Math.floor(distance),coins:coinCount,
+        score:Math.floor(score),alive:true});
+      updateRaceBar();
+    }
   }else if(state==='menu'||state==='countdown'){
     worldSpeed=state==='menu'?5.5:0;
   }
@@ -1102,6 +1544,13 @@ function animate(){
     gantries.forEach(function(g){g.position.z+=dz;if(g.position.z>18)g.position.z-=204;});
     lamps.forEach(function(l){l.position.z+=dz;if(l.position.z>16)l.position.z-=240;});
     adBoards.forEach(function(b){b.position.z+=dz;if(b.position.z>20)b.position.z-=240;});
+    props.forEach(function(pr){pr.position.z+=dz;if(pr.position.z>20)pr.position.z-=240;});
+    birds.forEach(function(bd,i){
+      bd.position.z+=dz*0.25;bd.position.x+=dt*(1.2+i*0.13);
+      bd.children[0].rotation.z=0.5+Math.sin(menuTime*9+i)*0.55;
+      bd.children[1].rotation.z=-0.5-Math.sin(menuTime*9+i)*0.55;
+      if(bd.position.z>-35||bd.position.x>60)bd.position.set(rand(-55,-35),rand(17,27),rand(-170,-110));
+    });
     clouds.forEach(function(c){
       c.position.z+=dz*0.14+dt*0.7;c.position.x+=dt*0.55;
       if(c.position.z>-40||c.position.x>115){
