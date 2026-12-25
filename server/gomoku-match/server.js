@@ -309,6 +309,7 @@ wss.on("connection", (ws, req) => {
         if (player.lastEmote && now - player.lastEmote < 1200) break;
         player.lastEmote = now;
         send(opponentOf(player.room, player), { type: "emote", emote: msg.emote, from: player.name });
+        send(player, { type: "emote", emote: msg.emote, from: player.name, echo: true });
         break;
       }
       case "sync":

@@ -132,14 +132,19 @@
   .emote-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
   .emote-float{position:fixed;z-index:60;left:50%;max-width:80vw;background:#fff;border:1.5px solid #f0dfae;color:var(--ink);
     border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;box-shadow:0 8px 22px rgba(90,65,20,.16);
-    transform:translate(-50%,-8px) scale(.92);white-space:nowrap
-    opacity:0;pointer-events:none;transform:translateY(8px) scale(.9);transition:all .22s cubic-bezier(.2,1.4,.4,1)}
+    white-space:nowrap;opacity:0;pointer-events:none;transform:translate(-50%,-8px) scale(.92);
+    transition:all .22s cubic-bezier(.2,1.4,.4,1)}
   .emote-float.show{opacity:1;transform:translate(-50%,0) scale(1)}
   .emote-float.opp{top:64px}
   .emote-float.me{top:104px;background:var(--yellow-soft)}
   .emote-float small{display:inline;font-size:11px;color:var(--faint);font-weight:500;margin-right:6px}
   .emote-toggle{font:inherit;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--line);background:#fff;
     color:var(--ink);border-radius:999px;padding:7px 14px;margin-top:12px}
+  .chat-log{margin-top:10px;display:flex;flex-direction:column;gap:5px;max-height:118px;overflow-y:auto}
+  .chat-log:empty{display:none}
+  .chat-line{font-size:13px;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 11px;width:fit-content;max-width:92%}
+  .chat-line.me{align-self:flex-end;background:var(--yellow-soft);border-color:#f0dfae;color:var(--ink)}
+  .chat-line b{font-size:11px;color:var(--faint);font-weight:600;margin-right:6px}
   .emote-panel{display:none}
   .emote-panel.open{display:block}
   .hidden{display:none !important}
@@ -200,6 +205,7 @@
       </div>
       <div class="timer-track" id="timerTrack"><div class="timer-fill" id="timerFill"></div></div>
       <button type="button" class="emote-toggle" id="emoteToggle">😀 表情 / 快捷短语 ▾</button>
+      <div class="chat-log" id="chatLog" aria-label="消息记录"></div>
       <div class="emote-panel" id="emotePanel"><div class="emote-bar" id="emoteBar" aria-label="快捷表情"></div></div>
     </section>
 
@@ -1004,7 +1010,8 @@
         say("对方拒绝了悔棋，落子无悔哦。");
         break;
       case "emote":
-        showEmote("opp", msg.emote, msg.from || "对方");
+        if (msg.echo) showEmote("me", msg.emote, "我");
+        else showEmote("opp", msg.emote, msg.from || "对方");
         break;
       case "error":
         say("奶龙裁判吹哨：" + msg.message);
@@ -1122,7 +1129,20 @@
   ];
   var EMOTE_MAP = {}; EMOTES.forEach(function(e){ EMOTE_MAP[e[0]] = e[1]; });
   var emoteTimers = {};
+  function logChat(side, id, who) {
+    var log = document.getElementById("chatLog");
+    if (!log || !EMOTE_MAP[id]) return;
+    var line = document.createElement("div");
+    line.className = "chat-line" + (side === "me" ? " me" : "");
+    var b = document.createElement("b"); b.textContent = who;
+    line.appendChild(b);
+    line.appendChild(document.createTextNode(EMOTE_MAP[id]));
+    log.appendChild(line);
+    while (log.children.length > 30) log.removeChild(log.firstChild);
+    log.scrollTop = log.scrollHeight;
+  }
   function showEmote(side, id, who) {
+    logChat(side, id, who);
     var el = document.getElementById(side === "me" ? "emoteMe" : "emoteOpp");
     if (!el || !EMOTE_MAP[id]) return;
     el.innerHTML = "<small></small><span></span>";
@@ -1137,10 +1157,16 @@
     var now = Date.now();
     if (now - lastEmoteAt < 1200) return;
     lastEmoteAt = now;
+    if (mode === "online") {
+      if (online.matched && online.ws && online.ws.readyState === 1) {
+        online.ws.send(JSON.stringify({ type: "emote", emote: id }));
+      } else {
+        say("先匹配到对手，才能发消息哦。");
+      }
+      return;
+    }
     showEmote("me", id, "我");
-    if (mode === "online" && online.matched && online.ws && online.ws.readyState === 1) {
-      online.ws.send(JSON.stringify({ type: "emote", emote: id }));
-    } else if (mode === "ai") {
+    if (mode === "ai") {
       var replies = ["laugh","think","nice","cool","fire","love","clap","sleep"];
       setTimeout(function(){
         if (mode === "ai") showEmote("opp", replies[Math.floor(Math.random()*replies.length)], "奶龙");
