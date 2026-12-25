@@ -807,6 +807,7 @@
     });
   }
   bindSeg("modeSeg", "mode", function (v) {
+    if (v === mode) return;
     var prev = mode;
     mode = v;
     document.getElementById("onlineBox").classList.toggle("hidden", v !== "online");
@@ -902,6 +903,12 @@
       case "hello":
         online.myName = msg.name;
         try { localStorage.setItem("soaix-gomoku-token", msg.token); } catch (e) {}
+        if (online.matched && msg.inRoom === false) {
+          online.matched = false; online.over = false;
+          reset(true); stopSearchUi();
+          setOnlineStatus("对局已失效（服务器重启过），请重新点「开始匹配」。");
+          say("哎呀，对局断了，重新匹配一局吧。");
+        }
         if (!online.matched && !online.searching) {
           setOnlineStatus("已连接，你是 <b>" + msg.name + "</b>。进入匹配池，随机匹配一位在线玩家。");
         }
@@ -933,11 +940,13 @@
         gameOver = !!msg.over;
         winLine = null;
         pieceAnim = {};
-        document.getElementById("winBanner").classList.remove("show");
-        stopSearchUi();
-        setOnlineStatus("对手：<b>" + online.opponentName + "</b> · 你执" +
-          (online.myColor === BLACK ? "<b>黑子</b>，先行" : "<b>奶龙子</b>，后行") + "。每步限时 90 秒。");
-        sayFrom("onlineMatched");
+        if (!msg.sync) {
+          document.getElementById("winBanner").classList.remove("show");
+          stopSearchUi();
+          setOnlineStatus("对手：<b>" + online.opponentName + "</b> · 你执" +
+            (online.myColor === BLACK ? "<b>黑子</b>，先行" : "<b>奶龙子</b>，后行") + "。每步限时 90 秒。");
+          sayFrom("onlineMatched");
+        }
         updateBar();
         draw();
         break;
@@ -984,6 +993,17 @@
         break;
     }
   }
+  setInterval(function () {
+    if (mode === "online" && online.matched && online.ws && online.ws.readyState === 1) {
+      wsSend({ type: "sync" });
+    }
+  }, 5000);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && mode === "online" && online.matched) {
+      if (online.ws && online.ws.readyState === 1) wsSend({ type: "sync" });
+      else connectOnline();
+    }
+  });
   function updateOnlineCounts(msg) {
     if (typeof msg.online === "number") document.getElementById("onlineCount").textContent = "在线 " + msg.online + " 人";
     if (typeof msg.waiting === "number") document.getElementById("waitingCount").textContent = "匹配池 " + msg.waiting + " 人";

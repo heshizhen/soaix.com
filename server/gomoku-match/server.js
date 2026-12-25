@@ -86,7 +86,7 @@ function startTurnTimer(room) {
   }, TURN_MS);
 }
 
-function roomStateFor(room, player) {
+function roomStateFor(room, player, sync) {
   return {
     type: "matched",
     roomId: room.id,
@@ -98,6 +98,7 @@ function roomStateFor(room, player) {
     deadline: room.deadline,
     over: room.over,
     winner: room.winner || 0,
+    sync: !!sync,
   };
 }
 
@@ -260,7 +261,7 @@ wss.on("connection", (ws, req) => {
         }
         player.ws = ws;
       }
-      send(player, { type: "hello", token: player.token, name: player.name, ...stats() });
+      send(player, { type: "hello", token: player.token, name: player.name, inRoom: !!player.room, ...stats() });
       if (player.room) {
         send(player, roomStateFor(player.room, player));
         send(opponentOf(player.room, player), { type: "opponent_back" });
@@ -310,6 +311,10 @@ wss.on("connection", (ws, req) => {
         send(opponentOf(player.room, player), { type: "emote", emote: msg.emote, from: player.name });
         break;
       }
+      case "sync":
+        if (player.room) send(player, roomStateFor(player.room, player, true));
+        else send(player, { type: "hello", token: player.token, name: player.name, inRoom: false, ...stats() });
+        break;
       case "ping":
         send(player, { type: "pong" });
         break;
