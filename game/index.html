@@ -1126,6 +1126,7 @@
         break;
       case "error":
         say("奶龙裁判吹哨：" + msg.message);
+        document.getElementById("roomStatus").textContent = msg.message;
         break;
     }
   }
@@ -1392,10 +1393,13 @@
     e.preventDefault();
     var code = document.getElementById("roomCodeInput").value.trim();
     if (!/^\d{4}$/.test(code)) { say("房间码是4位数字哦。"); return; }
+    document.getElementById("roomStatus").textContent = "正在加入房间 " + code + "…";
     connectOnline();
+    var tries = 0;
     var tryJoin = function () {
       if (online.ws && online.ws.readyState === 1) wsSend({ type: "join_room", code: code });
-      else setTimeout(tryJoin, 400);
+      else if (++tries < 25) setTimeout(tryJoin, 400);
+      else document.getElementById("roomStatus").textContent = "连接服务器失败，刷新页面再试。";
     };
     tryJoin();
   });

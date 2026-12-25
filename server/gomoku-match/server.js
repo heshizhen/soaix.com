@@ -391,12 +391,14 @@ wss.on("connection", (ws, req) => {
         }, 10 * 60 * 1000);
         inviteRooms.set(code, { player, timer });
         player.inviteCode = code;
+        console.log("room_created", player.name, code);
         send(player, { type: "room_created", code });
         break;
       }
       case "join_room": {
         const code = String(msg.code || "");
         const inv = inviteRooms.get(code);
+        console.log("join_room", player.name, code, inv ? "found" : "notfound");
         if (!inv || inv.player === player || !inv.player.ws || inv.player.ws.readyState !== 1) {
           send(player, { type: "error", message: "房间码无效或已过期" });
           break;
