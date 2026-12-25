@@ -123,6 +123,20 @@
   .timer-track{height:5px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 6px 2px;display:none}
   .timer-fill{height:100%;background:linear-gradient(90deg,var(--yellow),#e8a812);border-radius:99px;transition:width .25s linear}
   .timer-fill.urgent{background:#d64541}
+
+  .emote-bar{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+  .emote-btn{font:inherit;font-size:13px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);
+    border-radius:999px;padding:7px 12px;transition:transform .12s,border-color .12s}
+  .emote-btn:hover{border-color:#e8a812;transform:translateY(-1px)}
+  .emote-btn:active{transform:scale(.94)}
+  .emote-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  .emote-float{position:absolute;z-index:6;max-width:70%;background:#fff;border:1.5px solid #f0dfae;color:var(--ink);
+    border-radius:18px;padding:10px 16px;font-size:17px;font-weight:600;box-shadow:0 10px 28px rgba(90,65,20,.16);
+    opacity:0;pointer-events:none;transform:translateY(8px) scale(.9);transition:all .22s cubic-bezier(.2,1.4,.4,1)}
+  .emote-float.show{opacity:1;transform:none}
+  .emote-float.opp{top:14px;left:14px;border-bottom-left-radius:4px}
+  .emote-float.me{bottom:14px;right:14px;border-bottom-right-radius:4px;background:var(--yellow-soft)}
+  .emote-float small{display:block;font-size:11px;color:var(--faint);font-weight:500;margin-bottom:1px}
   .hidden{display:none !important}
   @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 
@@ -164,6 +178,8 @@
     <section class="board-card" aria-label="五子棋棋盘">
       <div class="board-wrap">
         <canvas id="board" width="640" height="640" aria-label="15乘15五子棋棋盘，点击交叉点落子"></canvas>
+        <div class="emote-float opp" id="emoteOpp"></div>
+        <div class="emote-float me" id="emoteMe"></div>
         <div class="win-banner" id="winBanner">
           <div class="win-card">
             <img src="../image/奶娃.jpg" alt="奶龙">
@@ -178,6 +194,7 @@
         <span class="move-count" id="moveCount">第 1 手</span>
       </div>
       <div class="timer-track" id="timerTrack"><div class="timer-fill" id="timerFill"></div></div>
+      <div class="emote-bar" id="emoteBar" aria-label="快捷表情"></div>
     </section>
 
     <aside class="side">
@@ -959,6 +976,9 @@
       case "opponent_back":
         say("对方回来了，比赛继续！");
         break;
+      case "emote":
+        showEmote("opp", msg.emote, msg.from || "对方");
+        break;
       case "error":
         say("奶龙裁判吹哨：" + msg.message);
         break;
@@ -1047,6 +1067,49 @@
   reset(false);
   resize();
 })();
+
+  var EMOTES = [
+    ["hi","👋 你好呀"],["nice","👍 好棋！"],["think","🤔 让我想想"],["oops","😱 走错了"],
+    ["gg","🏆 甘拜下风"],["again","🔁 再来一局"],["hurry","⏰ 快点啦"],["surrender","🏳️ 我投降"],
+    ["laugh","😂"],["cry","😭"],["angry","😤"],["love","❤️"],
+    ["cool","😎"],["sleep","😴"],["clap","👏"],["fire","🔥"]
+  ];
+  var EMOTE_MAP = {}; EMOTES.forEach(function(e){ EMOTE_MAP[e[0]] = e[1]; });
+  var emoteTimers = {};
+  function showEmote(side, id, who) {
+    var el = document.getElementById(side === "me" ? "emoteMe" : "emoteOpp");
+    if (!el || !EMOTE_MAP[id]) return;
+    el.innerHTML = "<small></small><span></span>";
+    el.querySelector("small").textContent = who;
+    el.querySelector("span").textContent = EMOTE_MAP[id];
+    el.classList.add("show");
+    clearTimeout(emoteTimers[side]);
+    emoteTimers[side] = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+  }
+  var lastEmoteAt = 0;
+  function sendEmote(id) {
+    var now = Date.now();
+    if (now - lastEmoteAt < 1200) return;
+    lastEmoteAt = now;
+    showEmote("me", id, "我");
+    if (mode === "online" && online.matched && online.ws && online.ws.readyState === 1) {
+      online.ws.send(JSON.stringify({ type: "emote", emote: id }));
+    } else if (mode === "ai") {
+      var replies = ["laugh","think","nice","cool","fire","love","clap","sleep"];
+      setTimeout(function(){
+        if (mode === "ai") showEmote("opp", replies[Math.floor(Math.random()*replies.length)], "奶龙");
+      }, 700 + Math.random()*800);
+    }
+  }
+  (function buildEmoteBar(){
+    var bar = document.getElementById("emoteBar");
+    EMOTES.forEach(function(e){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "emote-btn"; b.textContent = e[1];
+      b.addEventListener("click", function(){ sendEmote(e[0]); });
+      bar.appendChild(b);
+    });
+  })();
 </script>
 </body>
 </html>

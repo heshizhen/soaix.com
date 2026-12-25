@@ -301,6 +301,15 @@ wss.on("connection", (ws, req) => {
         send(player, { type: "left" });
         broadcastStats();
         break;
+      case "emote": {
+        const EMOTES = ["hi","nice","think","oops","gg","again","hurry","surrender","laugh","cry","angry","love","cool","sleep","clap","fire"];
+        if (!player.room || !EMOTES.includes(msg.emote)) break;
+        const now = Date.now();
+        if (player.lastEmote && now - player.lastEmote < 1200) break;
+        player.lastEmote = now;
+        send(opponentOf(player.room, player), { type: "emote", emote: msg.emote, from: player.name });
+        break;
+      }
       case "ping":
         send(player, { type: "pong" });
         break;
