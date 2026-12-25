@@ -272,6 +272,16 @@
             <button type="button" class="btn btn-light" id="drawBtn" disabled>求和</button>
             <button type="button" class="btn btn-light" id="resignBtn" disabled>认输</button>
           </div>
+          <h2 style="margin-top:18px">好友对局（邀请码）</h2>
+          <div class="actions">
+            <button type="button" class="btn btn-dark" id="createRoomBtn">创建房间</button>
+            <button type="button" class="btn btn-light" id="copyRoomBtn" disabled>复制邀请链接</button>
+          </div>
+          <form class="chat-form" id="joinRoomForm">
+            <input id="roomCodeInput" maxlength="4" inputmode="numeric" placeholder="输入4位邀请码" autocomplete="off">
+            <button type="submit">加入对局</button>
+          </form>
+          <p class="online-status" id="roomStatus" style="min-height:0;margin-top:10px"></p>
         </div>
         <div id="levelBox">
         <h2>奶龙智商</h2>
