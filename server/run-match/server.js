@@ -1,97 +1,163 @@
 "use strict";
-/** 奶娃快跑在线竞技匹配服务：匿名队列配对，同步种子，转发进度，判定胜负。内存状态。 */
+/** 奶娃快跑：匿名竞速、同种子赛道、限时结算。兼容 t/type 协议。 */
 const http = require("http");
 const crypto = require("crypto");
 const { WebSocketServer } = require("ws");
+// Single-process leaderboard. Only derived IDs are stored; public rows contain no identifiers.
+const fs = require("node:fs");
+const file = process.env.RANK_FILE || __dirname + "/run-ranks.json";
+const ranks = new Map(fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : []);
+const key = p => crypto.createHash("sha256").update(p.token).digest("hex");
+let top, writing = false, dirty = false;
+function persist() {
+  dirty = true;
+  if (writing) return;
+  writing = true;
+  setImmediate(async () => {
+    dirty = false;
+    try {
+      await fs.promises.writeFile(file+".tmp", JSON.stringify([...ranks]), {mode:0o600});
+      await fs.promises.rename(file+".tmp", file);
+    } catch (err) { console.error("rank save failed",err.message); }
+    writing = false;
+    if (dirty) persist();
+  });
+}
+function profile(p) {
+  return ranks.get(key(p)) || {name:p.name,score:0,games:0,wins:0};
+}
+function publicTop() {
+  if (!top) top = [...ranks.values()].sort((a,b)=>b.score-a.score || b.wins-a.wins).slice(0,20);
+  return top;
+}
+function rankView(p) {
+  send(p,{type:"ranks",me:profile(p),top:publicTop()});
+}
+function settle(room,winner) {
+  const [a,b] = room.players;
+  const x = profile(a), y = profile(b);
+  for (const [p,row] of [[a,x],[b,y]]) {
+    const result = room.state.get(p.token);
+    if (result) row.score = Math.max(row.score,result.dist+10*result.coins);
+  }
+  for(const [p,row] of [[a,x],[b,y]]) {
+    row.games++;
+    if (winner===p) row.wins++;
+    ranks.set(key(p),row);
+  }
+  top = null;
+  persist();
+  room.players.forEach(rankView);
+}
+
 const PORT = Number(process.env.PORT || 3002);
-const ALLOWED = ["https://soaix.com", "https://www.soaix.com"];
+const ALLOWED = new Set(["https://soaix.com", "https://www.soaix.com"]);
 const players = new Map(), queue = [], rooms = new Map();
-const name = () => "奶娃跑者·" + Array.from({length:4},()=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*31)]).join("");
-const send = (p,o)=>{ if(p&&p.ws&&p.ws.readyState===1){ try{p.ws.send(JSON.stringify(o));}catch(e){} } };
-function stats(){ let online=0; players.forEach(p=>{if(p.ws&&p.ws.readyState===1)online++;}); return {online,waiting:queue.length,rooms:rooms.size}; }
-function bstats(){ const s=stats(); players.forEach(p=>send(p,{type:"stats",online:s.online,waiting:s.waiting})); }
-function dequeue(p){ const i=queue.indexOf(p); if(i>=0)queue.splice(i,1); }
+const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const name = () => "奶娃跑者·" + Array.from({length:4},()=>chars[crypto.randomInt(chars.length)]).join("");
+const send = (p,o) => {
+  if (p?.ws?.readyState === 1) {
+    try { p.ws.send(JSON.stringify({...o,t:o.type})); } catch(e) {}
+  }
+};
+function stats() {
+  return {online:[...players.values()].filter(p=>p.ws?.readyState===1).length,waiting:queue.length,rooms:rooms.size};
+}
+function bstats(){const s=stats();players.forEach(p=>send(p,{type:"stats",...s}));}
+function dequeue(p){const i=queue.indexOf(p);if(i>=0)queue.splice(i,1);}
+function empty(){return {dist:0,coins:0,alive:true};}
 function tryMatch(){
   while(queue.length>=2){
-    const a=queue.shift(), b=queue.shift();
-    if(!a.ws||a.ws.readyState!==1){ if(b.ws&&b.ws.readyState===1)queue.unshift(b); continue; }
-    if(!b.ws||b.ws.readyState!==1){ queue.unshift(a); continue; }
-    const room={id:crypto.randomUUID(),seed:Math.floor(Math.random()*1e9),players:[a,b],state:new Map(),done:new Set(),startAt:Date.now()+3000};
-    rooms.set(room.id,room); a.room=room; b.room=room;
-    send(a,{type:"matched",room:room.id,seed:room.seed,opponent:{name:b.name},startAt:room.startAt});
-    send(b,{type:"matched",room:room.id,seed:room.seed,opponent:{name:a.name},startAt:room.startAt});
+    const a=queue.shift(),b=queue.shift();
+    if(a.ws?.readyState!==1||a.room){if(b.ws?.readyState===1&&!b.room)queue.unshift(b);continue;}
+    if(b.ws?.readyState!==1||b.room){queue.unshift(a);continue;}
+    const room={id:crypto.randomUUID(),seed:crypto.randomInt(1000000000),players:[a,b],
+      state:new Map(),done:new Set(),startAt:Date.now()+3000,timer:null,expiry:null,finished:false};
+    rooms.set(room.id,room);a.room=room;b.room=room;
+    for(const [p,op] of [[a,b],[b,a]])send(p,{type:"matched",room:room.id,seed:room.seed,opponent:{name:op.name},startAt:room.startAt});
+    room.expiry=setTimeout(()=>finishRoom(room,null,"timeout"),20*60*1000);
   }
   bstats();
 }
-function finishRoom(room){
-  if(room.finished) return; room.finished=true;
-  const [a,b]=room.players;
-  const sa=room.state.get(a.token)||{dist:0,coins:0}, sb=room.state.get(b.token)||{dist:0,coins:0};
+function finishRoom(room,forfeit=null,reason="finish"){
+  if(!room||room.finished)return;
+  room.finished=true;clearTimeout(room.timer);clearTimeout(room.expiry);
+  const [a,b]=room.players,sa=room.state.get(a.token)||empty(),sb=room.state.get(b.token)||empty();
   const score=s=>s.dist+s.coins*10;
-  const winner = score(sa)===score(sb)?null:(score(sa)>score(sb)?a:b);
-  for(const p of room.players){
-    const me=p===a?sa:sb, op=p===a?sb:sa;
-    send(p,{type:"result",win:winner===p,draw:!winner,me,opponent:op,oppDist:op.dist,oppCoins:op.coins,reason:room.reason||"finish",opponentName:(p===a?b:a).name});
-    p.room=null;
+  const winner=forfeit?(forfeit===a?b:a):score(sa)===score(sb)?null:score(sa)>score(sb)?a:b;
+  if(reason==="finish" && room.state.size===2) settle(room,winner);
+  for(const [p,op,me,other] of [[a,b,sa,sb],[b,a,sb,sa]]){
+    if(p.room===room){
+      send(p,{type:"result",win:winner===p,draw:!winner,me,opponent:other,oppDist:other.dist,oppCoins:other.coins,reason,opponentName:op.name});
+      p.room=null;
+    }
   }
-  rooms.delete(room.id); bstats();
+  rooms.delete(room.id);bstats();
+}
+function acceptState(p,m,terminal){
+  const room=p.room;if(!room||room.finished||room.done.has(p.token))return;
+  // Clients report progress; bound finite, nondecreasing values. Not a full anti-cheat simulation.
+  if(!Number.isFinite(m.dist)||!Number.isFinite(m.coins)||m.dist<0||m.coins<0)return;
+  const previous=room.state.get(p.token)||empty();
+  const elapsed=Math.max(0,(Date.now()-room.startAt)/1000)+5;
+  if(Date.now()<room.startAt-1400 || m.dist>elapsed*44 || m.coins>elapsed*24)return;
+  const s={dist:Math.floor(m.dist),coins:Math.floor(m.coins),alive:!terminal&&m.alive!==false};
+  if(s.dist<previous.dist||s.coins<previous.coins)return;
+  room.state.set(p.token,s);
+  const op=room.players.find(q=>q!==p);
+  send(op,{type:"opponent",...s});
+  if(!s.alive){
+    room.done.add(p.token);
+    if(room.done.size===2)finishRoom(room);
+    else if(!room.timer)room.timer=setTimeout(()=>finishRoom(room),30000);
+  }
 }
 const server=http.createServer((req,res)=>{
-  if(req.url==="/health"){ res.writeHead(200,{"Content-Type":"application/json"}); res.end(JSON.stringify({ok:true,...stats()})); }
-  else { res.writeHead(404); res.end(); }
+  if(req.url==="/health"){res.writeHead(200,{"Content-Type":"application/json"});res.end(JSON.stringify({ok:true,...stats()}));}
+  else{res.writeHead(404);res.end();}
 });
-const wss=new WebSocketServer({server,verifyClient:(info,cb)=>{
+const wss=new WebSocketServer({server,maxPayload:2048,verifyClient:(info,cb)=>{
   const o=info.origin||"";
-  cb(ALLOWED.includes(o)||o.startsWith("http://localhost")||o.startsWith("http://127.0.0.1"));
+  cb(ALLOWED.has(o)||/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o));
 }});
-wss.on("connection",(ws)=>{
-  let player=null;
-  ws.on("message",(raw)=>{
-    let m; try{m=JSON.parse(raw);}catch(e){return;}
-    if(m.type==="hello"){
-      const token=(typeof m.token==="string"&&m.token.length>=8&&m.token.length<=64)?m.token:crypto.randomUUID();
-      player=players.get(token)||{token,name:name(),ws:null,room:null};
-      player.ws=ws; players.set(token,player);
-      player.name=(typeof m.name==="string"&&m.name)?m.name.slice(0,24):player.name; send(player,{type:"hello_ok",token,name:player.name,...stats()}); bstats(); return;
-    }
-    if(!player) return;
-    if(m.type==="queue"){ if(!player.room&&!queue.includes(player)){queue.push(player); send(player,{type:"queued"}); tryMatch();} }
-    else if(m.type==="cancel"){ dequeue(player); send(player,{type:"cancelled"}); bstats(); }
-    else if(m.type==="state"&&player.room){
-      const s={dist:Math.max(0,Number(m.dist)||0),coins:Math.max(0,Number(m.coins)||0),alive:m.alive!==false};
-      player.room.state.set(player.token,s);
-      const op=player.room.players.find(p=>p!==player);
-      send(op,{type:"opponent",...s});
-      if(!s.alive){ player.room.done.add(player.token);
-        if(player.room.done.size>=2) finishRoom(player.room);
-        else { // 对手还活着：等对手结束或30秒后结算
-          setTimeout(()=>finishRoom(player.room),30000);
-          send(op,{type:"opponent_down",...s});
-        }
+wss.on("connection",ws=>{
+  let player=null,count=0;
+  const rateTimer=setInterval(()=>{count=0;},1000);
+  ws.on("message",raw=>{
+    if(++count>30){ws.close(1008,"rate limit");return;}
+    let m;try{m=JSON.parse(raw.toString());}catch(e){return;}
+    if(!m||typeof m!=="object"||Array.isArray(m))return;
+    const type=m.t||m.type;
+    if(type==="ranks"){send({ws},{type:"ranks",top:publicTop()});return;}
+    if(type==="hello"){
+      if(player)return;
+      const token=typeof m.token==="string"&&/^[a-zA-Z0-9-]{8,64}$/.test(m.token)?m.token:crypto.randomUUID();
+      player=players.get(token);
+      if(!player){
+        if(players.size>=500){ws.close(1013,"server busy");return;}
+        player={token,name:name(),ws:null,room:null};players.set(token,player);
       }
+      const old=player.ws;player.ws=ws;
+      if(old&&old!==ws)old.close(1000,"replaced");
+      if(typeof m.name==="string"&&m.name.trim())player.name=m.name.trim().slice(0,24);
+      send(player,{type:"hello_ok",token,name:player.name,...stats()});bstats();return;
     }
-    else if(m.type==="finish"&&player.room){
-      const room=player.room;
-      room.state.set(player.token,{dist:Math.max(0,Number(m.dist)||0),coins:Math.max(0,Number(m.coins)||0),alive:false});
-      room.done.add(player.token); room.reason=m.reason||"crash";
-      const op=room.players.find(p=>p!==player);
-      send(op,{type:"opponent",dist:room.state.get(player.token).dist,coins:room.state.get(player.token).coins,alive:false});
-      if(room.done.size>=2) finishRoom(room);
-      else setTimeout(()=>finishRoom(room),30000);
-    }
-    else if(m.type==="rematch"){
-      if(!player.room&&!queue.includes(player)){ queue.push(player); send(player,{type:"queued"}); tryMatch(); }
-    }
-    else if(m.type==="ping"){ send(player,{type:"pong"}); }
+    if(!player||player.ws!==ws)return;
+    if(type==="queue"||type==="rematch"){
+      if(!player.room&&!queue.includes(player)){queue.push(player);send(player,{type:"queued"});tryMatch();}
+      else if(player.room)send(player,{type:"error",message:"当前对局尚未结束"});
+    }else if(type==="cancel"){dequeue(player);send(player,{type:"cancelled"});bstats();}
+    else if(type==="state"||type==="finish")acceptState(player,m,type==="finish");
+    else if(type==="ping")send(player,{type:"pong"});
   });
   ws.on("close",()=>{
-    if(!player) return; dequeue(player);
-    if(player.room){ const room=player.room; player.room.state.set(player.token,{...(room.state.get(player.token)||{dist:0,coins:0}),alive:false}); room.done.add(player.token);
-      const op=room.players.find(p=>p!==player); send(op,{type:"opponent_left"});
-      if(room.done.size>=2) finishRoom(room); else setTimeout(()=>finishRoom(room),5000);
-    }
-    if(player.ws===ws) player.ws=null;
-    bstats();
+    clearInterval(rateTimer);
+    if(!player||player.ws!==ws)return;
+    player.ws=null;dequeue(player);
+    if(player.room)finishRoom(player.room,player,"disconnect");
+    players.delete(player.token);bstats();
   });
+  ws.on("error",()=>{});
 });
 server.listen(PORT,()=>console.log("run-match listening",PORT));
+

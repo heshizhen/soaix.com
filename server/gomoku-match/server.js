@@ -4,11 +4,55 @@
  * - 匿名匹配池：进入队列后与下一位玩家自动配对
  * - 服务器权威判定：落子合法性、回合、胜负、超时
  * - 断线重连：20 秒宽限，凭 token 回到对局
- * 无数据库，全部状态在内存，进程重启即清空（对局本就短暂）。
+ * 对局保存在内存，排位结果写入 RANK_FILE 指定的单实例文件。
  */
 const http = require("http");
 const crypto = require("crypto");
 const { WebSocketServer } = require("ws");
+
+// Single-process leaderboard. Only derived IDs are stored; public rows contain no identifiers.
+const fs = require("node:fs");
+const file = process.env.RANK_FILE || __dirname + "/gomoku-ranks.json";
+const ranks = new Map(fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : []);
+const key = p => crypto.createHash("sha256").update(p.token).digest("hex");
+let top, writing = false, dirty = false;
+function persist() {
+  dirty = true;
+  if (writing) return;
+  writing = true;
+  setImmediate(async () => {
+    dirty = false;
+    try {
+      await fs.promises.writeFile(file+".tmp", JSON.stringify([...ranks]), {mode:0o600});
+      await fs.promises.rename(file+".tmp", file);
+    } catch (err) { console.error("rank save failed",err.message); }
+    writing = false;
+    if (dirty) persist();
+  });
+}
+function profile(p) {
+  return ranks.get(key(p)) || {name:p.name,score:1200,games:0,wins:0};
+}
+function rankView(p) {
+  if (!top) top = [...ranks.values()].sort((a,b)=>b.score-a.score || b.wins-a.wins).slice(0,20);
+  send(p,{type:"ranks",me:profile(p),top});
+}
+function settle(room,winner) {
+  const [a,b] = room.players;
+  const x = profile(a), y = profile(b);
+  const expected = 1/(1+10**((y.score-x.score)/400));
+  const delta = Math.round(32*((winner ? winner===a ? 1 : 0 : .5)-expected));
+  x.score += delta;
+  y.score -= delta;
+  for(const [p,row] of [[a,x],[b,y]]) {
+    row.games++;
+    if (winner===p) row.wins++;
+    ranks.set(key(p),row);
+  }
+  top = null;
+  persist();
+  room.players.forEach(rankView);
+}
 
 const PORT = Number(process.env.PORT || 3001);
 const SIZE = 15;
@@ -90,7 +134,7 @@ function startTurnTimer(room) {
 function roomStateFor(room, player, sync) {
   return {
     type: "matched",
-    roomId: room.id,
+    roomId: room.id, ranked:room.ranked,
     you: player.color,
     opponent: { name: opponentOf(room, player).name },
     board: room.board,
@@ -107,11 +151,17 @@ function opponentOf(room, player) {
   return room.players[0] === player ? room.players[1] : room.players[0];
 }
 
-function createRoom(a, b) {
+function cancelInvitation(p) {
+  const inv=inviteRooms.get(p.inviteCode);
+  if(inv && inv.player===p){clearTimeout(inv.timer);inviteRooms.delete(p.inviteCode);}
+  p.inviteCode=null;
+}
+function createRoom(a, b, ranked=false) {
+  cancelInvitation(a); cancelInvitation(b);
   console.log("match", a.name, b.name);
   const room = {
     id: crypto.randomUUID(),
-    players: [a, b],
+    players: [a, b], ranked,
     board: emptyBoard(),
     history: [],
     turn: 1,
@@ -142,7 +192,7 @@ function tryMatch() {
     const a = queue.shift();
     const b = queue.shift();
     if (a === b) continue;
-    createRoom(a, b);
+    createRoom(a, b, true);
   }
   queue.forEach((p, i) => send(p, { type: "queued", position: i + 1, waiting: queue.length, online: stats().online }));
 }
@@ -151,6 +201,7 @@ function finishRoom(room, winner, line, reason) {
   if (room.over) return;
   room.over = true;
   room.winner = winner;
+  if (room.ranked) settle(room,room.players.find(p=>p.color===winner));
   clearTimeout(room.timer);
   const payload = { type: "gameover", winner, line: line || null, reason };
   room.players.forEach((p) => send(p, payload));
@@ -180,6 +231,7 @@ function handleMove(player, msg) {
   }
   if (room.board[y][x] !== 0) return send(player, { type: "error", message: "这里已经有棋子了" });
 
+  room.undoBy = room.drawBy = null;
   room.board[y][x] = player.color;
   room.history.push([x, y, player.color]);
   const line = checkWin(room.board, x, y, player.color);
@@ -196,6 +248,7 @@ function handleMove(player, msg) {
 function handleRematch(player) {
   const room = player.room;
   if (!room || !room.over) return;
+  if (opponentOf(room,player).room !== room) return send(player,{type:"error",message:"对手已离开"});
   room.rematch.add(player.token);
   const opp = opponentOf(room, player);
   send(opp, { type: "rematch_request" });
@@ -208,6 +261,8 @@ function handleRematch(player) {
     room.over = false;
     room.winner = 0;
     room.rematch.clear();
+    room.drawBy = room.undoBy = null;
+    room.ranked = false;
     startTurnTimer(room);
     room.players.forEach((p) => send(p, roomStateFor(room, p)));
   }
@@ -230,7 +285,6 @@ const wss = new WebSocketServer({
     const origin = info.origin || "";
     const ok = !origin ||
       ALLOWED_ORIGINS.includes(origin) ||
-      /\.pages\.dev$/.test(new URL(origin).hostname || "") ||
       /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
     cb(ok, ok ? 200 : 403, ok ? undefined : "origin not allowed");
   },
@@ -250,6 +304,7 @@ wss.on("connection", (ws, req) => {
     if (!msg || typeof msg.type !== "string") return;
 
     if (msg.type === "hello") {
+      if (player) return;
       const token = typeof msg.token === "string" && /^[a-zA-Z0-9-]{8,64}$/.test(msg.token)
         ? msg.token : crypto.randomUUID();
       player = players.get(token);
@@ -258,12 +313,15 @@ wss.on("connection", (ws, req) => {
         players.set(token, player);
       } else {
         clearTimeout(player.disconnectTimer);
-        if (player.ws && player.ws !== ws && player.ws.readyState === 1) {
-          try { player.ws.close(1000, "replaced"); } catch (e) { /* ignore */ }
-        }
+        const previous = player.ws;
         player.ws = ws;
+        if (previous && previous !== ws && previous.readyState === 1) {
+          try { previous.close(1000, "replaced"); } catch (e) { /* ignore */ }
+        }
       }
+      player.name = profile(player).name;
       send(player, { type: "hello", token: player.token, name: player.name, inRoom: !!player.room, ...stats() });
+      rankView(player);
       if (player.room) {
         send(player, roomStateFor(player.room, player));
         send(opponentOf(player.room, player), { type: "opponent_back" });
@@ -272,10 +330,12 @@ wss.on("connection", (ws, req) => {
       return;
     }
 
-    if (!player) return;
+    if (!player || player.ws !== ws) return;
 
     switch (msg.type) {
+      case "ranks": rankView(player); break;
       case "queue":
+        if (player.room && !player.room.over) break;
         if (player.room) leaveRoom(player, "left");
         if (!queue.includes(player)) queue.push(player);
         console.log("queue", player.name, "waiting", queue.length);
@@ -299,6 +359,7 @@ wss.on("connection", (ws, req) => {
         handleRematch(player);
         break;
       case "leave":
+        cancelInvitation(player);
         removeFromQueue(player);
         leaveRoom(player, "left");
         send(player, { type: "left" });
@@ -381,6 +442,7 @@ wss.on("connection", (ws, req) => {
         if (player.room && !player.room.over) break;
         if (player.room) leaveRoom(player, "left");
         removeFromQueue(player);
+        cancelInvitation(player);
         let code;
         do { code = String(Math.floor(1000 + Math.random() * 9000)); } while (inviteRooms.has(code));
         const timer = setTimeout(() => {
@@ -399,7 +461,7 @@ wss.on("connection", (ws, req) => {
         const code = String(msg.code || "");
         const inv = inviteRooms.get(code);
         console.log("join_room", player.name, code, inv ? "found" : "notfound");
-        if (!inv || inv.player === player || !inv.player.ws || inv.player.ws.readyState !== 1) {
+        if (!inv || inv.player.room || queue.includes(inv.player) || inv.player === player || !inv.player.ws || inv.player.ws.readyState !== 1) {
           send(player, { type: "error", message: "房间码无效或已过期" });
           break;
         }
@@ -430,8 +492,9 @@ wss.on("connection", (ws, req) => {
 
   ws.on("close", () => {
     clearInterval(rateTimer);
-    if (!player) return;
-    if (player.ws === ws) player.ws = null;
+    if (!player || player.ws !== ws) return;
+    player.ws = null;
+    cancelInvitation(player);
     removeFromQueue(player);
     if (player.room && !player.room.over) {
       send(opponentOf(player.room, player), { type: "opponent_away", graceMs: RECONNECT_MS });
@@ -444,7 +507,7 @@ wss.on("connection", (ws, req) => {
         }
       }, RECONNECT_MS);
     } else {
-      setTimeout(() => { if (!player.ws) players.delete(player.token); }, 5000);
+      setTimeout(() => { if (!player.ws && players.get(player.token)===player) { leaveRoom(player); players.delete(player.token); } }, 5000);
     }
     broadcastStats();
   });
@@ -464,3 +527,4 @@ setInterval(() => {
 server.listen(PORT, "0.0.0.0", () => {
   console.log("gomoku-match listening on :" + PORT);
 });
+
