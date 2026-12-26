@@ -230,7 +230,6 @@ const wss = new WebSocketServer({
     const origin = info.origin || "";
     const ok = !origin ||
       ALLOWED_ORIGINS.includes(origin) ||
-      /\.pages\.dev$/.test(new URL(origin).hostname || "") ||
       /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
     cb(ok, ok ? 200 : 403, ok ? undefined : "origin not allowed");
   },
@@ -250,6 +249,7 @@ wss.on("connection", (ws, req) => {
     if (!msg || typeof msg.type !== "string") return;
 
     if (msg.type === "hello") {
+      if (player) return;
       const token = typeof msg.token === "string" && /^[a-zA-Z0-9-]{8,64}$/.test(msg.token)
         ? msg.token : crypto.randomUUID();
       player = players.get(token);
@@ -258,10 +258,11 @@ wss.on("connection", (ws, req) => {
         players.set(token, player);
       } else {
         clearTimeout(player.disconnectTimer);
-        if (player.ws && player.ws !== ws && player.ws.readyState === 1) {
-          try { player.ws.close(1000, "replaced"); } catch (e) { /* ignore */ }
-        }
+        const previous = player.ws;
         player.ws = ws;
+        if (previous && previous !== ws && previous.readyState === 1) {
+          try { previous.close(1000, "replaced"); } catch (e) { /* ignore */ }
+        }
       }
       send(player, { type: "hello", token: player.token, name: player.name, inRoom: !!player.room, ...stats() });
       if (player.room) {
@@ -272,7 +273,7 @@ wss.on("connection", (ws, req) => {
       return;
     }
 
-    if (!player) return;
+    if (!player || player.ws !== ws) return;
 
     switch (msg.type) {
       case "queue":
@@ -430,8 +431,8 @@ wss.on("connection", (ws, req) => {
 
   ws.on("close", () => {
     clearInterval(rateTimer);
-    if (!player) return;
-    if (player.ws === ws) player.ws = null;
+    if (!player || player.ws !== ws) return;
+    player.ws = null;
     removeFromQueue(player);
     if (player.room && !player.room.over) {
       send(opponentOf(player.room, player), { type: "opponent_away", graceMs: RECONNECT_MS });
