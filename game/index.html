@@ -44,6 +44,8 @@
   .game-grid{display:grid;grid-template-columns:minmax(0,640px) 340px;gap:24px;justify-content:center;align-items:start;padding-bottom:72px}
   .board-card{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:18px}
   .board-wrap{position:relative}
+  canvas#board:focus-visible{outline:3px solid #8a6d14;outline-offset:4px}
+  button:focus-visible{outline:3px solid #8a6d14;outline-offset:3px}
   canvas#board{display:block;width:100%;height:auto;border-radius:14px;cursor:pointer;touch-action:manipulation}
   .turn-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 6px 2px;flex-wrap:wrap}
   .turn{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:600}
@@ -224,7 +226,7 @@
         <span class="ptime" id="oppTime"></span>
       </div>
       <div class="board-wrap">
-        <canvas id="board" width="640" height="640" aria-label="15乘15五子棋棋盘，点击交叉点落子"></canvas>
+        <canvas id="board" width="640" height="640" tabindex="0" aria-label="15乘15五子棋棋盘，点击交叉点落子，键盘方向键选择，回车落子"></canvas>
         <div class="emote-float opp" id="emoteOpp"></div>
         <div class="emote-float me" id="emoteMe"></div>
         <div class="win-banner" id="winBanner">
@@ -363,6 +365,7 @@
 
   var board, history, current, gameOver, winLine, hover, aiThinking;
   var mode = "ai", level = "normal";
+  var aiTimer = null, gameGeneration = 0;
   var pieceAnim = {};       // "x,y" -> 落子动画开始时间
   var confetti = [];        // 胜利彩带粒子
   var rafId = null;
@@ -466,6 +469,8 @@
   function sayFrom(key) { say(pick(LINES[key])); }
 
   function reset(keepSpeech) {
+    gameGeneration++;
+    clearTimeout(aiTimer); aiTimer = null;
     board = [];
     for (var y = 0; y < SIZE; y++) { board.push(new Array(SIZE).fill(EMPTY)); }
     history = [];
@@ -778,7 +783,7 @@
   }
 
   function aiChoose() {
-    if (!history.length) return [7, 7];
+    if (!history.length) return {x: 7, y: 7, atk: 0, def: 0};
     var candidates = {};
     history.forEach(function (h) {
       for (var dy = -2; dy <= 2; dy++) {
@@ -801,6 +806,29 @@
     }).sort(function (a, b) { return b.score - a.score; });
 
     if (!scored.length) return null;
+    // Never miss a direct win; normal/hard must block an immediate loss.
+    var winning = scored.find(function (m) { return m.atk >= 10000000; });
+    if (winning) return winning;
+    var blocking = scored.find(function (m) { return m.def >= 10000000; });
+    if (blocking && level !== "easy") return blocking;
+    if (level === "hard") {
+      // Examine the strongest replies, including broken threats, before choosing.
+      var best = null, bestValue = -Infinity;
+      scored.slice(0, 12).forEach(function (m) {
+        board[m.y][m.x] = NAILONG;
+        var reply = 0, next = 0;
+        try {
+          scored.forEach(function (c) {
+            if (board[c.y][c.x] !== EMPTY) return;
+            reply = Math.max(reply, pointScore(c.x, c.y, BLACK));
+            next = Math.max(next, pointScore(c.x, c.y, NAILONG));
+          });
+        } finally { board[m.y][m.x] = EMPTY; }
+        var value = m.score + next * 0.25 - reply * 1.5;
+        if (value > bestValue) { best = m; bestValue = value; }
+      });
+      return best;
+    }
     if (level === "easy" && scored[0].atk < 100000 && Math.random() < 0.4) {
       return scored[Math.floor(Math.random() * Math.min(8, scored.length))];
     }
@@ -815,7 +843,11 @@
     aiThinking = true;
     sayFrom("thinking");
     updateBar();
-    setTimeout(function () {
+    var generation = gameGeneration;
+    clearTimeout(aiTimer);
+    aiTimer = setTimeout(function () {
+      aiTimer = null;
+      if (generation !== gameGeneration || gameOver || mode !== "ai" || current !== NAILONG) return;
       var move = aiChoose();
       aiThinking = false;
       if (!move || gameOver) { updateBar(); return; }
@@ -864,9 +896,12 @@
   }
 
   canvas.addEventListener("click", function (e) {
+    var cell = eventCell(e);
+    playCell(cell);
+  });
+  function playCell(cell) {
     if (gameOver || aiThinking) return;
     if (mode === "ai" && current !== BLACK) return;
-    var cell = eventCell(e);
     if (!cell || board[cell[1]][cell[0]] !== EMPTY) return;
     if (mode === "online") {
       if (!online.matched || current !== online.myColor) return;
@@ -882,7 +917,7 @@
     } else {
       say(current === BLACK ? "黑子请落子，奶龙裁判盯着呢。" : "轮到奶龙子了，圆滚滚的那种。");
     }
-  });
+  }
 
   canvas.addEventListener("mousemove", function (e) {
     var cell = eventCell(e);
@@ -891,6 +926,15 @@
     if (changed) draw();
   });
   canvas.addEventListener("mouseleave", function () { hover = null; draw(); });
+  canvas.addEventListener("keydown", function (e) {
+    if (!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Enter"," "].includes(e.key)) return;
+    e.preventDefault();
+    if (!hover) hover = [7,7];
+    if (e.key === "Enter" || e.key === " ") { playCell(hover); return; }
+    var x = hover[0] + (e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0);
+    var y = hover[1] + (e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0);
+    hover = [Math.max(0,Math.min(SIZE-1,x)),Math.max(0,Math.min(SIZE-1,y))]; draw();
+  });
 
   function bindSeg(id, attr, fn) {
     var seg = document.getElementById(id);
