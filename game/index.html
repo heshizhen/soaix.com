@@ -44,6 +44,8 @@
   .game-grid{display:grid;grid-template-columns:minmax(0,640px) 340px;gap:24px;justify-content:center;align-items:start;padding-bottom:72px}
   .board-card{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:18px}
   .board-wrap{position:relative}
+  canvas#board:focus-visible{outline:3px solid #8a6d14;outline-offset:4px}
+  button:focus-visible{outline:3px solid #8a6d14;outline-offset:3px}
   canvas#board{display:block;width:100%;height:auto;border-radius:14px;cursor:pointer;touch-action:manipulation}
   .turn-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 6px 2px;flex-wrap:wrap}
   .turn{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:600}
@@ -194,7 +196,52 @@
     .waiting-dots{animation:bounce 1s ease-in-out infinite;display:inline-block}
     .modal-card .actions{justify-content:center;margin-top:18px}
   </style>
-</head>
+<style>
+.studio{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:10px}
+.studio>* ,#games{font:600 14px system-ui;border:0;color:#503717;background:#fff1ce;padding:10px 8px;border-radius:12px;min-width:0;cursor:pointer}
+.studio button{background:#342a23;color:white}
+#archive{margin:auto;border:0;border-radius:22px;padding:16px;width:min(95vw,460px);background:#fffcf6}
+#archive::backdrop{background:#241c15aa}
+#film{display:block;width:min(100%,53vh);margin:12px auto;border-radius:12px}
+#games,#seek{width:100%}
+#lesson,#rating{font-size:14px;font-weight:bold;line-height:2;color:#805021}
+#ladder{white-space:pre-line;font-size:14px;line-height:1.8;max-height:220px;overflow:auto}
+body{--paper:#fff7e5;--accent:#8a4d17;--edge:#e2b267}
+body[data-tone=jade]{--paper:#e4f6ef;--accent:#17605a;--edge:#66b8ab}
+body[data-tone=rose]{--paper:#fff0f2;--accent:#883c59;--edge:#e397b1}
+.board-card{background:linear-gradient(165deg,var(--paper),#fff 50%,var(--paper));border-color:var(--edge)}
+.board-card .studio select,#archive .studio>b,#archive #games{background:var(--paper);color:var(--accent);border:1px solid var(--edge)}
+#board{box-shadow:0 0 0 2px var(--edge),0 5px 14px #3e271525;scroll-margin-top:74px}
+.player-bar.active{background:var(--paper);border-color:var(--edge);box-shadow:inset 4px 0 var(--accent)}
+.player-bar.active .pstatus,#lesson,#notation{color:var(--accent)}
+#archive{max-height:94dvh;overflow:auto;box-shadow:0 20px 68px #291a1740}
+#film{width:min(100%,48dvh);box-shadow:0 0 0 2px var(--edge)}
+#filmMeta{display:flex;justify-content:space-between;font-size:14px;font-weight:700}
+#scrub{margin:4px auto 0;display:grid;grid-template-columns:1fr 1fr 1fr 1fr}
+#scrub>*{font-size:13px;padding:11px 2px}
+#playFilm{background:var(--accent)}
+#seek{height:30px;accent-color:var(--accent)}
+.studio :disabled{opacity:.45;cursor:default}
+#compactMode{display:none}
+@media(max-width:620px){
+  .nav{height:46px}.hero{padding:12px 0}.hero h1{font-size:26px;margin:0}
+  .eyebrow,.hero-sub,#modeLabel{display:none}
+  #compactMode{display:block;padding:0 12px}
+  #compactMode .seg{margin-bottom:10px;gap:5px}
+  #compactMode .on{background:var(--accent)}
+  .wrap.game-grid{padding:0 10px 40px;gap:12px}
+  .board-card{padding:9px}
+  .player-bar{padding:5px 10px;border-radius:13px}
+  .player-bar .avatar{width:30px;height:30px}
+  .player-bar>span:nth-child(2){display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .player-bar br{display:none}
+  .player-bar .pname{font-size:13px}
+  .board-card>.studio>*{font-size:13px;padding:9px 7px}
+  .turn-bar{padding:9px 2px 0;gap:4px}
+  .side section[aria-label="游戏设置"]{order:-1}
+  #archive{padding:12px}
+}
+</style></head>
 <body>
 
 <header>
@@ -216,15 +263,33 @@
     <p class="hero-sub">挑战奶龙 AI，或者进入<b>在线匹配池</b>和真人对弈——一方执黑子，另一方的棋子是圆滚滚的<b>奶龙本龙</b>。15×15 棋盘，先连成五子者胜。</p>
   </div>
 
+  <div id="compactMode"></div>
   <div class="wrap game-grid">
     <section class="board-card" aria-label="五子棋棋盘">
+      <div class="studio">
+        <select id="palette" aria-label="棋盘主题"><option>榉木</option><option>青瓷</option><option>樱雪</option></select>
+        <select id="puzzle" aria-label="残局挑战"><option value="">残局挑战</option><option>横线补缺</option><option>斜线突围</option><option>边角绝杀</option></select>
+        <button id="review">战绩回放</button>
+      </div>
+      <div id="lesson" role="status"></div>
+      <dialog id="archive">
+        <div class="studio"><b>我的棋谱</b><button onclick="this.closest('dialog').close()">关闭</button></div>
+        <select id="games" aria-label="本机最近三十局"></select>
+        <canvas id="film" width="640" height="640"></canvas>
+        <div id="filmMeta"><output id="notation"></output><output id="step"></output></div>
+        <input type="range" min="0" id="seek" aria-label="棋谱进度">
+        <div class="studio" id="scrub">
+          <button id="backMove">上一步</button><button id="playFilm">播放</button><button id="nextMove">下一步</button>
+          <select id="tempo" aria-label="播放速度"><option value="1600">0.5×</option><option value="800" selected>1×</option><option value="400">2×</option></select>
+        </div>
+      </dialog>
       <div class="player-bar opp" id="oppBar">
         <span class="avatar piece-dot piece-nailong" id="oppAvatar"></span>
         <span><span class="pname" id="oppName">奶龙</span><br><span class="pstatus" id="oppStatus">等待开局</span></span>
         <span class="ptime" id="oppTime"></span>
       </div>
       <div class="board-wrap">
-        <canvas id="board" width="640" height="640" aria-label="15乘15五子棋棋盘，点击交叉点落子"></canvas>
+        <canvas id="board" width="640" height="640" tabindex="0" aria-label="15乘15五子棋棋盘，点击交叉点落子，键盘方向键选择，回车落子"></canvas>
         <div class="emote-float opp" id="emoteOpp"></div>
         <div class="emote-float me" id="emoteMe"></div>
         <div class="win-banner" id="winBanner">
@@ -232,7 +297,7 @@
             <img src="../image/奶娃.jpg" alt="奶龙">
             <h3 id="winTitle">你赢啦</h3>
             <p id="winText">奶龙躺平了。</p>
-            <button type="button" class="btn btn-dark" id="againBtn">再来一局</button>
+            <button type="button" class="btn btn-dark" id="againBtn">再来一局</button> <button class="btn" id="inspectWin">复盘</button>
           </div>
         </div>
       </div>
@@ -269,13 +334,14 @@
       </section>
 
       <section class="panel" aria-label="游戏设置">
-        <h2>模式</h2>
+        <h2 id="modeLabel">模式</h2>
         <div class="seg three" id="modeSeg">
           <button type="button" data-mode="ai" class="on">挑战奶龙</button>
           <button type="button" data-mode="online">在线匹配</button>
           <button type="button" data-mode="pvp">双人对弈</button>
         </div>
         <div id="onlineBox" class="hidden">
+          <div id="rating">公开匹配计入排位 · 好友房与重赛不计分</div><details><summary>排位榜 · 前 20 名</summary><div id="ladder">等待连接</div></details>
           <div class="online-tabs" id="onlineTabs">
             <button type="button" data-tab="match" class="on">随机匹配</button>
             <button type="button" data-tab="invite">好友邀请</button>
@@ -363,6 +429,7 @@
 
   var board, history, current, gameOver, winLine, hover, aiThinking;
   var mode = "ai", level = "normal";
+  var aiTimer = null, gameGeneration = 0;
   var pieceAnim = {};       // "x,y" -> 落子动画开始时间
   var confetti = [];        // 胜利彩带粒子
   var rafId = null;
@@ -465,7 +532,129 @@
   }
   function sayFrom(key) { say(pick(LINES[key])); }
 
+  const el=id=>document.getElementById(id);
+  const themes=["wood","jade","rose"];
+  function styleBoard(){
+    if(!themes[el("palette").selectedIndex])el("palette").selectedIndex=0;
+    document.body.dataset.tone=themes[el("palette").selectedIndex];
+  }
+  const small=matchMedia("(max-width: 620px)");
+  function positionMode(){
+    if(small.matches)el("compactMode").append(el("modeSeg"));
+    else el("modeLabel").after(el("modeSeg"));
+  }
+  positionMode();
+  small.addEventListener("change",positionMode);
+  const colors=[["#f6dcab","#eec98d"],["#e2f6ec","#90cbbf"],["#fff4f0","#f1b8c8"]];
+  let records=[], lesson=0;
+  try {
+    el("palette").selectedIndex=Number(localStorage.getItem("boardTone"))||0;
+    const data=JSON.parse(localStorage.getItem("gomokuArchive"));
+    if(Array.isArray(data)) records=data.filter(r=>r&&Array.isArray(r.moves)).slice(0,30);
+  } catch {}
+  styleBoard();
+  el("palette").onchange=()=>{
+    styleBoard();
+    draw();
+    try {localStorage.setItem("boardTone",el("palette").selectedIndex);} catch {}
+  };
+  function archive(who,leaving){
+    const side=leaving||mode==="online"?online.myColor:1;
+    const result=!who?"和棋":!leaving&&mode==="pvp"?(who===1?"黑胜":"黄胜"):who===side?"胜":"负";
+    records.unshift({label:new Date().toLocaleString("zh-CN")+" · "+(leaving||({online:"联机",ai:"人机",pvp:"双人"})[mode])+" · "+result,moves:history.slice()});
+    records.length=Math.min(30,records.length);
+    try {localStorage.setItem("gomokuArchive",JSON.stringify(records));} catch {}
+  }
+  let playback=null, replayMoves=[];
+  function pauseReplay(){
+    clearInterval(playback);playback=null;
+    el("playFilm").textContent="播放";
+  }
+  function frame(){
+    const moves=replayMoves,n=+el("seek").value;
+    const c=el("film").getContext("2d");
+    const grad=c.createLinearGradient(0,0,640,640);
+    colors[el("palette").selectedIndex].forEach((color,i)=>grad.addColorStop(i,color));
+    c.fillStyle=grad;c.fillRect(0,0,640,640);
+    c.strokeStyle="#775632bb";c.lineWidth=1.4;
+    c.fillStyle="#654321";c.textAlign="center";c.textBaseline="middle";c.font="bold 16px system-ui";
+    c.beginPath();
+    for(let i=40;i<=600;i+=40){
+      c.fillText("ABCDEFGHIJKLMNO"[i/40-1],i,15);c.fillText(16-i/40,15,i);
+      c.moveTo(i,40);c.lineTo(i,600);c.moveTo(40,i);c.lineTo(600,i);
+    }
+    c.stroke();
+    for(const x of [160,320,480])for(const y of [160,320,480]){
+      c.beginPath();c.arc(x,y,4,0,Math.PI*2);c.fill();
+    }
+    moves.slice(0,n).forEach(([x,y,w],i)=>{
+      const px=40+x*40,py=40+y*40;
+      c.fillStyle=w===1?"#252427":"#ffbf22";
+      c.beginPath();c.arc(px,py,18,0,Math.PI*2);c.fill();
+      if(i===n-1){c.strokeStyle="#cc382d";c.lineWidth=4;c.stroke();}
+      c.fillStyle=w===1?"white":"#5e3204";
+      c.font=i>=99?"bold 14px system-ui":"bold 18px system-ui";
+      c.fillText(i+1,px,py);
+    });
+    const last=moves[n-1];
+    el("step").textContent=n+" / "+moves.length+" 手";
+    el("notation").textContent=last?(last[2]===1?"黑":"黄")+" · "+"ABCDEFGHIJKLMNO"[last[0]]+(15-last[1]):"开局";
+    el("backMove").disabled=n===0;el("nextMove").disabled=n===moves.length;
+    el("playFilm").disabled=!moves.length;
+    if(n===moves.length)pauseReplay();
+  }
+  function playFilm(){
+    if(playback){pauseReplay();return;}
+    const seek=el("seek");
+    if(!replayMoves.length)return;
+    if(seek.value===seek.max){seek.value=0;frame();}
+    el("playFilm").textContent="暂停";
+    playback=setInterval(()=>{seek.stepUp();frame();},+el("tempo").value);
+  }
+  el("review").onclick=()=>{
+    if(!records.length){el("lesson").textContent="完成一局后，这里会保存最近 30 局棋谱。";return;}
+    el("games").replaceChildren(...records.map(r=>new Option(r.label)));
+    el("games").onchange();el("archive").showModal();
+  };
+  el("games").onchange=()=>{
+    pauseReplay();
+    replayMoves=records[el("games").selectedIndex].moves.slice();
+    el("seek").max=replayMoves.length;el("seek").value=el("seek").max;frame();
+  };
+  el("seek").oninput=()=>{pauseReplay();frame();};
+  el("backMove").onclick=()=>{pauseReplay();el("seek").stepDown();frame();};
+  el("nextMove").onclick=()=>{pauseReplay();el("seek").stepUp();frame();};
+  el("playFilm").onclick=playFilm;
+  el("tempo").onchange=()=>{if(playback){pauseReplay();playFilm();}};
+  el("archive").onclose=pauseReplay;
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)pauseReplay();});
+  el("archive").onkeydown=e=>{
+    if(["SELECT","INPUT"].includes(e.target.tagName))return;
+    if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+      e.preventDefault();el(e.key==="ArrowLeft"?"backMove":"nextMove").click();
+    }
+  };
+  el("inspectWin").onclick=()=>el("review").click();
+  const lessons=[
+    [[4,7],[3,7],[5,7],[9,7],[7,7],[8,6],[8,7],[6,6]],
+    [[4,9],[3,10],[5,8],[8,6],[6,7],[9,4],[8,5],[7,5]],
+    [[14,0],[13,1],[14,2],[12,2],[14,3],[11,3],[14,4],[10,4]]
+  ];
+  el("puzzle").onchange=()=>{
+    const id=el("puzzle").selectedIndex;
+    if(!id&&!lesson)return;
+    if(mode==="online"){el("puzzle").selectedIndex=0;say("请先切换到本地模式。");return;}
+    reset(true);
+    if(!id)return;
+    lesson=id;el("puzzle").selectedIndex=id;
+    lessons[id-1].forEach(([x,y],i)=>{board[y][x]=1+i%2;history.push([x,y,1+i%2]);});
+    el("lesson").textContent="执黑，一手成五 · 选择「残局挑战」退出";
+    updateBar();draw();
+  };
   function reset(keepSpeech) {
+    lesson=0;el("puzzle").selectedIndex=0;el("lesson").textContent="";
+    gameGeneration++;
+    clearTimeout(aiTimer); aiTimer = null;
     board = [];
     for (var y = 0; y < SIZE; y++) { board.push(new Array(SIZE).fill(EMPTY)); }
     history = [];
@@ -483,6 +672,10 @@
   }
 
   function updateBar() {
+    const busy=mode==="online"&&(online.searching||online.matched&&!gameOver);
+    el("review").disabled=busy;
+    if(busy&&el("archive").open)el("archive").close();
+    el("puzzle").disabled=mode==="online";
     var dot = document.getElementById("turnDot");
     var text = document.getElementById("turnText");
     if (gameOver) {
@@ -498,12 +691,12 @@
     }
     var dotWho = mode === "online" && online.matched ? current : current;
     dot.className = "piece-dot " + (dotWho === BLACK ? "piece-black" : "piece-nailong");
-    document.getElementById("moveCount").textContent = "第 " + (history.length + 1) + " 手";
+    document.getElementById("moveCount").textContent = "第 " + (history.length + (gameOver?0:1)) + " 手";
     updatePlayerBars();
     document.getElementById("scoreYou").textContent = scores.you;
     document.getElementById("scoreDraw").textContent = scores.draw;
     document.getElementById("scoreNailong").textContent = scores.nailong;
-    document.getElementById("undoBtn").disabled = history.length === 0 || aiThinking;
+    document.getElementById("undoBtn").disabled = history.length === 0 || aiThinking || gameOver || !!lesson;
   }
 
   /* ---------- 绘制 ---------- */
@@ -521,8 +714,8 @@
     ctx.clearRect(0, 0, w, w);
 
     var grad = ctx.createLinearGradient(0, 0, w, w);
-    grad.addColorStop(0, "#f6dcab");
-    grad.addColorStop(1, "#eec98d");
+    grad.addColorStop(0, colors[el("palette").selectedIndex][0]);
+    grad.addColorStop(1, colors[el("palette").selectedIndex][1]);
     ctx.fillStyle = grad;
     roundRect(0, 0, w, w, 14);
     ctx.fill();
@@ -598,8 +791,13 @@
     var c = xy(x, y, g);
     var r = g.cell * 0.46;
     var started = pieceAnim[x + "," + y];
+    if (started && matchMedia("(prefers-reduced-motion: reduce)").matches){delete pieceAnim[x+","+y];started=null;}
     if (started) {
       var t = Math.min(1, (performance.now() - started) / 260);
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        ctx.save();ctx.globalAlpha=1-t;ctx.strokeStyle="#fff";ctx.lineWidth=3;
+        ctx.beginPath();ctx.arc(c[0],c[1],r*(1+t),0,Math.PI*2);ctx.stroke();ctx.restore();
+      }
       r *= 0.3 + 0.7 * easeOutBack(t);
       if (t >= 1) delete pieceAnim[x + "," + y];
     }
@@ -645,6 +843,7 @@
     rafId = requestAnimationFrame(step);
   }
   function launchConfetti() {
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
     var colors = ["#f5c542", "#1a9e54", "#d64541", "#4a90d9", "#f2a65a"];
     for (var i = 0; i < 90; i++) {
       confetti.push({
@@ -715,6 +914,7 @@
   }
 
   function finish(who) {
+    archive(who);
     var title = document.getElementById("winTitle");
     var text = document.getElementById("winText");
     if (who === EMPTY) {
@@ -740,7 +940,9 @@
     }
     if (who !== EMPTY) launchConfetti();
     try { localStorage.setItem("soaix-gomoku-scores", JSON.stringify(scores)); } catch (e) {}
+    var gen=gameGeneration;
     setTimeout(function () {
+      if(gen!==gameGeneration||!gameOver)return;
       document.getElementById("winBanner").classList.add("show");
     }, 650);
   }
@@ -778,7 +980,7 @@
   }
 
   function aiChoose() {
-    if (!history.length) return [7, 7];
+    if (!history.length) return {x: 7, y: 7, atk: 0, def: 0};
     var candidates = {};
     history.forEach(function (h) {
       for (var dy = -2; dy <= 2; dy++) {
@@ -801,6 +1003,61 @@
     }).sort(function (a, b) { return b.score - a.score; });
 
     if (!scored.length) return null;
+    // Never miss a direct win; normal/hard must block an immediate loss.
+    var winning = scored.find(function (m) { return m.atk >= 10000000; });
+    if (winning) return winning;
+    var blocking = scored.find(function (m) { return m.def >= 10000000; });
+    if (blocking && level !== "easy") return blocking;
+    if (level === "hard") {
+      // Iterative deepening, with forced moves ahead of the branch limit.
+      const deadline = performance.now()+110, expired = {};
+      function minimax(side, depth, alpha, beta) {
+        if (performance.now()>deadline) throw expired;
+        const max = side===NAILONG, moves=[];
+        let yellow=0, black=0;
+        for(let y=0;y<SIZE;y++) for(let x=0;x<SIZE;x++){
+          if(board[y][x]) continue;
+          let near=false;
+          for(let j=Math.max(0,y-1);j<=Math.min(14,y+1)&&!near;j++)
+            for(let i=Math.max(0,x-1);i<=Math.min(14,x+1);i++)
+              if(board[j][i]) {near=true;break;}
+          if(!near) continue;
+          const a=pointScore(x,y,2), b=pointScore(x,y,1);
+          if((max?a:b)>=1e7) return (max?1:-1)*(1e8+depth);
+          yellow=Math.max(yellow,a); black=Math.max(black,b);
+          moves.push({x,y,priority:a+b,block:(max?b:a)>=1e7});
+        }
+        if(!moves.length) return 0;
+        if(!depth) return yellow*(max?1.2:1)-black*(max?1:1.2);
+        const forced=moves.filter(m=>m.block);
+        let value=max?-Infinity:Infinity;
+        for(const m of forced.length?forced:moves.sort((a,b)=>b.priority-a.priority).slice(0,7)){
+          board[m.y][m.x]=side;
+          try {
+            const v=minimax(3-side,depth-1,alpha,beta);
+            if(max){value=Math.max(value,v);alpha=Math.max(alpha,value);}
+            else {value=Math.min(value,v);beta=Math.min(beta,value);}
+          } finally {board[m.y][m.x]=EMPTY;}
+          if(alpha>=beta) break;
+        }
+        return value;
+      }
+      let best=scored[0];
+      for(let depth=1;depth<=4;depth++){
+        let value=-Infinity, choice=best;
+        try {
+          for(const m of scored.slice(0,10)){
+            board[m.y][m.x]=NAILONG;
+            try {
+              const v=minimax(BLACK,depth,value,Infinity);
+              if(v>value){value=v;choice=m;}
+            } finally {board[m.y][m.x]=EMPTY;}
+          }
+          best=choice;
+        } catch(e){if(e!==expired) throw e;break;}
+      }
+      return best;
+    }
     if (level === "easy" && scored[0].atk < 100000 && Math.random() < 0.4) {
       return scored[Math.floor(Math.random() * Math.min(8, scored.length))];
     }
@@ -815,7 +1072,11 @@
     aiThinking = true;
     sayFrom("thinking");
     updateBar();
-    setTimeout(function () {
+    var generation = gameGeneration;
+    clearTimeout(aiTimer);
+    aiTimer = setTimeout(function () {
+      aiTimer = null;
+      if (generation !== gameGeneration || gameOver || mode !== "ai" || current !== NAILONG) return;
       var move = aiChoose();
       aiThinking = false;
       if (!move || gameOver) { updateBar(); return; }
@@ -864,14 +1125,26 @@
   }
 
   canvas.addEventListener("click", function (e) {
+    var cell = eventCell(e);
+    playCell(cell);
+  });
+  function playCell(cell) {
     if (gameOver || aiThinking) return;
     if (mode === "ai" && current !== BLACK) return;
-    var cell = eventCell(e);
     if (!cell || board[cell[1]][cell[0]] !== EMPTY) return;
     if (mode === "online") {
       if (!online.matched || current !== online.myColor) return;
       wsSend({ type: "move", x: cell[0], y: cell[1] });
       return;
+    }
+    if(lesson){
+      const [x,y]=cell;
+      board[y][x]=1;
+      const line=checkWin(x,y,1);
+      if(!line){board[y][x]=0;el("lesson").textContent="还差一步，换一个交叉点试试。";return;}
+      history.push([x,y,1]);winLine=line;gameOver=true;
+      el("lesson").textContent="挑战成功！可以选择下一关或重新开局。";
+      launchConfetti();updateBar();draw();return;
     }
     var threatBefore = pointScore(cell[0], cell[1], BLACK);
     place(cell[0], cell[1], current);
@@ -882,7 +1155,7 @@
     } else {
       say(current === BLACK ? "黑子请落子，奶龙裁判盯着呢。" : "轮到奶龙子了，圆滚滚的那种。");
     }
-  });
+  }
 
   canvas.addEventListener("mousemove", function (e) {
     var cell = eventCell(e);
@@ -891,6 +1164,15 @@
     if (changed) draw();
   });
   canvas.addEventListener("mouseleave", function () { hover = null; draw(); });
+  canvas.addEventListener("keydown", function (e) {
+    if (!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Enter"," "].includes(e.key)) return;
+    e.preventDefault();
+    if (!hover) hover = [7,7];
+    if (e.key === "Enter" || e.key === " ") { playCell(hover); return; }
+    var x = hover[0] + (e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0);
+    var y = hover[1] + (e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0);
+    hover = [Math.max(0,Math.min(SIZE-1,x)),Math.max(0,Math.min(SIZE-1,y))]; draw();
+  });
 
   function bindSeg(id, attr, fn) {
     var seg = document.getElementById(id);
@@ -911,7 +1193,10 @@
     document.getElementById("localActions").classList.toggle("hidden", v === "online");
     document.getElementById("timerTrack").style.display = v === "online" ? "block" : "none";
     if (prev === "online" && v !== "online") {
+      if(online.matched&&!gameOver)archive(3-online.myColor,"联机");
       wsSend({ type: "leave" });
+      if(online.ws)online.ws.close();
+      online.ws=null;online.connected=false;
       online.matched = false; online.searching = false;
       stopSearchUi();
     }
@@ -919,6 +1204,7 @@
     if (v === "online") {
       say("在线匹配模式！点「开始匹配」，奶龙帮你找对手。");
       connectOnline();
+      if(small.matches)el("onlineBox").scrollIntoView({block:"center"});
     }
   });
   bindSeg("levelSeg", "level", function (v) {
@@ -939,10 +1225,11 @@
     reset(false);
   });
   document.getElementById("undoBtn").addEventListener("click", function () {
-    if (!history.length || aiThinking) return;
+    if (lesson || gameOver || !history.length || aiThinking) return;
     var steps = mode === "ai" ? Math.min(2, history.length) : 1;
     for (var i = 0; i < steps; i++) {
       var last = history.pop();
+      delete pieceAnim[last[0]+","+last[1]];
       board[last[1]][last[0]] = EMPTY;
     }
     gameOver = false;
@@ -983,11 +1270,14 @@
       wsSend({ type: "hello", token: token || undefined });
     };
     ws.onmessage = function (e) {
+      if(ws!==online.ws||mode!=="online")return;
       var msg;
       try { msg = JSON.parse(e.data); } catch (err) { return; }
       handleOnlineMessage(msg);
     };
-    ws.onclose = function () {
+    ws.onclose = function (e) {
+      if(ws!==online.ws)return;
+      if(e.reason==="replaced"){online.connected=false;online.matched=false;online.searching=false;stopSearchUi();setOnlineStatus("账号已在其他页面连接");return;}
       online.connected = false;
       if (mode === "online") {
         setOnlineStatus("连接已断开，奶龙正在帮你重连…");
@@ -997,7 +1287,12 @@
     ws.onerror = function () { try { ws.close(); } catch (e) {} };
   }
   function handleOnlineMessage(msg) {
+    if(!online.matched && ["move","gameover","rematch_request"].includes(msg.type))return;
     switch (msg.type) {
+      case "ranks":
+        el("rating").textContent="公开排位 · Elo "+msg.me.score+" · "+msg.me.wins+" 胜 / "+msg.me.games+" 局（好友房与重赛除外）";
+        el("ladder").textContent=msg.top.map((r,i)=>(i+1)+". "+r.name+" · "+r.score).join("\n")||"还没有排位记录";
+        break;
       case "hello":
         online.myName = msg.name;
         try { localStorage.setItem("soaix-gomoku-token", msg.token); } catch (e) {}
@@ -1044,8 +1339,9 @@
         if (!msg.sync) {
           document.getElementById("winBanner").classList.remove("show");
           stopSearchUi();
-          setOnlineStatus("对手：<b>" + online.opponentName + "</b> · 你执" +
+          setOnlineStatus((msg.ranked?"排位 · ":"休闲 · ")+"对手：<b>" + online.opponentName + "</b> · 你执" +
             (online.myColor === BLACK ? "<b>黑子</b>，先行" : "<b>奶龙子</b>，后行") + "。每步限时 90 秒。");
+          if(small.matches)canvas.scrollIntoView({block:"center"});
           sayFrom("onlineMatched");
         }
         updateBar();
@@ -1146,6 +1442,7 @@
     if (typeof msg.waiting === "number") document.getElementById("waitingCount").textContent = "匹配池 " + msg.waiting + " 人";
   }
   function finishOnline(winner, reason) {
+    archive(winner);
     var title = document.getElementById("winTitle");
     var text = document.getElementById("winText");
     var iWon = winner === online.myColor;
@@ -1174,12 +1471,13 @@
     say(text.textContent);
     try { localStorage.setItem("soaix-gomoku-scores", JSON.stringify(scores)); } catch (e) {}
     document.getElementById("resignBtn").disabled = true;
-    setTimeout(function () { document.getElementById("winBanner").classList.add("show"); }, 650);
+    setTimeout(function () { if(mode==="online"&&online.over) document.getElementById("winBanner").classList.add("show"); }, 650);
   }
   document.getElementById("matchBtn").addEventListener("click", function () {
     if (online.matched) {
+      if(online.matched&&!gameOver)archive(3-online.myColor,"联机");
       wsSend({ type: "leave" });
-      online.matched = false;
+      online.matched = false;online.over=false;
       reset(true);
       stopSearchUi();
       setOnlineStatus("已退出对局。想玩的时候再点「开始匹配」。");
@@ -1188,7 +1486,9 @@
     }
     if (online.searching) { wsSend({ type: online.roomCode ? "cancel_room" : "cancel" }); online.searching = false; online.roomCode = null; stopSearchUi(); document.getElementById("roomStatus").textContent = ""; document.getElementById("inviteModal").classList.remove("show"); return; }
     connectOnline();
+    var attempt=gameGeneration;
     var tryQueue = function () {
+      if(mode!=="online"||attempt!==gameGeneration||online.matched||online.searching)return;
       if (online.ws && online.ws.readyState === 1) {
         online.searching = true;
         online.searchStart = Date.now();
@@ -1441,3 +1741,4 @@
 </script>
 </body>
 </html>
+
