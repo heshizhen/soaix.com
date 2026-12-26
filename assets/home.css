@@ -143,3 +143,4 @@ details a {color:var(--blue);text-decoration:underline;text-underline-offset:4px
   .overline {letter-spacing:0}
   .hero-links .sx-btn {padding:0 13px}
 }
+kbd::before {content:attr(data-shortcut)}

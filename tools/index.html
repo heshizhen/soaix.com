@@ -1,420 +1,148 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI 文案生成器 — SOAIX 工具箱</title>
-<meta name="description" content="SOAIX AI 智能工具箱第一个工具：输入主题，一键生成小红书标题、抖音标题、朋友圈文案、产品介绍与祝福语，免费、免登录、即开即用。">
-<meta name="theme-color" content="#fbfaf7">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111111'/%3E%3Ctext x='32' y='43' font-size='34' font-family='Arial,sans-serif' font-weight='700' fill='%23f5c542' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
-<style>
-  :root{
-    --bg:#fbfaf7;--surface:#fff;--ink:#161513;--muted:#6f6a61;--faint:#9a958a;
-    --line:#e8e3d9;--yellow:#f5c542;--yellow-soft:#fdf3d7;--green:#1a9e54;--green-soft:#e7f6ec;
-    --radius:20px;--max:1120px;
-  }
-  *{margin:0;padding:0;box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{
-    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei","Segoe UI",Roboto,sans-serif;
-    background:var(--bg);color:var(--ink);line-height:1.65;
-    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
-  }
-  ::selection{background:var(--yellow);color:var(--ink)}
-  a{color:inherit;text-decoration:none}
-  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
-
-  header{
-    position:sticky;top:0;z-index:50;
-    background:rgba(251,250,247,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-    border-bottom:1px solid var(--line);
-  }
-  .nav{height:64px;display:flex;align-items:center;justify-content:space-between;gap:20px}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.14em;font-size:16px}
-  .brand-mark{width:30px;height:30px;border-radius:9px;background:var(--ink);color:var(--yellow);
-    display:flex;align-items:center;justify-content:center;font-size:16px;letter-spacing:0}
-  .nav-links{display:flex;gap:32px;font-size:14px;color:var(--muted)}
-  .nav-links a:hover{color:var(--ink)}
-  .nav-links a.active{color:var(--ink);font-weight:600}
-
-  .hero{padding:64px 0 40px}
-  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);letter-spacing:.08em;margin-bottom:18px}
-  .eyebrow::before{content:"";width:22px;height:1px;background:var(--faint)}
-  h1{font-size:clamp(32px,4.6vw,48px);line-height:1.18;font-weight:750;letter-spacing:-.01em;margin-bottom:16px}
-  h1 .hl{background:linear-gradient(transparent 62%,var(--yellow-soft) 62%,var(--yellow) 96%,transparent 96%);padding:0 2px}
-  .hero-sub{font-size:16.5px;color:var(--muted);max-width:620px}
-  .hero-sub b{color:var(--ink);font-weight:600}
-
-  .tool-grid{display:grid;grid-template-columns:.92fr 1.08fr;gap:24px;align-items:start;padding-bottom:72px}
-  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:30px}
-  .panel h2{font-size:17px;font-weight:700;margin-bottom:20px}
-  .field{margin-bottom:18px}
-  .field label{display:block;font-size:13px;font-weight:550;margin-bottom:8px}
-  .field input[type="text"],.field select{
-    width:100%;font:inherit;font-size:15px;color:var(--ink);
-    background:var(--bg);border:1px solid var(--line);border-radius:12px;
-    padding:12px 14px;outline:none;transition:border-color .18s,box-shadow .18s;
-  }
-  .field input[type="text"]:focus,.field select:focus{border-color:#c9bfa5;box-shadow:0 0 0 3px var(--yellow-soft);background:#fff}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-  .chip{
-    font-size:12.5px;color:var(--muted);border:1px solid var(--line);background:#fff;
-    border-radius:999px;padding:4px 12px;cursor:pointer;font-family:inherit;transition:all .15s;
-  }
-  .chip:hover{border-color:#cfc8b8;color:var(--ink)}
-  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .seg button{
-    font:inherit;font-size:14px;padding:10px 6px;border-radius:12px;cursor:pointer;
-    border:1px solid var(--line);background:var(--bg);color:var(--muted);transition:all .15s;
-  }
-  .seg button:hover{color:var(--ink)}
-  .seg button.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
-  .styles{display:flex;flex-wrap:wrap;gap:8px}
-  .styles button{
-    font:inherit;font-size:13.5px;padding:7px 16px;border-radius:999px;cursor:pointer;
-    border:1px solid var(--line);background:#fff;color:var(--muted);transition:all .15s;
-  }
-  .styles button.on{background:var(--yellow-soft);border-color:var(--yellow);color:var(--ink);font-weight:600}
-  .generate{
-    width:100%;border:none;cursor:pointer;font:inherit;font-size:15.5px;font-weight:600;
-    background:var(--ink);color:#fff;border-radius:999px;padding:14px;margin-top:6px;
-    transition:background .18s,transform .18s;
-  }
-  .generate:hover{background:#2c2a26}
-  .generate:active{transform:scale(.99)}
-  .hint{font-size:12.5px;color:var(--faint);text-align:center;margin-top:12px}
-
-  .results-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
-  .results-head h2{margin:0}
-  .regen{
-    font:inherit;font-size:13.5px;font-weight:550;cursor:pointer;
-    border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 16px;transition:all .15s;
-  }
-  .regen:hover{border-color:#cfc8b8}
-  .empty{color:var(--faint);font-size:14.5px;text-align:center;padding:56px 20px;border:1px dashed var(--line);border-radius:16px}
-  .result{
-    border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:12px;
-    display:flex;gap:16px;align-items:flex-start;background:#fff;transition:border-color .15s;
-  }
-  .result:hover{border-color:#d8d1c0}
-  .result p{flex:1;font-size:15px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
-  .copy{
-    flex:none;font:inherit;font-size:12.5px;font-weight:550;cursor:pointer;
-    border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 14px;transition:all .15s;
-  }
-  .copy:hover{border-color:#cfc8b8}
-  .copy.done{background:var(--green-soft);border-color:var(--green);color:var(--green)}
-
-  .more{padding:0 0 80px}
-  .more h2{font-size:22px;font-weight:720;margin-bottom:8px}
-  .more>p{font-size:14.5px;color:var(--muted);margin-bottom:24px}
-  .more-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-  .soon{border:1px dashed var(--line);border-radius:16px;padding:22px;background:transparent}
-  .soon b{display:block;font-size:15px;margin-bottom:6px}
-  .soon span{font-size:13px;color:var(--faint)}
-  .soon .tag{display:inline-block;font-size:11.5px;background:var(--yellow-soft);color:#8a6d14;
-    border-radius:999px;padding:2px 10px;margin-bottom:12px;font-weight:600}
-
-  footer{border-top:1px solid var(--line);padding:34px 0 42px}
-  .foot{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
-  .foot p{font-size:13px;color:var(--faint)}
-  .foot-links{display:flex;gap:28px;font-size:13.5px;color:var(--muted)}
-  .foot-links a:hover{color:var(--ink)}
-
-  @media (max-width:900px){
-    .tool-grid{grid-template-columns:1fr}
-    .more-grid{grid-template-columns:1fr}
-    .hero{padding:44px 0 32px}
-  }
-  @media (max-width:620px){
-    .wrap{padding:0 20px}
-    .nav-links{display:none}
-    .panel{padding:24px 20px}
-    .seg{grid-template-columns:repeat(2,1fr)}
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AI 工具箱 · 文案、提示词与文本整理 — SOAIX</title>
+  <meta name="description" content="用六种场景模板起草文案，组合提示词，统计字数和整理文本。所有输入均在本地浏览器处理。">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="canonical" href="https://soaix.com/tools/">
+  <link rel="icon" href="../assets/mark.svg">
+  <script src="../assets/theme.js"></script>
+  <link rel="stylesheet" href="../assets/base.css">
+  <link rel="stylesheet" href="./tools.css">
+  <script src="./tools.js" type="module"></script>
 </head>
 <body>
-
-<header>
-  <div class="wrap nav">
-    <a class="brand" href="../" aria-label="返回 SOAIX 首页"><span class="brand-mark">S</span>SOAIX</a>
-    <nav class="nav-links" aria-label="页面导航">
-      <a href="../">首页</a>
-      <a href="./" class="active">AI 工具箱</a>
-      <a href="https://once.soaix.com" target="_blank" rel="noopener">PROJECT ONCE</a>
+<a class="skip" href="#editor">跳到编辑区</a>
+<header class="sx-header">
+  <div class="sx-inner sx-wrap">
+    <a href="../" class="sx-logo" aria-label="SOAIX 首页"><img src="../assets/mark.svg" alt="">SOAIX</a>
+    <nav class="sx-nav" aria-label="项目导航">
+      <a href="../#projects">全部项目</a>
+      <a href="../game/">五子棋</a>
+      <a href="../run/">奶娃快跑</a>
+      <a href="https://once.soaix.com/">一晤</a>
     </nav>
-  </div>
-</header>
-
-<main>
-  <div class="wrap hero">
-    <span class="eyebrow">AI 智能工具箱 · 第一个工具</span>
-    <h1><span class="hl">文案生成器</span>，输入主题就有灵感</h1>
-    <p class="hero-sub">小红书标题、抖音标题、朋友圈文案、产品介绍、祝福语，一次生成多条，点一下就能复制。<b>免费、免登录</b>，生成在你的浏览器里完成，不上传任何内容。</p>
-  </div>
-
-  <div class="wrap tool-grid">
-    <section class="panel" aria-label="生成设置">
-      <h2>写点什么？</h2>
-      <div class="field">
-        <label for="topic">主题 / 关键词</label>
-        <input type="text" id="topic" placeholder="例如：周末去海边、我的新网站、坚持跑步30天" maxlength="40" autocomplete="off">
-        <div class="chips" id="presets">
-          <button type="button" class="chip" data-topic="周末去海边看日落" data-scene="moments">周末去海边</button>
-          <button type="button" class="chip" data-topic="一个人也要好好吃饭" data-scene="xiaohongshu">好好吃饭</button>
-          <button type="button" class="chip" data-topic="坚持早起跑步30天" data-scene="douyin">跑步30天</button>
-          <button type="button" class="chip" data-topic="新上线的匿名聊天网站" data-scene="product">新产品发布</button>
-          <button type="button" class="chip" data-topic="朋友生日" data-scene="blessing">朋友生日</button>
-        </div>
-      </div>
-
-      <div class="field">
-        <label>用在哪里</label>
-        <div class="seg" id="sceneSeg" role="group" aria-label="选择场景">
-          <button type="button" data-scene="xiaohongshu" class="on">小红书标题</button>
-          <button type="button" data-scene="douyin">抖音标题</button>
-          <button type="button" data-scene="moments">朋友圈文案</button>
-          <button type="button" data-scene="product">产品介绍</button>
-          <button type="button" data-scene="blessing">祝福语</button>
-          <button type="button" data-scene="slogan">一句话标语</button>
-        </div>
-      </div>
-
-      <div class="field">
-        <label>想要的风格</label>
-        <div class="styles" id="styleSeg" role="group" aria-label="选择风格">
-          <button type="button" data-style="fresh" class="on">清新</button>
-          <button type="button" data-style="funny">幽默</button>
-          <button type="button" data-style="premium">高级</button>
-          <button type="button" data-style="warm">治愈</button>
-          <button type="button" data-style="bold">热血</button>
-        </div>
-      </div>
-
-      <button type="button" class="generate" id="generateBtn">生成文案</button>
-      <p class="hint">不满意就再点一次，每次组合都不同</p>
-    </section>
-
-    <section class="panel" aria-label="生成结果">
-      <div class="results-head">
-        <h2>生成结果</h2>
-        <button type="button" class="regen" id="regenBtn" hidden>换一批</button>
-      </div>
-      <div id="results">
-        <div class="empty">在左边输入主题，点「生成文案」<br>这里会出现 6 条可以复制的文案</div>
-      </div>
-    </section>
-  </div>
-
-  <div class="wrap more">
-    <h2>工具箱还在长大</h2>
-    <p>这是第一个工具，接下来会陆续加入更多免费小工具。</p>
-    <div class="more-grid">
-      <div class="soon"><span class="tag">筹备中</span><b>AI 起名器</b><span>给店铺、账号、宠物起个好名字</span></div>
-      <div class="soon"><span class="tag">筹备中</span><b>提示词优化</b><span>把一句话需求变成高质量 AI 提示词</span></div>
-      <div class="soon"><span class="tag">筹备中</span><b>表情包制作</b><span>用 SOAIX 吉祥物做专属表情包</span></div>
+    <div class="sx-actions">
+      <a href="../" class="mobile-back">返回首页</a>
+      <button type="button" class="sx-round js" data-theme-toggle aria-label="切换配色">
+        <svg class="ico sun-off" aria-hidden="true"><use href="../assets/icons.svg#moon"/></svg>
+        <svg class="ico moon-off" aria-hidden="true"><use href="../assets/icons.svg#sun"/></svg>
+      </button>
     </div>
   </div>
-</main>
-
-<footer>
-  <div class="wrap foot">
-    <p>© 2026 SOAIX · 阿振后花园</p>
-    <nav class="foot-links" aria-label="页脚链接">
-      <a href="../">首页</a>
-      <a href="https://once.soaix.com" target="_blank" rel="noopener">PROJECT ONCE</a>
-      <a href="https://github.com/heshizhen" target="_blank" rel="noopener">GitHub</a>
-    </nav>
+</header>
+<main class="sx-wrap">
+  <div class="mast">
+    <div><h1>AI 工具箱</h1><p>用本地模板和规则辅助写作。输入不会上传，也不会调用云端模型。</p></div>
+    <img src="../assets/tools.webp" width="183" height="108" alt="">
   </div>
-</footer>
-
-<script>
-  var TEMPLATES = {
-    xiaohongshu: [
-      "{t}｜试过之后，我再也回不去了",
-      "被问爆了！{t}的正确打开方式",
-      "{t}保姆级攻略，新手直接抄作业",
-      "普通人做{t}，这样就够了",
-      "{t}的第7天，我发现了这件事",
-      "别再乱来了，{t}记住这3点就够",
-      "沉浸式{t}，治愈一整天",
-      "{t}｜小预算也能有大快乐",
-      "后悔没早点知道的{t}小技巧",
-      "{t}全记录，附避坑清单",
-      "关于{t}，说点大实话",
-      "{t}这样拍，氛围感直接拉满"
-    ],
-    douyin: [
-      "{t}，结果我没想到",
-      "坚持{t}会发生什么？",
-      "{t}的真相，99%的人都不知道",
-      "别划走，{t}看完这一条就够了",
-      "{t}全过程记录，看完你也想试",
-      "如果重来一次，我还会{t}吗",
-      "{t}挑战开始，这次玩真的",
-      "普通人{t}的真实样子",
-      "{t}，从今天开始改变",
-      "关于{t}，我有话要说"
-    ],
-    moments: [
-      "{t}。生活不在别处，眼下即是全部。",
-      "今日份快乐：{t}。",
-      "{t}，把日子过成自己喜欢的样子。",
-      "风是自由的，我也是。{t}，记录一下。",
-      "{t}。慢一点，也没关系。",
-      "小确幸收集成功：{t}。",
-      "{t}，愿所有美好都如期而至。",
-      "把平凡的日子，过得热气腾腾。{t}。",
-      "{t}。今日营业结束，明天见。",
-      "心之所向，素履以往。{t}。"
-    ],
-    product: [
-      "{t}，为认真生活的人而做。简单、好用、不打扰，用一次就回不去。",
-      "认识一下{t}：把复杂留给自己，把简单留给用户。",
-      "{t}正式上线。不用注册，不用学习，打开就能用。",
-      "我们做了{t}，只为解决一个小问题——但把它解决到极致。",
-      "{t}，小而美的新选择。免费体验，满意再说。",
-      "厌倦了臃肿和广告？试试{t}，干净得不像话。",
-      "{t}：好看的皮囊千篇一律，好用的灵魂万里挑一。",
-      "从今天起，{t}陪你把事情做得更轻松。"
-    ],
-    blessing: [
-      "愿{t}的每一天，都被温柔以待。生日快乐，岁岁平安。",
-      "{t}快乐！愿你眼里有光，心里有爱，脚下有路。",
-      "把最好的祝福送给{t}：健康、快乐、暴富，一个都不能少。",
-      "{t}，愿新的一岁，所得皆所愿，所行皆坦途。",
-      "恭喜{t}！愿往后日子，顺风顺水，笑口常开。",
-      "{t}快乐呀，愿你被这个世界温柔地爱着。",
-      "愿{t}：三餐四季，温暖有趣；人间烟火，平安喜乐。"
-    ],
-    slogan: [
-      "{t}，从心开始。",
-      "让{t}，成为一种习惯。",
-      "{t}，不止于此。",
-      "因为{t}，所以热爱。",
-      "{t}，简单就好。",
-      "和{t}一起，向前走。",
-      "{t}，值得被认真对待。",
-      "小小的{t}，大大的世界。"
-    ]
-  };
-
-  var STYLE_SUFFIX = {
-    fresh: ["", " 🌿", " ✨", ""],
-    funny: ["（亲测有效，笑死）", "，主打一个真实", "，不服来辩", ""],
-    premium: ["", "。", "，恰到好处。", ""],
-    warm: ["，抱抱自己。", "，一切都会好起来的。", " ☀️", ""],
-    bold: ["！冲就完了！", "，干就完了！", "！不负热爱！", ""]
-  };
-
-  var state = { scene: "xiaohongshu", style: "fresh" };
-
-  function shuffle(arr) {
-    var a = arr.slice();
-    for (var i = a.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
-    }
-    return a;
-  }
-
-  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-
-  function generate() {
-    var topic = document.getElementById("topic").value.trim();
-    var box = document.getElementById("results");
-    if (!topic) {
-      box.innerHTML = '<div class="empty">先输入一个主题吧<br>比如「周末去海边」或者点上面的示例</div>';
-      document.getElementById("topic").focus();
-      return;
-    }
-    var templates = shuffle(TEMPLATES[state.scene]).slice(0, 6);
-    var seen = {};
-    var html = "";
-    templates.forEach(function (tpl) {
-      var text = tpl.split("{t}").join(topic);
-      var suffix = pick(STYLE_SUFFIX[state.style]);
-      if (suffix && text.slice(-1) !== "。" && text.slice(-1) !== "！") text += suffix;
-      else if (suffix && suffix.charAt(0) === " ") text += suffix;
-      if (seen[text]) return;
-      seen[text] = true;
-      html += '<div class="result"><p>' + escapeHtml(text) + '</p>' +
-              '<button type="button" class="copy" data-text="' + escapeAttr(text) + '">复制</button></div>';
-    });
-    box.innerHTML = html;
-    document.getElementById("regenBtn").hidden = false;
-    try { localStorage.setItem("soaix-tools-topic", topic); } catch (e) {}
-  }
-
-  function escapeHtml(s) {
-    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  }
-  function escapeAttr(s) {
-    return escapeHtml(s).replace(/"/g, "&quot;");
-  }
-
-  function bindSeg(id, key) {
-    var seg = document.getElementById(id);
-    seg.addEventListener("click", function (e) {
-      var btn = e.target.closest("button");
-      if (!btn) return;
-      seg.querySelectorAll("button").forEach(function (b) { b.classList.remove("on"); });
-      btn.classList.add("on");
-      state[key] = btn.dataset.scene || btn.dataset.style;
-    });
-  }
-  bindSeg("sceneSeg", "scene");
-  bindSeg("styleSeg", "style");
-
-  document.getElementById("presets").addEventListener("click", function (e) {
-    var chip = e.target.closest(".chip");
-    if (!chip) return;
-    document.getElementById("topic").value = chip.dataset.topic;
-    var scene = chip.dataset.scene;
-    document.querySelectorAll("#sceneSeg button").forEach(function (b) {
-      b.classList.toggle("on", b.dataset.scene === scene);
-    });
-    state.scene = scene;
-    generate();
-  });
-
-  document.getElementById("generateBtn").addEventListener("click", generate);
-  document.getElementById("regenBtn").addEventListener("click", generate);
-  document.getElementById("topic").addEventListener("keydown", function (e) {
-    if (e.key === "Enter") generate();
-  });
-
-  document.getElementById("results").addEventListener("click", function (e) {
-    var btn = e.target.closest(".copy");
-    if (!btn) return;
-    var text = btn.dataset.text;
-    function done() {
-      btn.textContent = "已复制";
-      btn.classList.add("done");
-      setTimeout(function () { btn.textContent = "复制"; btn.classList.remove("done"); }, 1600);
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); done(); });
-    } else {
-      fallbackCopy(text); done();
-    }
-  });
-
-  function fallbackCopy(text) {
-    var ta = document.createElement("textarea");
-    ta.value = text;
-    ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand("copy"); } catch (e) {}
-    document.body.removeChild(ta);
-  }
-
-  try {
-    var saved = localStorage.getItem("soaix-tools-topic");
-    if (saved) document.getElementById("topic").value = saved;
-  } catch (e) {}
-</script>
+  <div class="bar">
+    <nav aria-label="工具切换">
+      <a href="#copy" aria-current="page">文案生成</a>
+      <a href="#prompt">提示词助手</a>
+      <a href="#text">文本整理</a>
+    </nav>
+    <button class="favorite" id="openSaved" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="../assets/icons.svg#star"/></svg>收藏<span id="savedCount">0</span></button>
+  </div>
+  <noscript>请开启 JavaScript 使用本地写作工具。</noscript>
+  <div class="workspace" id="editor">
+    <section class="panel entry">
+      <form id="writer" autocomplete="off">
+        <div class="row"><label for="topic">文案主题</label><small id="meter">0 / 60</small></div>
+        <input id="topic" maxlength="60" placeholder="比如，周末去南山看日落" required>
+        <div class="examples" aria-label="文案示例">
+          <span>试试</span>
+          <button type="button" data-scene="moments">南山日落</button>
+          <button type="button" data-scene="douyin">晨跑 30 天</button>
+          <button type="button" data-scene="product">新产品发布</button>
+        </div>
+        <fieldset><legend>发布场景</legend>
+          <div class="segments" id="scenes">
+            <button type="button" data-scene="xiaohongshu" aria-pressed="true">小红书</button>
+            <button type="button" data-scene="douyin" aria-pressed="false">抖音</button>
+            <button type="button" data-scene="moments" aria-pressed="false">朋友圈</button>
+            <button type="button" data-scene="product" aria-pressed="false">产品介绍</button>
+            <button type="button" data-scene="blessing" aria-pressed="false">祝福语</button>
+            <button type="button" data-scene="slogan" aria-pressed="false">一句话标语</button>
+          </div>
+        </fieldset>
+        <fieldset><legend>语气风格</legend>
+          <div class="segments" id="tones">
+            <button type="button" aria-pressed="true">清新</button>
+            <button type="button" aria-pressed="false">幽默</button>
+            <button type="button" aria-pressed="false">简约</button>
+            <button type="button" aria-pressed="false">治愈</button>
+            <button type="button" aria-pressed="false">热血</button>
+          </div>
+        </fieldset>
+        <label for="detail">补充细节 <small>选填</small></label>
+        <textarea rows="2" maxlength="140" id="detail" placeholder="写下希望保留的时间、地点或产品特点"></textarea>
+        <button class="sx-btn primary" id="generateBtn">生成 6 条文案<svg class="ico" aria-hidden="true"><use href="../assets/icons.svg#arrow"/></svg></button>
+      </form>
+      <form id="prompter" hidden autocomplete="off">
+        <label for="task">你想让 AI 做什么？</label>
+        <textarea id="task" rows="4" maxlength="1500" required placeholder="例如，给新生写一篇校园跑步路线介绍"></textarea>
+        <div class="examples"><span>试试</span><button type="button">写作</button><button type="button">编程</button><button type="button">学习</button></div>
+        <label for="audience">面向谁 <small>选填</small></label>
+        <input id="audience" maxlength="120" placeholder="如，刚入学的大一新生">
+        <label for="format">输出格式</label>
+        <select id="format"><option>分段正文</option><option>分步骤清单</option><option>Markdown 表格</option><option>带注释的代码和测试</option><option>演示文稿大纲</option><option>JSON 对象</option></select>
+        <label for="constraints">补充要求 <small>选填</small></label>
+        <textarea id="constraints" rows="3" maxlength="800" placeholder="篇幅、语气、已知事实或限制条件"></textarea>
+        <button class="sx-btn primary">组装提示词<svg class="ico" aria-hidden="true"><use href="../assets/icons.svg#arrow"/></svg></button>
+      </form>
+      <form id="cleaner" hidden>
+        <div class="row"><label for="source">原始文本</label><button type="button" id="clearSource">清空</button></div>
+        <textarea rows="11" id="source" maxlength="50000" placeholder="在这里粘贴一段文字，右侧会实时更新。"></textarea>
+        <div id="sourceStats" class="metrics"></div>
+        <fieldset><legend>整理选项</legend>
+          <div class="options">
+            <label><input type="checkbox" id="trim" checked>去除行首尾空格</label>
+            <label><input type="checkbox" id="empty" checked>去除空行</label>
+            <label><input type="checkbox" id="dedup">删除重复行</label>
+            <label><input type="checkbox" id="spaces">合并连续空格</label>
+          </div>
+        </fieldset>
+        <button class="sx-btn primary">查看整理结果<svg class="ico" aria-hidden="true"><use href="../assets/icons.svg#arrow"/></svg></button>
+      </form>
+    </section>
+    <section id="resultPanel" class="panel" aria-labelledby="resultTitle" tabindex="-1">
+      <div class="row">
+        <h2 id="resultTitle">生成结果</h2>
+        <button type="button" class="mini" id="again" hidden><svg class="ico" aria-hidden="true"><use href="../assets/icons.svg#refresh"/></svg>换一批</button>
+      </div>
+      <div id="emptyBox">
+        <svg width="154" height="112" viewBox="0 0 154 112" aria-hidden="true">
+          <circle cx="77" cy="53" r="49" fill="var(--active)"/>
+          <g stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="38" y="19" width="62" height="76" rx="9" transform="rotate(-13 69 57)" fill="var(--soft)" stroke="#96aee0"/>
+            <g transform="rotate(9 83 57)"><rect x="53" y="17" width="62" height="78" rx="9" fill="var(--paper)" stroke="#638afb"/>
+              <path stroke="#668cfd" d="M66 36h16M66 49h36M66 60h28M66 71h22"/>
+            </g>
+            <path fill="#5280ff" stroke="#5280ff" d="M117 8Q118 22 131 23Q118 24 117 38Q115 24 102 23Q115 22 117 8Z"/>
+            <path stroke="#96aee0" d="M22 26h10m-5-5v10m99 48h12m-6-6v12"/>
+          </g>
+        </svg>
+        <h3></h3><p></p>
+      </div>
+      <div id="results"></div>
+      <div id="outputActions" hidden>
+        <button class="sx-btn" id="copyAll" type="button">全部复制</button>
+        <button class="sx-btn" id="download" type="button">导出 TXT</button>
+      </div>
+    </section>
+  </div>
+  <p id="notice" role="status"></p>
+</main>
+<dialog id="saved" aria-labelledby="savedTitle">
+  <div class="row"><h2 id="savedTitle">我的收藏</h2><form method="dialog"><button class="sx-round" aria-label="关闭"><svg class="ico" aria-hidden="true"><use href="../assets/icons.svg#close"/></svg></button></form></div>
+  <p class="help">最多保存 50 条，仅限本机浏览器。清除站点数据前请先导出。</p>
+  <div id="collection"></div>
+  <button id="exportSaved" class="sx-btn" type="button">导出全部收藏</button>
+  <p role="status"></p>
+</dialog>
+<footer class="sx-footer sx-wrap"><p>© 2026 SOAIX · 阿振后花园</p><nav class="sx-links" aria-label="页尾"><a href="../">首页</a><a href="../#feedback">意见反馈</a></nav></footer>
 </body>
 </html>

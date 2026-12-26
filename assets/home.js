@@ -70,7 +70,7 @@ quick.onclick = () => {
   results();
   search.focus();
 };
-if (/Mac|iPhone|iPad/.test(navigator.platform)) quick.querySelector('kbd').textContent = '⌘ K';
+if (/Mac|iPhone|iPad/.test(navigator.platform)) quick.querySelector('kbd').dataset.shortcut = '⌘ K';
 picker.querySelector('button').onclick = () => picker.close();
 picker.onclick = event => {
   if (event.target !== picker) return;
