@@ -261,7 +261,7 @@
   background:linear-gradient(90deg,#ffd93b,#ff7a1a);transition:width .9s cubic-bezier(.2,1,.3,1)}
 #recordTxt{font-size:12.5px;font-weight:800;color:#b98a52;margin-top:5px}
 #finalScore{font-size:30px}
-.confetti{position:fixed;top:-14px;z-index:60;width:9px;height:14px;border-radius:2px;
+.confetti{position:fixed;top:-14px;z-index:19;width:9px;height:14px;border-radius:2px;
   pointer-events:none;animation:confFall linear forwards}
 @keyframes confFall{to{transform:translateY(108vh) rotate(720deg);opacity:.9}}
 /* 暂停快照 */
@@ -307,6 +307,34 @@
 #items button:disabled{opacity:.65}
 #menu button:active{transform:scale(.96)}
 #menu .back-link{margin-top:10px}
+#overMenu{overflow-y:auto;align-items:flex-start;background:linear-gradient(#091a4155,#060e2be8);padding:max(14px,env(safe-area-inset-top)) 14px max(20px,env(safe-area-inset-bottom))}
+#overMenu .card{margin:auto;width:min(406px,100%);background:#fffaf0;padding:0 17px 18px;overflow:hidden;border:0;border-radius:26px}
+#trip{margin:0 -17px 12px;padding:15px 18px;background:linear-gradient(119deg,#142453,#315791);color:#fff;text-align:left;display:flex;align-items:center;gap:14px}
+#trip small{display:block;letter-spacing:2px;font:800 10px system-ui;color:#a8dbff}
+#trip h2{color:#fff;font-size:22px;letter-spacing:0;margin:4px 0}
+#trip .sub{color:#e3edff;margin:0;font-size:13px}
+#overMenu .over-mascot{width:62px;height:76px;margin:0;border-radius:19px;background:#fff2c9;flex:none}
+#overMenu .stats{grid-template-columns:1.2fr 1fr 1fr;gap:4px;margin:0 0 14px}
+#overMenu .stats div{padding:6px 0;border:0;background:none;min-width:0}
+#overMenu .stats b{font-size:clamp(17px,5.5vw,23px);overflow-wrap:anywhere}
+#overMenu .stats label,#recordTxt{color:#83582e}
+#overMenu #newRecord{font-size:14px;padding:4px 16px;margin-bottom:8px}
+#overMenu #starRow{margin:5px 0 8px}
+#overMenu #starRow .star{font-size:34px}
+#journey{position:relative;border-top:2px dashed #e0c9a6;padding:14px 0 16px}
+#journey:before,#journey:after{content:"";position:absolute;top:-12px;background:#182849;border-radius:100%;width:22px;height:22px;left:-28px}
+#journey:after{left:auto;right:-28px}
+#tripInfo{display:flex;justify-content:space-between;color:#254379;font-size:13px;font-weight:800}
+#growth{height:8px;overflow:hidden;border-radius:10px;background:#e1e6ee;margin:9px auto}
+#growth i{display:block;height:100%;background:linear-gradient(90deg,#216ac5,#21c8c1);border-radius:10px}
+#rewardLine{font-size:13px;font-weight:700;color:#875415}
+#overMenu .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#overMenu .btn-row button{padding:11px 6px!important;font-size:16px!important}
+#overMenu .btn-row button:disabled{opacity:.6}
+#rematchBtn{grid-row:1;grid-column:1/-1}
+#distLine{bottom:calc(env(safe-area-inset-bottom,0px) + 9px)}
+#routeMeter{position:absolute;left:16px;top:calc(env(safe-area-inset-top,0px) + 60px);padding:4px 10px;background:#14264bbc;border-radius:20px;font-size:12px;font-weight:750;margin-top:3px;letter-spacing:.03em}
+@media(prefers-reduced-motion:reduce){#overMenu *,#menu *,#overMenu .panel{animation:none!important;transition:none!important}.confetti{display:none}}
 </style>
 </head>
 <body>
@@ -324,7 +352,7 @@
       <div class="score-box">
         <div class="score-label"><span id="mult">×1</span> SCORE</div>
         <div id="score">0</div>
-        <div id="bestLine">最高 0</div>
+        <div id="bestLine">最高 0</div><div id="routeMeter"></div>
       </div>
       <div class="coin-pill" id="coinPill"><span class="coin-icon">★</span><span id="coins">0</span></div>
     </div>
@@ -369,9 +397,10 @@
 <h2 id="shelfTitle"></h2><div id="items"></div></dialog>
 <div class="overlay hidden" id="overMenu">
   <div class="panel card">
-    <img class="over-mascot" id="overMascot" alt="奶娃">
-    <h2 id="overTitle">撞上啦！</h2>
+    <div id="trip"><img class="over-mascot" id="overMascot" alt="奶娃">
+    <div><small id="stationEnd"></small><h2 id="overTitle">撞上啦！</h2>
     <p class="sub" id="overSub">奶娃揉了揉肚皮，决定再跑一次。</p>
+    </div></div>
     <div id="newRecord">★ 新纪录！★</div>
     <div id="raceResult"></div>
     <div id="starRow"><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
@@ -384,6 +413,11 @@
   <div id="recordBar"><div id="recordFill"></div></div>
   <div id="recordTxt"></div>
 </div>
+    <div id="journey">
+      <div id="tripInfo"><span id="growthLevel"></span><span id="remaining"></span></div>
+      <div id="growth"><i id="growthFill"></i></div>
+      <div id="rewardLine"></div>
+    </div>
     <div class="btn-row">
       <button class="big-btn" id="restartBtn">再跑一次</button>
       <button class="race-btn hidden" id="rematchBtn" style="font-size:17px;padding:13px 28px">竞技再来一局</button>
@@ -9956,12 +9990,14 @@ function canvasTex(w,h,draw,rx,ry){
 /* 渐变天空穹顶 */
 var sky=new THREE.Mesh(new THREE.SphereGeometry(320,24,14),new THREE.ShaderMaterial({
   side:THREE.BackSide,depthWrite:false,fog:false,
-  uniforms:{tint:{value:new THREE.Color(0xffffff)}},
+  uniforms:{dusk:{value:0},night:{value:0}},
   vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-  fragmentShader:'uniform vec3 tint;varying vec3 vP;void main(){float h=normalize(vP).y;'+
+  fragmentShader:'uniform float dusk,night;varying vec3 vP;void main(){float h=normalize(vP).y;'+
     'vec3 top=vec3(0.05,0.42,0.95);vec3 mid=vec3(0.30,0.68,1.00);vec3 low=vec3(0.66,0.84,0.97);'+
     'vec3 c=h>0.16?mix(mid,top,smoothstep(0.16,0.65,h)):mix(low,mid,smoothstep(-0.08,0.16,h));'+
-    'gl_FragColor=vec4(c*tint,1.0);}'
+    'vec3 amber=mix(vec3(1.,.57,.24),vec3(.34,.15,.58),smoothstep(.01,.42,h));'+
+    'vec3 violet=mix(vec3(.23,.15,.48),vec3(.018,.032,.14),smoothstep(-.08,.34,h));'+
+    'gl_FragColor=vec4(mix(mix(c,amber,dusk),violet,night),1.0);}'
 }));
 scene.add(sky);
 /* 太阳光晕 */
@@ -10818,7 +10854,7 @@ function updateHeroAnim(dt){
   }
 
   /* 残影：高速 / 急换道 / 高速滑铲，约 20Hz 生成 */
-  if(playing&&(speed>27||Math.abs(laneVelX)>7.5||(sliding>0&&speed>24))){
+  if(!qualityReduced&&!calm.matches&&playing&&(speed>27||Math.abs(laneVelX)>7.5||(sliding>0&&speed>24))){
     A.ghostAcc+=dt;
     if(A.ghostAcc>=0.05){A.ghostAcc=0;heroSpawnGhost();}
   }else A.ghostAcc=0;
@@ -31484,7 +31520,7 @@ function spawnRow(zOverride){
     ['doubleBarrier',free.length===3?12:0],
     ['slalom',      (free.length===3&&phase>=1)?10+hard*8:0]
   ];
-  const preferred=routes[zone][5];
+  const preferred=routes[zone][4];
   table.forEach(row=>{if(row[0]===preferred&&row[1])row[1]+=22;});
   var total=0,i;
   for(i=0;i<table.length;i++)total+=table[i][1];
@@ -31735,23 +31771,49 @@ function _puTick(now){
   if(alive)setPowerup._raf=requestAnimationFrame(_puTick);
   else _puLast=0;
 }
+let runId=0,startingXp=0,startingWallet=0;
+function journeyReceipt(dist){
+  const before=Math.floor(startingXp/500)+1,after=level();
+  $('stationEnd').textContent=(daily?'每日挑战':raceMode?'双人竞速':'自由跑')+'  /  '+routes[zone][0];
+  $('growthLevel').textContent=before===after?'Lv.'+after:'升级！ Lv.'+before+' → '+after;
+  $('remaining').textContent='距下一级 '+(500-career.xp%500)+' m';
+  const net=gp.bank-startingWallet;
+  $('rewardLine').textContent='里程 +'+dist+' m　·　金币净变化 '+(net>=0?'+':'')+net+'　·　余额 '+gp.bank;
+  const fill=$('growthFill');
+  fill.getAnimations().forEach(a=>a.cancel());
+  const end=career.xp%500/5+'%',start=startingXp%500/5+'%';
+  fill.style.width=end;
+  if(!calm.matches&&dist){
+    const frames=before===after?[{width:start},{width:end}]:
+      [{width:start},{width:'100%',offset:.49},{width:'0%',offset:.5},{width:end}];
+    fill.animate(frames,{duration:940,easing:'ease-out'});
+  }
+}
 function _countUp(el,to,suffix,dur){
+  const id=runId;
+  if(calm.matches){el.textContent=to.toLocaleString('zh-CN')+(suffix||'');return;}
   if(!el)return;var t0=performance.now();dur=dur||800;
   (function step(now){
+    if(id!==runId)return;
     var k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);
     el.textContent=Math.round(to*e).toLocaleString('zh-CN')+(suffix||'');
     if(k<1)requestAnimationFrame(step);
   })(t0);
 }
 function showSettlementFX(final,coins,dist,isRecord,prevBest){
+  const id=runId;
+  journeyReceipt(dist);
+  gpBar.replaceChildren();
+  $('hud').classList.add('hidden');
   /* 星级：达到历史最佳 50%/80%/100%（或新纪录）得 1/2/3 星；首局 prevBest=0 时按分数档 */
-  var ratio=prevBest>0?final/prevBest:(final>=3000?1:final>=1500?.8:final>=500?.5:0);
-  var stars=isRecord?3:ratio>=1?3:ratio>=.8?2:ratio>=.5?1:0;
+  var ratio=prevBest>0 ? final/prevBest : (final>=3000 ? 1 : final>=1500 ? .8 : final>=500 ? .5 : 0);
+  var stars=ratio>=1?3:ratio>=.8?2:ratio>=.5?1:0;
   var row=$('starRow');
   if(row){var els=row.querySelectorAll('.star');
     els.forEach(function(s,i){s.classList.remove('on');s.style.animationDelay='';});
     for(var i=0;i<stars;i++)(function(i){
       setTimeout(function(){
+        if(id!==runId)return;
         els[i].classList.add('on');
         if(typeof sfx!=='undefined'&&sfx.star)sfx.star(i);
       },420+i*260);
@@ -31765,16 +31827,15 @@ function showSettlementFX(final,coins,dist,isRecord,prevBest){
     var pct=prevBest>0?Math.min(100,final/prevBest*100):100;
     fill.style.width='0';
     requestAnimationFrame(function(){requestAnimationFrame(function(){
-      fill.style.width=pct+'%';});});
-    txt.textContent=isRecord?'超过历史最佳 '+prevBest.toLocaleString('zh-CN')+'，新纪录诞生！'
-      :prevBest>0?'本局达到历史最佳的 '+Math.round(pct)+'%，还差 '+(prevBest-final).toLocaleString('zh-CN')+' 分'
-      :'第一局成绩已记录，下一局挑战自己！';
+      if(id===runId)fill.style.width=pct+'%';});});
+    txt.textContent=!prevBest?'首局成绩 · 下一局挑战 '+(final+1).toLocaleString('zh-CN')+' 分':isRecord?'超过历史最佳 '+prevBest.toLocaleString('zh-CN')+'，新纪录诞生！'
+      :prevBest===final?'追平了历史最佳！':'本局达到历史最佳的 '+Math.round(pct)+'%，还差 '+(prevBest-final).toLocaleString('zh-CN')+' 分';
   }
-  if(isRecord){_confetti();if(typeof sfx!=='undefined'&&sfx.record)sfx.record();}
+  if(isRecord){if(!calm.matches)_confetti();if(typeof sfx!=='undefined'&&sfx.record)sfx.record();}
 }
 function _confetti(){
   var colors=['#ffd93b','#ff7a1a','#38bdf8','#7ac74f','#ff6b6b','#c084fc'];
-  for(var i=0;i<46;i++){
+  for(var i=0;i<(qualityReduced?16:46);i++){
     var c=document.createElement('div');c.className='confetti';
     c.style.left=(Math.random()*100)+'vw';
     c.style.background=colors[i%colors.length];
@@ -31786,6 +31847,8 @@ function _confetti(){
   }
 }
 function startGame(seed,isRace){
+  runId++;startingXp=career.xp;startingWallet=gp.bank;
+  document.querySelectorAll('.confetti').forEach(n=>n.remove());
   ensureAudio();sfx.click();
   raceMode=!!isRace;
   daily=!raceMode&&seed!=null?seed:0;
@@ -31856,7 +31919,7 @@ function gameOverFinal(reason){
   burst(playerX,playerY+1.1,0,0xff6b6b,16,2.6,3.6);
   var final=Math.floor(score),prevBest=best,isRecord=final>best;
   if(isRecord){best=final;localStorage.setItem('naiwa-run-best',String(best));}
-  $('overTitle').textContent=reason==='train'?'撞上列车啦！':reason==='overhead'?'头撞到牌子啦！':
+  $('overTitle').textContent=reason==='quit'?'本次旅程结束':reason==='train'?'撞上列车啦！':reason==='overhead'?'头撞到牌子啦！':
     reason==='crate'?'撞翻木箱啦！':reason==='gate'?'撞上栏杆啦！':
     reason==='luggage'?'被行李箱绊倒啦！':'撞上啦！';
   $('overSub').textContent=pick([
@@ -31864,6 +31927,7 @@ function gameOverFinal(reason){
     '差一点点！奶娃表示不服。',
     '金币还在前面等你呢。',
     '奶娃拍拍灰：下一局跑更远！']);
+  if(reason==='quit')$('overSub').textContent='本局里程与金币已保存。';
   $('finalScore').textContent=final;
   $('finalCoins').textContent=coinCount;
   $('finalDist').textContent=Math.floor(distance)+'m';
@@ -31881,7 +31945,8 @@ function gameOverFinal(reason){
     $('rematchBtn').classList.add('hidden');
   }
   $('menuBest').textContent='最高分 '+best;
-  setTimeout(function(){if(state==='over'){$('overMenu').classList.remove('hidden');showSettlementFX(final,coinCount,Math.floor(distance),isRecord,prevBest);}},950);
+  const ended=runId;
+  setTimeout(function(){if(runId===ended&&state==='over'){$('overMenu').classList.remove('hidden');showSettlementFX(final,coinCount,Math.floor(distance),isRecord,prevBest);}},950);
 }
 $('startBtn').addEventListener('click',function(){startGame(null,false);});
 $('restartBtn').addEventListener('click',function(){startGame(daily?today():null,false);});
@@ -32009,6 +32074,7 @@ function onRaceResult(m){
     $('newRecord').style.display=isRecord?'block':'none';
     $('menuBest').textContent='最高分 '+best;
     $('overMenu').classList.remove('hidden');
+    showSettlementFX(final,coinCount,Math.floor(distance),isRecord,prevBest);
   }
   var rr=$('raceResult');rr.style.display='block';
   rr.style.color=m.win?'#1a9e4b':m.draw?'#8a5a1e':'#d90429';
@@ -32192,7 +32258,8 @@ function gpBankRun(){ /* 结算时本局金币入银行（只入一次） */
 /* ---- HUD 道具倒计时条 + 主菜单任务面板（JS 注入，零 HTML 改动） ---- */
 var gpBar=document.createElement('div');
 gpBar.style.cssText='position:fixed;left:50%;top:86px;transform:translateX(-50%);display:flex;gap:6px;z-index:30;pointer-events:none;font:700 13px system-ui;color:#fff';
-document.body.appendChild(gpBar);
+$('hud').appendChild(gpBar);
+gpBar.style.cssText+=';top:calc(env(safe-area-inset-top,0px) + 94px);left:14px;transform:none;max-width:calc(100vw - 135px);flex-wrap:wrap';
 function gpRenderPowerBar(){
   var items=[];
   if(gp.magnetT>0)items.push(['🧲',gp.magnetT,GP_CFG.magnet.t,'#ff4757']);
@@ -32473,14 +32540,84 @@ function gpGiveUp(){
 $('gpReviveBtn').addEventListener('click',gpDoRevive);
 $('gpGiveUpBtn').addEventListener('click',gpGiveUp);
 // Cosmetic progression is local. Competitive scores come only from the match service.
+// A small articulated flight pack follows the body, including its lean and landing squash.
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const pack=new THREE.Group(), fins=[];
+const shell=new THREE.MeshStandardMaterial({color:0x2459a2,roughness:.37,metalness:.18});
+const ivory=new THREE.MeshStandardMaterial({color:0xfff6d9,roughness:.45});
+const beacon=new THREE.MeshStandardMaterial({color:0xffbc41,emissive:0xff6a00,emissiveIntensity:.4});
+const oval=new THREE.SphereGeometry(1,16,10);
+function pad(parent,material,x,y,z,w,h,d){
+  const part=new THREE.Mesh(oval,material);
+  part.position.set(x,y,z);part.scale.set(w,h,d);parent.add(part);
+  return part;
+}
+pack.position.set(0,1.36,.43);
+bodyG.add(pack);
+pad(pack,shell,0,0,0,.42,.45,.29);
+pad(pack,ivory,0,.02,.19,.29,.3,.14);
+pad(pack,beacon,0,.02,.29,.17,.17,.07);
+for(const sign of [-1,1]){
+  const fin=new THREE.Group();
+  fin.position.set(sign*.3,.05,.12);
+  pack.add(fin);fins.push(fin);
+  pad(fin,ivory,sign*.27,0,0,.34,.106,.078);
+  pad(fin,ivory,sign*.2,-.12,0,.25,.087,.06);
+}
+function movePack(dt){
+  pack.visible=naiwaReady&&state!=='menu';
+  if(!pack.visible)return;
+  const flight=gp.flyT>0;
+  const pulse=calm.matches?0:Math.sin(flight?menuTime*16:runPhase*2);
+  const angle=sliding>0?-1:flight ? .28+pulse*.48 : grounded ? .48+pulse*.09 : .08+clamp(vy*.024,-.3,.3);
+  fins[0].rotation.z=heroDamp(fins[0].rotation.z,-angle,15,dt);
+  fins[1].rotation.z=-fins[0].rotation.z;
+  beacon.emissiveIntensity=flight?1.6:.4;
+}
+// The three stations share GPU resources. Only their target colours and weather change.
+const daylight=new THREE.Color(), haze=new THREE.Color(), rail=new THREE.Color();
+const nightDust=new THREE.BufferGeometry();
+const motes=new Float32Array(3*(lite?36:112));
+for(let i=0;i<motes.length;i+=3){
+  motes[i]=(i%2?-1:1)*(4+(i*13%31)*.38);
+  motes[i+1]=1+(i*17%79)*.16;
+  motes[i+2]=-i/motes.length*90;
+}
+nightDust.setAttribute('position',new THREE.BufferAttribute(motes,3));
+const sparks=new THREE.Points(nightDust,new THREE.PointsMaterial({
+  color:0x9cffff,transparent:true,opacity:0,size:.115,depthWrite:false,blending:THREE.AdditiveBlending
+}));
+scene.add(sparks);
+function atmosphere(dt,dz){
+  const k=calm.matches?1:1-Math.exp(-dt*3.8);
+  scene.fog.color.lerp(haze,k);sun.color.lerp(daylight,k);ground.material.color.lerp(rail,k);
+  const u=sky.material.uniforms;
+  u.dusk.value=lerp(u.dusk.value,zone===1?1:0,k);
+  u.night.value=lerp(u.night.value,zone===2?1:0,k);
+  sunSprite.material.opacity=1-u.night.value;
+  sunSprite.position.y=38-19*u.dusk.value;
+  sunSprite.scale.setScalar(58+45*u.dusk.value);
+  sparks.visible=!calm.matches&&u.night.value>.02;
+  if(sparks.visible){
+    sparks.material.opacity=.83*u.night.value;
+    sparks.position.y=.26*Math.sin(menuTime*1.5);
+    const a=nightDust.attributes.position;
+    for(let i=2;i<motes.length;i+=3){
+      motes[i]+=dz*.63;
+      if(motes[i]>7)motes[i]-=90;
+    }
+    a.needsUpdate=true;
+  }
+}
+
 const suits=[
   ['原味奶黄',0,1,0xffffff,0],['桃桃汽水',80,1,0xff8aba,-43],
   ['薄荷冰沙',160,2,0x72ffeb,108],['星云紫',300,4,0xb398ff,213]
 ];
 const routes=[
-  ['晴空中央站',0xa9d6f2,0xffe3b3,0xffffff,0xffffff,'single'],
-  ['夕照货运港',0xffb281,0xff9d66,0xff9777,0xe1aa92,'train'],
-  ['星夜高架线',0x615697,0xbebaff,0x7654bd,0x828eca,'slalom']
+  ['晴空中央站',0xa9d6f2,0xffe3b3,0xffffff,'single'],
+  ['夕照货运港',0xffb281,0xff9d66,0xe1aa92,'train'],
+  ['星夜高架线',0x615697,0xbebaff,0x828eca,'slalom']
 ];
 const today=()=>Number(new Date(Date.now()+28800000).toISOString().slice(0,10).replaceAll('-',''));
 const target=day=>200+day%5*50;
@@ -32496,6 +32633,7 @@ function saveCareer(){
 }
 function dress(){
   const suit=suits[career.suit];
+  shell.color.set([0x2459a2,0xc92c57,0x147474,0x6337b3][career.suit]);
   $('mascotImg').style.filter=$('overMascot').style.filter='hue-rotate('+suit[4]+'deg)';
   heroSprite.material.color.set(suit[3]);
   if(window.__naiwaWrap)window.__naiwaWrap.children[0].traverse(o=>{
@@ -32531,13 +32669,12 @@ const neon=landmarks([[5.6,4,.16,8,.16],[2.8,8,5.6,.16,.16],[5.6,1,.13,.13,30]],
 function changeZone(index){
   cranes.visible=index===1;neon.visible=index===2;
   zone=index;
-  const [name,fog,light,tint,track]=routes[index];
-  scene.fog.color.set(fog);sun.color.set(light);ground.material.color.set(track);
-  sky.material.uniforms.tint.value.set(tint);
+  const [name,fog,light,track]=routes[index];
+  haze.set(fog);daylight.set(light);rail.set(track);
   buildings.forEach((b,i)=>{b.visible=index!==1||i%3===0;});
   birds.forEach(b=>b.visible=index!==2);
   bridgeLampMat.emissive.set(index===2?0x65faff:0xffc95e);
-  if(state==='playing')showToast('抵达 · '+name);
+  $('routeMeter').textContent=name;
 }
 function tour(){
   const next=((raceMode?0:daily?daily%3:selected)+Math.floor(distance/500))%3;
@@ -32596,7 +32733,7 @@ $('mapPrev').onclick=()=>{selected=(selected+2)%3;changeZone(selected);lobby();}
 $('mapNext').onclick=()=>{selected=(selected+1)%3;changeZone(selected);lobby();};
 $('daily').onclick=()=>startGame(today(),false);
 $('homeRun').onclick=()=>location.reload();
-lobby();
+lobby();changeZone(selected);
 
 gpLoadMissions();gpRenderMissions();gpRenderPowerBar();
 /* ================= 主循环 ================= */
@@ -32628,7 +32765,7 @@ function animate(){
     if(milestone>lastMilestone){
       lastMilestone=milestone;
       var mBonus=100*milestone*mult;score+=mBonus;
-      showToast(milestone*500+' 米！里程碑 +'+mBonus);
+      showToast(routes[zone][0]+' · '+milestone*500+' m　+'+mBonus);
       sfx.near();
       burst(playerX,playerY+1.6,0,0xffd93b,18,2.6,3.6);
     }
@@ -32737,7 +32874,7 @@ function animate(){
   }
   player.position.set(playerX,playerY,0);
   updateHeroShadow();
-  updateHeroAnim(dt);
+  updateHeroAnim(dt);movePack(dt);atmosphere(dt,worldSpeed*dt);
   /* 速度线 */
   var lineTarget=state==='playing'?clamp((speed-21)/70,0,0.30):0;
   lineMat.opacity=lerp(lineMat.opacity,lineTarget,dt*3);
