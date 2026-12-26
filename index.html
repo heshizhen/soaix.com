@@ -2,220 +2,187 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>SOAIX — 阿振后花园</title>
-<meta name="description" content="SOAIX 核心生态门户，收录正在运行与筹备中的独立项目：PROJECT ONCE（一晤）匿名匹配社交、AI 智能工具箱、奶娃快跑跑酷小游戏。">
-<meta name="theme-color" content="#fbfaf7">
+<meta name="description" content="SOAIX 独立项目门户：PROJECT ONCE（一晤）匿名匹配社交、奶龙五子棋与奶娃快跑在线小游戏、AI 智能工具箱。">
+<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171512" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111111'/%3E%3Ctext x='32' y='43' font-size='34' font-family='Arial,sans-serif' font-weight='700' fill='%23f5c542' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
 <style>
   :root{
-    --bg:#fbfaf7;
-    --surface:#ffffff;
-    --ink:#161513;
-    --muted:#6f6a61;
-    --faint:#9a958a;
-    --line:#e8e3d9;
-    --accent:#111111;
-    --yellow:#f5c542;
-    --yellow-soft:#fdf3d7;
-    --green:#1a9e54;
-    --green-soft:#e7f6ec;
-    --radius:20px;
-    --max:1120px;
+    --bg:#fbfaf7; --surface:#ffffff; --ink:#161513; --muted:#6f6a61; --faint:#9a958a;
+    --line:#e8e3d9; --yellow:#f5c542; --yellow-soft:#fdf3d7; --yellow-ink:#8a6d14;
+    --green:#1a9e54; --green-soft:#e7f6ec; --radius:20px; --max:1120px;
+    --header-bg:rgba(251,250,247,.88); --shadow:0 14px 34px rgba(60,50,20,.07);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#171512; --surface:#211e19; --ink:#f3efe6; --muted:#b3ab9c; --faint:#857d6e;
+      --line:#35302a; --yellow-soft:#3a3117; --yellow-ink:#f5c542;
+      --green:#3ecf7e; --green-soft:#17301f;
+      --header-bg:rgba(23,21,18,.88); --shadow:0 14px 34px rgba(0,0,0,.35);
+    }
   }
   *{margin:0;padding:0;box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:smooth;scroll-padding-top:118px}
   body{
     font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei","Segoe UI",Roboto,sans-serif;
-    background:var(--bg);
-    color:var(--ink);
-    line-height:1.65;
-    -webkit-font-smoothing:antialiased;
-    text-rendering:optimizeLegibility;
+    background:var(--bg);color:var(--ink);line-height:1.65;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    -webkit-tap-highlight-color:transparent;
   }
-  ::selection{background:var(--yellow);color:var(--ink)}
+  ::selection{background:var(--yellow);color:#161513}
   a{color:inherit;text-decoration:none}
   .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
 
   /* ---------- 顶部导航 ---------- */
   header{
-    position:sticky;top:0;z-index:50;
-    background:rgba(251,250,247,.86);
-    backdrop-filter:blur(14px);
-    -webkit-backdrop-filter:blur(14px);
+    position:sticky;top:0;z-index:50;background:var(--header-bg);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
     border-bottom:1px solid var(--line);
   }
-  .nav{height:64px;display:flex;align-items:center;justify-content:space-between;gap:20px}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.14em;font-size:16px}
-  .brand-mark{
-    width:30px;height:30px;border-radius:9px;background:var(--ink);color:var(--yellow);
-    display:flex;align-items:center;justify-content:center;font-size:16px;letter-spacing:0;
-  }
-  .nav-links{display:flex;gap:32px;font-size:14px;color:var(--muted)}
-  .nav-links a{transition:color .2s}
-  .nav-links a:hover{color:var(--ink)}
-  .status-pill{
-    display:inline-flex;align-items:center;gap:7px;
-    font-size:12.5px;color:var(--muted);
-    border:1px solid var(--line);border-radius:999px;
-    padding:5px 12px;background:var(--surface);white-space:nowrap;
-    font-variant-numeric:tabular-nums;
-  }
+  .nav{height:60px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.14em;font-size:16px;min-height:44px}
+  .brand-mark{width:30px;height:30px;border-radius:9px;background:#161513;color:var(--yellow);
+    display:flex;align-items:center;justify-content:center;font-size:16px;letter-spacing:0;flex:none}
+  .status-pill{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--surface);
+    white-space:nowrap;font-variant-numeric:tabular-nums}
   .status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex:none}
+  .zone-nav{display:flex;gap:8px;overflow-x:auto;padding:0 24px 12px;max-width:var(--max);margin:0 auto;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .zone-nav::-webkit-scrollbar{display:none}
+  .zone-nav a{flex:none;display:inline-flex;align-items:center;min-height:38px;padding:6px 16px;
+    border:1px solid var(--line);border-radius:999px;background:var(--surface);
+    font-size:14px;font-weight:550;color:var(--muted);transition:color .18s,border-color .18s}
+  .zone-nav a:hover,.zone-nav a:active{color:var(--ink);border-color:var(--yellow)}
 
   /* ---------- Hero ---------- */
-  .hero{padding:88px 0 72px}
-  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center}
-  .eyebrow{
-    display:inline-flex;align-items:center;gap:8px;
-    font-size:13px;color:var(--muted);letter-spacing:.08em;margin-bottom:22px;
-  }
+  .hero{padding:52px 0 40px}
+  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);letter-spacing:.08em;margin-bottom:16px}
   .eyebrow::before{content:"";width:22px;height:1px;background:var(--faint)}
-  h1{
-    font-size:clamp(38px,5.4vw,60px);
-    line-height:1.16;font-weight:750;letter-spacing:-.01em;
-    margin-bottom:22px;
-  }
-  h1 .hl{
-    background:linear-gradient(transparent 62%,var(--yellow-soft) 62%,var(--yellow) 96%,transparent 96%);
-    padding:0 2px;
-  }
-  .hero-sub{font-size:17px;color:var(--muted);max-width:520px;margin-bottom:34px}
+  h1{font-size:clamp(34px,5.2vw,56px);line-height:1.16;font-weight:750;letter-spacing:-.01em;margin-bottom:16px}
+  h1 .hl{background:linear-gradient(transparent 62%,var(--yellow-soft) 62%,var(--yellow) 96%,transparent 96%);padding:0 2px}
+  .hero-sub{font-size:16.5px;color:var(--muted);max-width:520px;margin-bottom:26px}
   .hero-actions{display:flex;flex-wrap:wrap;gap:12px}
-  .btn{
-    display:inline-flex;align-items:center;gap:8px;
-    padding:12px 24px;border-radius:999px;font-size:15px;font-weight:550;
-    transition:transform .18s ease,background .18s ease,border-color .18s ease;
-  }
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;
+    padding:12px 26px;border-radius:999px;font-size:15px;font-weight:600;
+    transition:transform .18s ease,background .18s ease,border-color .18s ease}
   .btn:active{transform:scale(.98)}
-  .btn-dark{background:var(--ink);color:#fff}
+  .btn-dark{background:#161513;color:#fff}
   .btn-dark:hover{background:#2c2a26}
   .btn-light{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
-  .btn-light:hover{border-color:#cfc8b8}
-  .hero-meta{
-    display:flex;flex-wrap:wrap;gap:14px 36px;margin-top:48px;
-    padding-top:26px;border-top:1px solid var(--line);
-  }
+  .btn-light:hover{border-color:var(--yellow)}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:34px;padding-top:22px;border-top:1px solid var(--line)}
   .hero-meta div{display:flex;flex-direction:column}
   .hero-meta b{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
   .hero-meta span{font-size:12.5px;color:var(--faint)}
-  .mascot{
-    background:var(--surface);border:1px solid var(--line);border-radius:28px;
-    padding:28px 28px 20px;text-align:center;
-  }
-  .mascot img{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
-  .mascot figcaption{margin-top:14px;font-size:13.5px;color:var(--muted)}
+  .mascot{background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:24px 24px 16px;text-align:center}
+  .mascot img{width:100%;max-width:280px;height:auto;display:block;margin:0 auto;border-radius:16px}
+  .mascot figcaption{margin-top:12px;font-size:13.5px;color:var(--muted)}
   .mascot figcaption b{color:var(--ink);font-weight:600}
 
-  /* ---------- 通用区块 ---------- */
-  section{padding:64px 0}
-  .section-head{
-    display:flex;align-items:baseline;justify-content:space-between;gap:20px;
-    margin-bottom:30px;
-  }
-  .section-head h2{font-size:26px;font-weight:720;letter-spacing:-.01em}
-  .section-head p{font-size:14px;color:var(--muted);margin-top:4px}
-  .section-count{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+  /* ---------- 首屏快捷入口 ---------- */
+  .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding-bottom:8px}
+  .quick a{display:flex;flex-direction:column;gap:2px;background:var(--surface);border:1px solid var(--line);
+    border-radius:18px;padding:18px;min-height:96px;transition:border-color .18s,transform .18s,box-shadow .18s}
+  .quick a:hover{border-color:var(--yellow);transform:translateY(-2px);box-shadow:var(--shadow)}
+  .quick .q-icon{font-size:26px;line-height:1.2}
+  .quick b{font-size:15.5px;font-weight:700}
+  .quick span{font-size:12.5px;color:var(--muted)}
 
-  /* ---------- 项目 ---------- */
-  .projects{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
-  .card{
-    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-    padding:32px;display:flex;flex-direction:column;
-    transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease;
-  }
-  .card:hover{border-color:#d8d1c0;transform:translateY(-2px);box-shadow:0 14px 34px rgba(60,50,20,.06)}
-  .card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
-  .badge{
-    display:inline-flex;align-items:center;gap:6px;
-    font-size:12.5px;font-weight:550;padding:4px 11px;border-radius:999px;
-  }
+  /* ---------- 分区 ---------- */
+  section{padding:52px 0 8px}
+  .zone-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:24px}
+  .zone-icon{width:46px;height:46px;flex:none;border-radius:14px;background:var(--yellow-soft);
+    display:flex;align-items:center;justify-content:center;font-size:23px}
+  .zone-head h2{font-size:25px;font-weight:720;letter-spacing:-.01em;line-height:1.3}
+  .zone-head p{font-size:14px;color:var(--muted);margin-top:2px}
+  .zone-count{margin-left:auto;font-size:13px;color:var(--faint);white-space:nowrap;padding-top:8px;font-variant-numeric:tabular-nums}
+
+  /* ---------- 项目卡片 ---------- */
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+  .grid.single{grid-template-columns:1fr}
+  .card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);padding:30px;
+    transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease}
+  a.card:hover{border-color:var(--yellow);transform:translateY(-2px);box-shadow:var(--shadow)}
+  .card-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:4px 11px;border-radius:999px}
   .badge-live{background:var(--green-soft);color:var(--green)}
-  .badge-soon{background:var(--yellow-soft);color:#8a6d14}
-  .card-kind{font-size:12px;color:var(--faint);letter-spacing:.1em;text-transform:uppercase}
-  .card h3{font-size:22px;font-weight:720;margin-bottom:10px}
+  .card-kind{font-size:12px;color:var(--faint);letter-spacing:.1em}
+  .card h3{font-size:22px;font-weight:720;margin-bottom:8px}
   .card p{font-size:14.5px;color:var(--muted);flex:1}
-  .tags{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 26px}
-  .tags span{
-    font-size:12.5px;color:var(--muted);
-    border:1px solid var(--line);border-radius:999px;padding:3px 11px;
-  }
-  .card-foot{
-    display:flex;align-items:center;justify-content:space-between;gap:16px;
-    padding-top:20px;border-top:1px solid var(--line);
-  }
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 24px}
+  .tags span{font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 11px}
+  .tags span.hot{color:var(--yellow-ink);border-color:var(--yellow);background:var(--yellow-soft);font-weight:600}
+  .card-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding-top:18px;border-top:1px solid var(--line)}
   .card-domain{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
-  .card-link{font-size:14.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
-  .card-link .arrow{transition:transform .18s ease}
-  .card-link:hover .arrow{transform:translateX(3px)}
-  .card-soon{color:var(--faint);font-size:14px}
+  .card-cta{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 20px;
+    border-radius:999px;background:#161513;color:#fff;font-size:14.5px;font-weight:600}
+  .card-cta .arrow{transition:transform .18s ease}
+  a.card:hover .card-cta .arrow{transform:translateX(3px)}
 
   /* ---------- 运行状态 ---------- */
-  .stats{
-    display:grid;grid-template-columns:repeat(4,1fr);
-    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-    overflow:hidden;
-  }
-  .stat{padding:28px 30px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);
+    border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .stat{padding:26px 28px}
   .stat + .stat{border-left:1px solid var(--line)}
   .stat label{display:block;font-size:12.5px;color:var(--faint);margin-bottom:8px;letter-spacing:.06em}
   .stat b{font-size:17px;font-weight:680;font-variant-numeric:tabular-nums;line-height:1.4;display:block}
   .stat small{font-size:12.5px;color:var(--muted)}
 
   /* ---------- 反馈 ---------- */
-  .feedback-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:56px;align-items:start}
-  .feedback-intro h2{font-size:26px;font-weight:720;margin-bottom:12px}
+  .feedback-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:48px;align-items:start;padding-bottom:52px}
   .feedback-intro p{font-size:14.5px;color:var(--muted);max-width:380px}
-  form{
-    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-    padding:32px;
-  }
+  form{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:30px}
   .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   .field{margin-bottom:16px}
   .field label{display:block;font-size:13px;font-weight:550;margin-bottom:7px}
-  .field input,.field select,.field textarea{
-    width:100%;font:inherit;font-size:14.5px;color:var(--ink);
-    background:var(--bg);border:1px solid var(--line);border-radius:12px;
-    padding:11px 14px;outline:none;transition:border-color .18s ease,box-shadow .18s ease;
-  }
+  .field input,.field select,.field textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);
+    background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;
+    outline:none;transition:border-color .18s ease,box-shadow .18s ease}
   .field textarea{resize:vertical;min-height:110px}
   .field input:focus,.field select:focus,.field textarea:focus{
-    border-color:#c9bfa5;box-shadow:0 0 0 3px var(--yellow-soft);background:#fff;
-  }
-  .form-submit{width:100%;justify-content:center;border:none;cursor:pointer;font:inherit}
-  .form-success{
-    display:none;margin-top:16px;text-align:center;
-    font-size:14px;color:var(--green);font-weight:550;
-  }
+    border-color:var(--yellow);box-shadow:0 0 0 3px var(--yellow-soft);background:var(--surface)}
+  .form-submit{width:100%;border:none;cursor:pointer;font:inherit}
+  .form-success{display:none;margin-top:16px;text-align:center;font-size:14px;color:var(--green);font-weight:600}
   .form-success.show{display:block}
 
   /* ---------- 页脚 ---------- */
-  footer{border-top:1px solid var(--line);padding:34px 0 42px;margin-top:24px}
-  .foot{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  footer{border-top:1px solid var(--line);padding:32px 0 44px}
+  .foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
   .foot p{font-size:13px;color:var(--faint)}
-  .foot-links{display:flex;gap:28px;font-size:13.5px;color:var(--muted)}
+  .foot-links{display:flex;gap:8px;flex-wrap:wrap}
+  .foot-links a{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;font-size:13.5px;color:var(--muted)}
   .foot-links a:hover{color:var(--ink)}
 
   /* ---------- 响应式 ---------- */
   @media (max-width:900px){
-    .hero{padding:56px 0 52px}
-    .hero-grid{grid-template-columns:1fr;gap:40px}
-    .mascot{max-width:420px}
-    .projects{grid-template-columns:1fr}
+    .hero{padding:36px 0 28px}
+    .hero-grid{grid-template-columns:1fr;gap:28px}
+    .mascot{order:-1;padding:18px 18px 12px}
+    .mascot img{max-width:150px}
+    .quick{grid-template-columns:repeat(2,1fr)}
+    .grid{grid-template-columns:1fr}
     .stats{grid-template-columns:1fr 1fr}
     .stat:nth-child(3){border-left:none}
     .stat:nth-child(n+3){border-top:1px solid var(--line)}
-    .feedback-grid{grid-template-columns:1fr;gap:28px}
+    .feedback-grid{grid-template-columns:1fr;gap:24px}
   }
   @media (max-width:620px){
-    .wrap{padding:0 20px}
-    .nav-links{display:none}
-    section{padding:48px 0}
-    .card{padding:26px 24px}
-    form{padding:26px 22px}
+    .wrap{padding:0 18px}
+    .zone-nav{padding:0 18px 12px}
+    html{scroll-padding-top:112px}
+    section{padding:42px 0 4px}
+    .hero-actions .btn{flex:1}
+    .card{padding:24px 22px}
+    form{padding:24px 20px}
     .form-row{grid-template-columns:1fr}
-    .hero-meta{gap:14px 26px}
-    .stat{padding:22px}
+    .stat{padding:20px}
+    .zone-count{display:none}
   }
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
@@ -230,13 +197,15 @@
     <a class="brand" href="#" aria-label="SOAIX 首页">
       <span class="brand-mark">S</span>SOAIX
     </a>
-    <nav class="nav-links" aria-label="页面导航">
-      <a href="#projects">项目</a>
-      <a href="#status">运行状态</a>
-      <a href="#feedback">意见反馈</a>
-    </nav>
     <span class="status-pill"><span class="status-dot"></span><span id="uptime">运行中</span></span>
   </div>
+  <nav class="zone-nav" aria-label="功能分区导航">
+    <a href="#social">💬 互动社交</a>
+    <a href="#games">🎮 游戏</a>
+    <a href="#tools">🛠 AI 工具</a>
+    <a href="#status">📡 运行状态</a>
+    <a href="#feedback">✉️ 意见反馈</a>
+  </nav>
 </header>
 
 <main>
@@ -246,10 +215,10 @@
       <div>
         <span class="eyebrow">阿振后花园 · SOAIX</span>
         <h1>连接未来，<br><span class="hl">探索无限可能</span></h1>
-        <p class="hero-sub">这里收录 SOAIX 正在运行的独立项目：高隐私的匿名社交、免费好用的 AI 工具，还有能和奶龙下棋、在铁轨上陪奶娃快跑的小游戏。</p>
+        <p class="hero-sub">SOAIX 的独立项目都在这里：匿名社交、在线小游戏、AI 工具，分区一目了然，点开就能玩。</p>
         <div class="hero-actions">
-          <a class="btn btn-dark" href="https://once.soaix.com" target="_blank" rel="noopener">进入 PROJECT ONCE</a>
-          <a class="btn btn-light" href="#projects">查看全部项目</a>
+          <a class="btn btn-dark" href="#games">🎮 直接开玩</a>
+          <a class="btn btn-light" href="https://once.soaix.com" target="_blank" rel="noopener">进入 PROJECT ONCE</a>
         </div>
         <div class="hero-meta">
           <div><b>4</b><span>独立子项目</span></div>
@@ -258,25 +227,43 @@
         </div>
       </div>
       <figure class="mascot">
-        <img src="./image/奶娃.jpg" alt="SOAIX 吉祥物：一只圆滚滚的黄色小生物" width="300" height="300">
-        <figcaption><b>时刻在线陪伴</b> · 感谢每一位访问者的驻足</figcaption>
+        <img src="./image/奶娃.jpg" alt="SOAIX 吉祥物奶娃：一只圆滚滚的黄色小生物" width="280" height="280" loading="lazy">
+        <figcaption><b>奶娃</b> · 时刻在线陪伴</figcaption>
       </figure>
     </div>
   </div>
 
-  <!-- 项目 -->
-  <section id="projects">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <h2>项目</h2>
-          <p>每个子站独立运行，专注做好一件事。</p>
-        </div>
-        <span class="section-count">04 个项目</span>
-      </div>
+  <!-- 首屏快捷入口 -->
+  <div class="wrap">
+    <nav class="quick" aria-label="快捷入口">
+      <a href="https://once.soaix.com" target="_blank" rel="noopener">
+        <span class="q-icon">💬</span><b>一晤 Once</b><span>匿名匹配聊天</span>
+      </a>
+      <a href="./game/">
+        <span class="q-icon">♟️</span><b>奶龙五子棋</b><span>在线匹配 · 排行榜</span>
+      </a>
+      <a href="./run/">
+        <span class="q-icon">🏃</span><b>奶娃快跑</b><span>3D 跑酷 · 在线竞技</span>
+      </a>
+      <a href="./tools/">
+        <span class="q-icon">🛠</span><b>AI 工具箱</b><span>免费文案生成</span>
+      </a>
+    </nav>
+  </div>
 
-      <div class="projects">
-        <article class="card">
+  <!-- 互动社交 -->
+  <section id="social">
+    <div class="wrap">
+      <div class="zone-head">
+        <span class="zone-icon">💬</span>
+        <div>
+          <h2>互动社交</h2>
+          <p>和陌生人聊一次天，不留痕迹。</p>
+        </div>
+        <span class="zone-count">01 个项目</span>
+      </div>
+      <div class="grid single">
+        <a class="card" href="https://once.soaix.com" target="_blank" rel="noopener">
           <div class="card-top">
             <span class="badge badge-live"><span class="status-dot"></span>已上线</span>
             <span class="card-kind">匿名社交</span>
@@ -284,77 +271,113 @@
           <h3>PROJECT ONCE（一晤）</h3>
           <p>匿名一对一随机匹配，无需注册。文字与语音限时聊天，同一匿名身份不会再次相遇，聊天结束即销毁。</p>
           <div class="tags">
-            <span>1v1 随机匹配</span>
+            <span class="hot">1v1 随机匹配</span>
             <span>语音消息</span>
             <span>结束即销毁</span>
+            <span>免注册</span>
           </div>
           <div class="card-foot">
             <span class="card-domain">once.soaix.com</span>
-            <a class="card-link" href="https://once.soaix.com" target="_blank" rel="noopener">立即进入 <span class="arrow">→</span></a>
+            <span class="card-cta">立即进入 <span class="arrow">→</span></span>
           </div>
-        </article>
+        </a>
+      </div>
+    </div>
+  </section>
 
-        <article class="card">
+  <!-- 游戏 -->
+  <section id="games">
+    <div class="wrap">
+      <div class="zone-head">
+        <span class="zone-icon">🎮</span>
+        <div>
+          <h2>游戏</h2>
+          <p>打开就能玩，支持真人在线联机和排行榜。</p>
+        </div>
+        <span class="zone-count">02 个项目</span>
+      </div>
+      <div class="grid">
+        <a class="card" href="./game/">
+          <div class="card-top">
+            <span class="badge badge-live"><span class="status-dot"></span>已上线</span>
+            <span class="card-kind">棋类对弈</span>
+          </div>
+          <h3>♟️ 奶龙五子棋</h3>
+          <p>你执黑子，奶龙的棋子就是它自己，圆滚滚一颗。真人在线匹配、好友邀请码对局，还有 Elo 积分排行榜。</p>
+          <div class="tags">
+            <span class="hot">在线匹配</span>
+            <span class="hot">排行榜</span>
+            <span>好友邀请码</span>
+            <span>AI 对战</span>
+            <span>表情聊天</span>
+          </div>
+          <div class="card-foot">
+            <span class="card-domain">soaix.com/game</span>
+            <span class="card-cta">开始下棋 <span class="arrow">→</span></span>
+          </div>
+        </a>
+
+        <a class="card" href="./run/">
+          <div class="card-top">
+            <span class="badge badge-live"><span class="status-dot"></span>已上线</span>
+            <span class="card-kind">3D 跑酷</span>
+          </div>
+          <h3>🏃 奶娃快跑</h3>
+          <p>三车道地铁跑酷：带奶娃在铁轨上狂奔，换道、跳跃、滑铲躲列车，吃金币、用道具，还能和朋友同场竞速。</p>
+          <div class="tags">
+            <span class="hot">在线竞技</span>
+            <span class="hot">排行榜</span>
+            <span>3D 跑酷</span>
+            <span>道具系统</span>
+            <span>每日挑战</span>
+          </div>
+          <div class="card-foot">
+            <span class="card-domain">soaix.com/run</span>
+            <span class="card-cta">开始快跑 <span class="arrow">→</span></span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI 工具 -->
+  <section id="tools">
+    <div class="wrap">
+      <div class="zone-head">
+        <span class="zone-icon">🛠</span>
+        <div>
+          <h2>AI 工具</h2>
+          <p>免费、免登录，打开即用。</p>
+        </div>
+        <span class="zone-count">01 个项目</span>
+      </div>
+      <div class="grid single">
+        <a class="card" href="./tools/">
           <div class="card-top">
             <span class="badge badge-live"><span class="status-dot"></span>已上线</span>
             <span class="card-kind">AI 工具</span>
           </div>
           <h3>AI 智能工具箱</h3>
-          <p>免费、免登录的小工具集合。第一个工具「文案生成器」已上线：输入主题，一键生成小红书、抖音、朋友圈文案。</p>
+          <p>免费小工具集合。第一个工具「文案生成器」已上线：输入主题，一键生成小红书、抖音、朋友圈文案。</p>
           <div class="tags">
-            <span>文案生成器</span>
+            <span class="hot">文案生成器</span>
             <span>免费免登录</span>
             <span>持续更新</span>
           </div>
           <div class="card-foot">
             <span class="card-domain">soaix.com/tools</span>
-            <a class="card-link" href="./tools/">进入工具箱 <span class="arrow">→</span></a>
+            <span class="card-cta">进入工具箱 <span class="arrow">→</span></span>
           </div>
-        </article>
-
-        <article class="card">
-          <div class="card-top">
-            <span class="badge badge-live"><span class="status-dot"></span>已上线</span>
-            <span class="card-kind">小游戏</span>
-          </div>
-          <h3>奶龙五子棋</h3>
-          <p>和奶龙下五子棋：你执黑子，奶龙的棋子就是它自己，圆滚滚一颗。三种智商可选，还能双人对弈。</p>
-          <div class="tags">
-            <span>人机对战</span>
-            <span>双人模式</span>
-            <span>奶龙陪聊</span>
-          </div>
-          <div class="card-foot">
-            <span class="card-domain">soaix.com/game</span>
-            <a class="card-link" href="./game/">开始下棋 <span class="arrow">→</span></a>
-          </div>
-        </article>
-
-        <article class="card">
-          <div class="card-top">
-            <span class="badge badge-live"><span class="status-dot"></span>已上线</span>
-            <span class="card-kind">小游戏</span>
-          </div>
-          <h3>奶娃快跑</h3>
-          <p>三车道地铁跑酷：带奶娃在铁轨上狂奔，换道、跳跃、翻滚躲开列车与路障，还能冲上列车顶吃金币，跑得越远分越高。</p>
-          <div class="tags">
-            <span>3D 跑酷</span>
-            <span>触屏滑动</span>
-            <span>最高分挑战</span>
-          </div>
-          <div class="card-foot">
-            <span class="card-domain">soaix.com/run</span>
-            <a class="card-link" href="./run/">开始快跑 <span class="arrow">→</span></a>
-          </div>
-        </article>
+        </a>
       </div>
     </div>
   </section>
 
   <!-- 运行状态 -->
-  <section id="status" style="padding-top:0">
+  <section id="status">
     <div class="wrap">
-      <div class="section-head">
+      <div class="zone-head">
+        <span class="zone-icon">📡</span>
         <div>
           <h2>运行状态</h2>
           <p>自 2026 年 11 月 1 日上线以来持续运行。</p>
@@ -379,42 +402,50 @@
         <div class="stat">
           <label>子站状态</label>
           <b>运行正常</b>
-          <small>once.soaix.com 在线</small>
+          <small>4 个项目全部在线</small>
         </div>
       </div>
     </div>
   </section>
 
   <!-- 意见反馈 -->
-  <section id="feedback" style="padding-top:0">
-    <div class="wrap feedback-grid">
-      <div class="feedback-intro">
-        <h2>意见与建议</h2>
-        <p>使用中遇到问题，或者对新功能有想法，都欢迎告诉我们。每一条反馈都会被认真看。</p>
+  <section id="feedback">
+    <div class="wrap">
+      <div class="zone-head">
+        <span class="zone-icon">✉️</span>
+        <div>
+          <h2>意见与建议</h2>
+          <p>使用中遇到问题，或者对新功能有想法，都欢迎告诉我们。</p>
+        </div>
       </div>
-      <form id="feedbackForm">
-        <div class="form-row">
-          <div class="field">
-            <label for="fbContact">您的称呼 / 邮箱</label>
-            <input type="text" id="fbContact" name="contact" placeholder="name@example.com" autocomplete="email">
+      <div class="feedback-grid">
+        <div class="feedback-intro">
+          <p>每一条反馈都会被认真看。游戏不好玩、工具不好用、想要新功能，都可以直接说。</p>
+        </div>
+        <form id="feedbackForm">
+          <div class="form-row">
+            <div class="field">
+              <label for="fbContact">您的称呼 / 邮箱</label>
+              <input type="text" id="fbContact" name="contact" placeholder="name@example.com" autocomplete="email">
+            </div>
+            <div class="field">
+              <label for="fbCategory">反馈模块</label>
+              <select id="fbCategory" name="category">
+                <option value="main">主站（SOAIX）</option>
+                <option value="once">子站（PROJECT ONCE）</option>
+                <option value="bug">Bug 错误反馈</option>
+                <option value="feature">新功能建议</option>
+              </select>
+            </div>
           </div>
           <div class="field">
-            <label for="fbCategory">反馈模块</label>
-            <select id="fbCategory" name="category">
-              <option value="main">主站（SOAIX）</option>
-              <option value="once">子站（PROJECT ONCE）</option>
-              <option value="bug">Bug 错误反馈</option>
-              <option value="feature">新功能建议</option>
-            </select>
+            <label for="fbContent">详细内容</label>
+            <textarea id="fbContent" name="content" required placeholder="请详细描述您的想法…"></textarea>
           </div>
-        </div>
-        <div class="field">
-          <label for="fbContent">详细内容</label>
-          <textarea id="fbContent" name="content" required placeholder="请详细描述您的想法…"></textarea>
-        </div>
-        <button type="submit" class="btn btn-dark form-submit">提交反馈</button>
-        <p class="form-success" id="fbSuccess" role="status">感谢您的反馈，我们已收到。</p>
-      </form>
+          <button type="submit" class="btn btn-dark form-submit">提交反馈</button>
+          <p class="form-success" id="fbSuccess" role="status">感谢您的反馈，我们已收到。</p>
+        </form>
+      </div>
     </div>
   </section>
 </main>
@@ -424,8 +455,10 @@
     <p>© 2026 SOAIX · 阿振后花园</p>
     <nav class="foot-links" aria-label="页脚链接">
       <a href="https://once.soaix.com" target="_blank" rel="noopener">PROJECT ONCE</a>
+      <a href="./game/">五子棋</a>
+      <a href="./run/">奶娃快跑</a>
+      <a href="./tools/">AI 工具箱</a>
       <a href="https://github.com/heshizhen" target="_blank" rel="noopener">GitHub</a>
-      <a href="#feedback">意见反馈</a>
     </nav>
   </div>
 </footer>
