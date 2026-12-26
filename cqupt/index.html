@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff2d9">
+<meta name="description" content="重邮太极运动场上，96 只奶娃冲向一只鸡腿。拖动鸡腿带队开饭，或者去跑道旁围观这场离谱的体测。">
+<title>重邮，开饭了！· 奶娃运动会 — SOAIX</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='84'>🍗</text></svg>">
+<link rel="stylesheet" href="park.css">
+</head>
+<body>
+<main id="app" data-mode="home">
+  <canvas id="arena" aria-label="重庆邮电大学太极运动场的奶娃运动会"></canvas>
+  <div id="home" class="layer">
+    <div class="bill">
+      <span class="eyebrow"><i></i> 奶娃运动会 &nbsp; / &nbsp; 太极运动场</span>
+      <h1><span>重邮，</span><strong>开饭了<em>!</em></strong></h1>
+      <p>96 只奶娃，只有一根鸡腿。</p>
+    </div>
+    <div class="start">
+      <button class="primary" id="start"><span>我来领跑</span><b>➜</b></button>
+      <div class="options"><button class="cream" id="watch">只看热闹</button><button class="cream" id="help">怎么玩</button></div>
+      <span id="best"></span>
+    </div>
+    <small>SOAIX · 同人小游戏，非校方出品</small>
+  </div>
+  <div id="watching" class="layer" hidden>
+    <div class="live"><i></i> 操场直播 <span id="shot"></span></div>
+    <div class="caption" id="caption"></div>
+    <div class="controls"><button id="angle" class="cream">切换机位</button><button id="stunt" class="cream">整活！</button><button id="join" class="primary">我来领跑 ➜</button></div>
+  </div>
+  <div id="playing" class="layer" hidden>
+    <div class="rack">
+      <div class="stat"><label>已开饭</label><b id="served">0</b><span>人次</span></div>
+      <div class="time"><b id="timer">48</b><label>秒</label></div>
+      <div class="stat"><label>跟着你</label><b id="herd">0</b><span>只</span></div>
+    </div>
+    <div class="meter"><div id="meterFill"></div></div>
+    <div id="broadcast"></div>
+    <div id="trail"><div id="lure">鸡腿</div><div id="goal"><b id="meal"></b> <span id="next"></span></div><div id="pop"></div></div>
+    <div id="front"><div><strong id="combo">去跑道招人</strong><div id="hint">拖动鸡腿，把亮圈奶娃带到窗口</div></div><button id="call" class="primary">吹哨集合</button></div>
+    <button class="round" id="pause" aria-label="暂停">Ⅱ</button>
+  </div>
+  <div class="nav"><a class="cream" id="back" href="../#games">‹  SOAIX</a><button class="round" id="sound" aria-label="开启音效"></button></div>
+  <div class="layer mask" hidden id="mask" role="dialog" aria-modal="true">
+    <section id="how" class="card" hidden>
+      <span class="stamp">体测须知</span><h2>别光顾自己吃！</h2>
+      <p><b>1</b> 移动鼠标或单指拖动鸡腿。靠近跑步的奶娃，脚底亮起黄圈，它就跟你走。</p>
+      <p><b>2</b> 带队冲进发光的开饭窗口。每 12 秒换一个窗口，连续送达有加分。</p>
+      <p><b>3</b> 点「吹哨集合」让附近奶娃空翻入队。跑太快会掉队，记得回头接！</p>
+      <small>也支持方向键或 WASD 移动，空格吹哨，Esc 暂停。</small>
+      <button class="primary" id="ready">开跑！</button><button class="quiet" id="close">回到操场</button>
+    </section>
+    <section id="paused" class="card" hidden>
+      <span class="stamp">中场休息</span><h2>先喘口气</h2>
+      <p>黄圈跟着鸡腿走，绿圈是开饭窗口。吹哨后 6 秒就能再吹。</p>
+      <button class="primary" id="resume">继续领跑</button>
+      <button class="quiet" id="reset">重新开跑</button><button class="quiet" id="quit">回到操场</button>
+    </section>
+    <section id="result" class="card" hidden>
+      <span class="stamp">重邮 · 干饭成绩单</span>
+      <h2 id="rank"></h2><div class="big"><b id="total"></b> 人次开饭</div>
+      <p id="record"></p><p id="remark"></p>
+      <button id="retry" class="primary">再来一场 ➜</button>
+      <div class="options"><button class="quiet" id="save">保存成绩海报</button><button class="quiet" id="exit">回到操场</button></div>
+    </section>
+  </div>
+  <div id="load" class="layer mask"><div class="card"><h2>奶娃正在热身…</h2><p>重庆邮电大学 · 太极运动场</p></div></div>
+</main>
+<script src="vendor/three.min.js"></script>
+<script src="naiwa.js"></script>
+<script src="field.js"></script>
+<script src="models.js"></script>
+<script src="stadium.js"></script>
+<script src="park.js"></script>
+</body>
+</html>

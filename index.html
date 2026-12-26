@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>SOAIX — 阿振后花园</title>
-<meta name="description" content="SOAIX 独立项目门户：PROJECT ONCE（一晤）匿名匹配社交、奶龙五子棋与奶娃快跑在线小游戏、AI 智能工具箱。">
+<meta name="description" content="SOAIX 独立项目门户：PROJECT ONCE（一晤）匿名匹配社交、奶龙五子棋、奶娃快跑与重邮开饭了小游戏、AI 智能工具箱。">
 <meta name="theme-color" content="#fbfbfd" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d1d1f'/%3E%3Ctext x='32' y='43' font-size='34' font-family='Arial,sans-serif' font-weight='600' fill='%23f5f5f7' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
@@ -79,7 +79,7 @@
   .hero-meta span{font-size:13px;color:var(--faint);margin-top:2px}
 
   /* ---------- 首屏快捷入口 ---------- */
-  .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding-bottom:16px}
+  .quick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding-bottom:16px}
   .quick a{display:flex;flex-direction:column;gap:3px;background:var(--tile);
     border-radius:20px;padding:22px;min-height:104px;justify-content:center;
     transition:transform .2s ease}
@@ -98,6 +98,10 @@
   /* ---------- 产品卡片 ---------- */
   .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
   .grid.single{grid-template-columns:1fr}
+  #games .campus{grid-column:1/-1;background:linear-gradient(112deg,#fff1bc,#ffd971);color:#281c37}
+  #games .campus p,#games .campus .card-domain{color:#544028}
+  #games .campus .card-kind,#games .campus .card-cta{color:#8e2a17}
+  #games .campus .tags span{background:#fff9e6;color:#482525}
   .card{display:flex;flex-direction:column;background:var(--tile);border-radius:var(--radius);
     padding:44px;text-align:center;align-items:center;
     transition:transform .25s ease}
@@ -156,6 +160,7 @@
   @media (max-width:900px){
     .hero{padding:64px 0 48px}
     .quick{grid-template-columns:repeat(2,1fr)}
+    .quick .campus-link{grid-column:1/-1}
     .grid{grid-template-columns:1fr}
     .stats{grid-template-columns:1fr 1fr}
     .stat:nth-child(3){border-left:none}
@@ -206,8 +211,8 @@
       <a class="btn btn-ghost" href="https://once.soaix.com" target="_blank" rel="noopener">进入 PROJECT ONCE</a>
     </div>
     <div class="hero-meta">
-      <div><b>4</b><span>独立子项目</span></div>
-      <div><b>4</b><span>已上线运行</span></div>
+      <div><b>5</b><span>独立子项目</span></div>
+      <div><b>3</b><span>在线小游戏</span></div>
       <div><b id="uptimeDays">—</b><span>连续运行天数</span></div>
     </div>
   </div>
@@ -226,6 +231,9 @@
       </a>
       <a href="./tools/">
         <b>AI 工具箱</b><span>免费文案生成</span><span class="more">打开 &gt;</span>
+      </a>
+      <a class="campus-link" href="./cqupt/">
+        <b>重邮，开饭了！</b><span>96 只奶娃 · 操场领跑</span><span class="more">去围观 &gt;</span>
       </a>
     </nav>
   </div>
@@ -261,10 +269,18 @@
     <div class="wrap">
       <div class="zone-head reveal">
         <h2>游戏</h2>
-        <p>打开就能玩。真人在线联机，排行榜见真章。</p>
-        <p class="zone-count">02 个项目 · 已上线</p>
+        <p>开一局对弈，跑一场竞速，或去操场带队开饭。</p>
+        <p class="zone-count">03 个项目 · 打开即玩</p>
       </div>
       <div class="grid">
+        <a class="card reveal campus" href="./cqupt/">
+          <p class="card-kind">校园派对 · 3D</p>
+          <h3>重邮，开饭了！</h3>
+          <p>太极运动场上，96 只奶娃追着一根鸡腿跑。你有 48 秒带队干饭，也可以在跑道边看它们集体空翻。</p>
+          <div class="tags"><span>单人挑战</span><span>四个机位</span><span>手机可玩</span></div>
+          <span class="card-cta">我来领跑 <span class="chev">&gt;</span></span>
+          <span class="card-domain">soaix.com/cqupt</span>
+        </a>
         <a class="card reveal" href="./game/">
           <p class="card-kind">棋类对弈</p>
           <h3>奶龙五子棋</h3>
@@ -349,7 +365,7 @@
         <div class="stat">
           <label>子站状态</label>
           <b>运行正常</b>
-          <small>4 个项目全部在线</small>
+          <small>5 个项目入口</small>
         </div>
       </div>
     </div>
@@ -401,6 +417,7 @@
       <a href="https://once.soaix.com" target="_blank" rel="noopener">PROJECT ONCE</a>
       <a href="./game/">五子棋</a>
       <a href="./run/">奶娃快跑</a>
+      <a href="./cqupt/">重邮，开饭了！</a>
       <a href="./tools/">AI 工具箱</a>
       <a href="https://github.com/heshizhen" target="_blank" rel="noopener">GitHub</a>
     </nav>
