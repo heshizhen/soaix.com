@@ -3,6 +3,53 @@
 const http = require("http");
 const crypto = require("crypto");
 const { WebSocketServer } = require("ws");
+// Single-process leaderboard. Only derived IDs are stored; public rows contain no identifiers.
+const fs = require("node:fs");
+const file = process.env.RANK_FILE || __dirname + "/run-ranks.json";
+const ranks = new Map(fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : []);
+const key = p => crypto.createHash("sha256").update(p.token).digest("hex");
+let top, writing = false, dirty = false;
+function persist() {
+  dirty = true;
+  if (writing) return;
+  writing = true;
+  setImmediate(async () => {
+    dirty = false;
+    try {
+      await fs.promises.writeFile(file+".tmp", JSON.stringify([...ranks]), {mode:0o600});
+      await fs.promises.rename(file+".tmp", file);
+    } catch (err) { console.error("rank save failed",err.message); }
+    writing = false;
+    if (dirty) persist();
+  });
+}
+function profile(p) {
+  return ranks.get(key(p)) || {name:p.name,score:0,games:0,wins:0};
+}
+function publicTop() {
+  if (!top) top = [...ranks.values()].sort((a,b)=>b.score-a.score || b.wins-a.wins).slice(0,20);
+  return top;
+}
+function rankView(p) {
+  send(p,{type:"ranks",me:profile(p),top:publicTop()});
+}
+function settle(room,winner) {
+  const [a,b] = room.players;
+  const x = profile(a), y = profile(b);
+  for (const [p,row] of [[a,x],[b,y]]) {
+    const result = room.state.get(p.token);
+    if (result) row.score = Math.max(row.score,result.dist+10*result.coins);
+  }
+  for(const [p,row] of [[a,x],[b,y]]) {
+    row.games++;
+    if (winner===p) row.wins++;
+    ranks.set(key(p),row);
+  }
+  top = null;
+  persist();
+  room.players.forEach(rankView);
+}
+
 const PORT = Number(process.env.PORT || 3002);
 const ALLOWED = new Set(["https://soaix.com", "https://www.soaix.com"]);
 const players = new Map(), queue = [], rooms = new Map();
@@ -38,6 +85,7 @@ function finishRoom(room,forfeit=null,reason="finish"){
   const [a,b]=room.players,sa=room.state.get(a.token)||empty(),sb=room.state.get(b.token)||empty();
   const score=s=>s.dist+s.coins*10;
   const winner=forfeit?(forfeit===a?b:a):score(sa)===score(sb)?null:score(sa)>score(sb)?a:b;
+  if(reason==="finish" && room.state.size===2) settle(room,winner);
   for(const [p,op,me,other] of [[a,b,sa,sb],[b,a,sb,sa]]){
     if(p.room===room){
       send(p,{type:"result",win:winner===p,draw:!winner,me,opponent:other,oppDist:other.dist,oppCoins:other.coins,reason,opponentName:op.name});
@@ -52,7 +100,7 @@ function acceptState(p,m,terminal){
   if(!Number.isFinite(m.dist)||!Number.isFinite(m.coins)||m.dist<0||m.coins<0)return;
   const previous=room.state.get(p.token)||empty();
   const elapsed=Math.max(0,(Date.now()-room.startAt)/1000)+5;
-  if(m.dist>elapsed*150||m.coins>elapsed*100)return;
+  if(Date.now()<room.startAt-1400 || m.dist>elapsed*44 || m.coins>elapsed*24)return;
   const s={dist:Math.floor(m.dist),coins:Math.floor(m.coins),alive:!terminal&&m.alive!==false};
   if(s.dist<previous.dist||s.coins<previous.coins)return;
   room.state.set(p.token,s);
@@ -80,6 +128,7 @@ wss.on("connection",ws=>{
     let m;try{m=JSON.parse(raw.toString());}catch(e){return;}
     if(!m||typeof m!=="object"||Array.isArray(m))return;
     const type=m.t||m.type;
+    if(type==="ranks"){send({ws},{type:"ranks",top:publicTop()});return;}
     if(type==="hello"){
       if(player)return;
       const token=typeof m.token==="string"&&/^[a-zA-Z0-9-]{8,64}$/.test(m.token)?m.token:crypto.randomUUID();
@@ -111,3 +160,4 @@ wss.on("connection",ws=>{
   ws.on("error",()=>{});
 });
 server.listen(PORT,()=>console.log("run-match listening",PORT));
+

@@ -276,6 +276,37 @@
 @media (prefers-reduced-motion:reduce){
   #startBtn,.hero-ring,.hero-shadow,.mascot-wrap{animation:none}}
 #touchControls{position:absolute;left:calc(env(safe-area-inset-left,0px) + 14px);right:calc(env(safe-area-inset-right,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 44px);display:none;justify-content:space-between;pointer-events:none;gap:12px} #touchControls .touch-lanes{display:flex;gap:8px} #touchControls button{pointer-events:auto;touch-action:none;width:clamp(42px,12vw,60px);height:clamp(42px,12vw,60px);border-radius:18px;border:1px solid rgba(255,255,255,.55);background:rgba(43,26,62,.46);color:white;font:900 25px system-ui;box-shadow:0 4px 12px #0003} #touchControls button:active{background:rgba(255,176,58,.8);transform:scale(.94)} @media(pointer:coarse){#touchControls:not(.hidden){display:flex}} button:focus-visible,a:focus-visible{outline:3px solid #ffe27a;outline-offset:4px} @media(prefers-reduced-motion:reduce){.coin-pill,.pu,.star,.confetti,#countdown::after{animation:none!important}}
+#menu{background:radial-gradient(ellipse at 50% 25%,#123b5700,#081237bb 88%),linear-gradient(transparent,#121444b8);overflow:auto;align-items:flex-start;padding: max(14px,env(safe-area-inset-top)) 16px 24px}
+#menu,#shelf,html,body{touch-action:pan-y}
+#menu .panel{margin:auto;width:min(100%,414px)}
+.ticket,.route{display:flex;align-items:center;justify-content:space-between;font-weight:900}
+.ticket span{border-radius:20px;background:#121d48dc;border:1px solid #c7e8fe60;padding:7px 14px;font-size:13px}
+#wallet{color:#ffdf67}
+#menu .logo{font-size:clamp(43px,8vh,72px);margin:14px auto 6px}
+.station{font:900 11px system-ui;letter-spacing:4px;text-shadow:0 2px 4px #252552}
+#menu .hero-stage{margin:10px auto 0;padding:0;--size:clamp(95px,21vh,212px)}
+#menu .mascot-wrap{width:var(--size);height:var(--size)}
+#menu .hero-ring{width:var(--size);height:var(--size);border:3px dashed #ffe475;box-shadow:inset 0 0 40px #ffc43480,0 0 32px #ffda5570}
+.depot,#shelf{border:1px solid #b7eaff80;border-radius:26px;padding:14px;background:linear-gradient(155deg,#263e79f5,#191c48f7);box-shadow:0 14px 44px #07093870,inset 0 2px #ffffff20;color:white}
+.route{font-size:16px;margin-bottom:10px}
+.route button,#shelf button,.tiles button{font:800 16px system-ui;color:white;background:#ffffff14;border:1px solid #ffffff30;border-radius:14px;padding:10px;cursor:pointer}
+.route button,#shelf form button{padding:0;width:38px;height:36px;font-size:23px}
+#startBtn{width:100%;font-size:23px;padding:12px;animation:none}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px auto 10px}
+.tiles button{text-align:left;padding:10px 14px}
+.tiles button:first-child{background:linear-gradient(130deg,#ac405d,#8a3768)}
+#raceBtn{background:linear-gradient(130deg,#167990,#13509b)}
+.tiles small{display:block;font-size:12px;color:#f5eece;margin-top:3px}
+.guide,#tasks{font-size:12px;color:#cee5ff;line-height:1.9}
+#tasks summary{cursor:pointer}
+#shelf{width:min(92%,400px);margin:auto;max-height:80dvh;overflow:auto;padding:22px}
+#shelf::backdrop{background:#050d2dac}
+#shelf form{float:right}
+#items{margin-top:22px;white-space:pre-line;line-height:2}
+#items button{display:block;width:100%;margin-top:10px}
+#items button:disabled{opacity:.65}
+#menu button:active{transform:scale(.96)}
+#menu .back-link{margin-top:10px}
 </style>
 </head>
 <body>
@@ -312,30 +343,30 @@
 
 <div class="overlay" id="menu">
   <div class="panel">
+    <div class="ticket"><span id="xp"></span><span id="wallet"></span></div>
     <div class="logo">奶娃快跑</div>
-    <div class="logo-sub">NAIWA RUN</div>
-    <div class="hero-stage">
-  <div class="hero-ring"></div>
-  <div class="mascot-wrap"><img id="mascotImg" alt="奶娃"></div>
-  <div class="hero-shadow"></div>
-  <div><span class="hero-name">奶 娃</span></div>
-</div>
-    <p class="tagline">列车要来啦！带奶娃在铁轨上狂奔，<br>躲开障碍、吃光金币，跑得越远越厉害！</p>
-    <div class="howto">
-      <div><b>← →</b> / 左右滑<br>换车道</div>
-      <div><b>↑ / 空格</b> / 上滑<br>跳跃</div>
-      <div><b>↓</b> / 下滑<br>翻滚</div>
-      <div><b>斜坡</b><br>冲上列车顶</div>
+    <div class="station">NAIWA EXPRESS　 /　02</div>
+    <div class="hero-stage"><div class="hero-ring"></div>
+      <div class="mascot-wrap"><img id="mascotImg" alt="奶娃"></div>
+      <div class="hero-shadow"></div>
     </div>
-    <div class="menu-btns">
+    <div class="depot">
+      <div class="route"><button id="mapPrev" aria-label="上一地图">‹</button><b id="routeName"></b><button id="mapNext" aria-label="下一地图">›</button></div>
       <button class="big-btn" id="startBtn">开始奔跑</button>
-      <button class="race-btn" id="raceBtn">⚔ 在线竞技</button>
+      <div class="tiles">
+        <button id="daily">每日挑战<small id="goal"></small></button>
+        <button id="raceBtn">在线竞技<small>双人同场</small></button>
+        <button id="shop">金币商城<small id="wear"></small></button>
+        <button id="charts">竞技榜<small>全球前 20</small></button>
+      </div>
+      <div class="guide">左右滑换道　↑ 跳跃　↓ 翻滚　·　<span id="menuBest"></span></div>
+      <details id="tasks"><summary>任务与奖励</summary></details>
     </div>
-    <div><span class="best-chip" id="menuBest">最高分 0</span></div>
     <a class="back-link" href="../">← 回到 SOAIX 主页</a>
   </div>
 </div>
-
+<dialog id="shelf"><form method="dialog"><button aria-label="关闭">×</button></form>
+<h2 id="shelfTitle"></h2><div id="items"></div></dialog>
 <div class="overlay hidden" id="overMenu">
   <div class="panel card">
     <img class="over-mascot" id="overMascot" alt="奶娃">
@@ -356,7 +387,7 @@
     <div class="btn-row">
       <button class="big-btn" id="restartBtn">再跑一次</button>
       <button class="race-btn hidden" id="rematchBtn" style="font-size:17px;padding:13px 28px">竞技再来一局</button>
-      <a class="ghost-btn" href="../">回主页</a>
+      <button class="ghost-btn" id="homeRun">返回大厅</button>
     </div>
   </div>
 </div>
@@ -9880,10 +9911,11 @@ var spawnIn=30, reservations=[];
 var scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0xa9d6f2,58,185);
 var camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,0.1,400);
-var renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+const lite=navigator.hardwareConcurrency<=4||navigator.deviceMemory<=4;
+var renderer=new THREE.WebGLRenderer({antialias:!lite,powerPreference:'high-performance'});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));
-renderer.shadowMap.enabled=true;
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,lite?1:1.6));
+renderer.shadowMap.enabled=!lite;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -9924,12 +9956,12 @@ function canvasTex(w,h,draw,rx,ry){
 /* 渐变天空穹顶 */
 var sky=new THREE.Mesh(new THREE.SphereGeometry(320,24,14),new THREE.ShaderMaterial({
   side:THREE.BackSide,depthWrite:false,fog:false,
-  uniforms:{},
+  uniforms:{tint:{value:new THREE.Color(0xffffff)}},
   vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-  fragmentShader:'varying vec3 vP;void main(){float h=normalize(vP).y;'+
+  fragmentShader:'uniform vec3 tint;varying vec3 vP;void main(){float h=normalize(vP).y;'+
     'vec3 top=vec3(0.05,0.42,0.95);vec3 mid=vec3(0.30,0.68,1.00);vec3 low=vec3(0.66,0.84,0.97);'+
     'vec3 c=h>0.16?mix(mid,top,smoothstep(0.16,0.65,h)):mix(low,mid,smoothstep(-0.08,0.16,h));'+
-    'gl_FragColor=vec4(c,1.0);}'
+    'gl_FragColor=vec4(c*tint,1.0);}'
 }));
 scene.add(sky);
 /* 太阳光晕 */
@@ -10689,7 +10721,8 @@ function updateHeroAnim(dt){
 
   /* ---- 基础姿态目标 ---- */
   var tPitch=0,tRoll=0,tYaw=0,tPosY=0,tPosZ=0,tSx=1,tSy=1,tSz=1;
-  var laneRoll=clamp(-laneVelX*0.038,-0.42,0.42);
+  A.bank=heroDamp(A.bank||0,clamp(-laneVelX*0.042,-0.42,0.42),23,dt);
+  var laneRoll=A.bank*(grounded?1:.65);
   var laneYaw=clamp(-laneVelX*0.034,-0.38,0.38);
   var laneCrouch=clamp(Math.abs(laneVelX)*0.004,0,0.06);
   if(playing||countdown){
@@ -31124,7 +31157,7 @@ loadModel('naiwa','assets/char/naiwa.glb',function(g){
     new THREE.MeshStandardMaterial({color:0x5a4a1a,roughness:0.6}));
   mouth.position.set(0,2.16,0.26); mouth.rotation.z=Math.PI*1.125; wrap.add(mouth);
   bodyG.add(wrap); window.__naiwaWrap=wrap;
-  naiwaReady=true; heroSprite.visible=false;
+  naiwaReady=true; heroSprite.visible=false;dress();
 });
 function playHero(name,fade){
   if(!heroReady||!heroActions[name]||heroCurrent===name)return;
@@ -31277,6 +31310,7 @@ var points=new THREE.Points(pGeo,new THREE.PointsMaterial({size:0.17,vertexColor
 scene.add(points);
 var pCursor=0,tmpColor=new THREE.Color();
 function burst(x,y,z,color,n,spread,up){
+  if(lite)n=Math.ceil(n*.45);
   tmpColor.set(color);
   for(var i=0;i<n;i++){
     var idx=pCursor;pCursor=(pCursor+1)%PMAX;
@@ -31450,6 +31484,8 @@ function spawnRow(zOverride){
     ['doubleBarrier',free.length===3?12:0],
     ['slalom',      (free.length===3&&phase>=1)?10+hard*8:0]
   ];
+  const preferred=routes[zone][5];
+  table.forEach(row=>{if(row[0]===preferred&&row[1])row[1]+=22;});
   var total=0,i;
   for(i=0;i<table.length;i++)total+=table[i][1];
   var roll=srand()*total,pattern='single';
@@ -31554,6 +31590,7 @@ function doSlide(){
   }
 }
 addEventListener('keydown',function(e){
+  if($('shelf').open||e.target.closest?.('button,summary')&&e.key==='Enter')return;
   var k=e.key;
   if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].indexOf(k)>=0)e.preventDefault();
   if(e.repeat)return;
@@ -31567,7 +31604,7 @@ addEventListener('keydown',function(e){
   }
   else if(k==='Enter'){
     if(state==='menu')startGame(null,false);
-    else if(state==='over')startGame(null,false);
+    else if(state==='over'&&!$('restartBtn').disabled)startGame(daily?today():null,false);
   }
 });
 var touchX=0,touchY=0,touchT=0,touchId=null;
@@ -31577,7 +31614,7 @@ addEventListener('touchstart',function(e){
   ensureAudio();
   var t=e.changedTouches[0];touchId=t.identifier;touchX=t.clientX;touchY=t.clientY;touchT=Date.now();
 },{passive:true});
-addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});
+addEventListener('touchmove',function(e){if(state==='playing')e.preventDefault();},{passive:false});
 addEventListener('touchend',function(e){
   var t=Array.from(e.changedTouches).find(function(t){return t.identifier===touchId;});
   if(!t)return;touchId=null;if(state!=='playing')return;
@@ -31751,6 +31788,9 @@ function _confetti(){
 function startGame(seed,isRace){
   ensureAudio();sfx.click();
   raceMode=!!isRace;
+  daily=!raceMode&&seed!=null?seed:0;
+  eventAt=200;eventSeed=seed==null?Math.random()*4294967296:seed;
+  changeZone(raceMode?0:daily?daily%3:selected);
   if(!raceMode){$('raceBar').classList.add('hidden');if(raceWs){var oldWs=raceWs;raceWs=null;oldWs.close();}}
   $('rematchBtn').disabled=false;
   touchId=null;
@@ -31828,7 +31868,9 @@ function gameOverFinal(reason){
   $('finalCoins').textContent=coinCount;
   $('finalDist').textContent=Math.floor(distance)+'m';
   $('newRecord').style.display=isRecord?'block':'none';
+  if(daily)$('overSub').textContent='每日挑战 '+Math.floor(distance)+' / '+target(daily)+' m · '+(career.paid===daily?'今日奖励已领取':'再试一次吧');
   if(raceMode){
+    $('restartBtn').disabled=$('homeRun').disabled=!raceResultText;
     raceSend({t:'finish',dist:Math.floor(distance),coins:coinCount,
       score:final,reason:reason||'crash'});
     var rr=$('raceResult');rr.style.display='block';rr.style.color='#8a5a1e';
@@ -31842,7 +31884,7 @@ function gameOverFinal(reason){
   setTimeout(function(){if(state==='over'){$('overMenu').classList.remove('hidden');showSettlementFX(final,coinCount,Math.floor(distance),isRecord,prevBest);}},950);
 }
 $('startBtn').addEventListener('click',function(){startGame(null,false);});
-$('restartBtn').addEventListener('click',function(){startGame(null,false);});
+$('restartBtn').addEventListener('click',function(){startGame(daily?today():null,false);});
 $('resumeBtn').addEventListener('click',resumeGame);
 $('pauseBtn').addEventListener('click',function(e){e.stopPropagation();pauseGame();});
 $('quitBtn').addEventListener('click',function(){
@@ -31939,7 +31981,7 @@ function connectRace(){
   ws.onclose=function(){
     if(raceWs!==ws)return;
     raceWs=null;
-    if(raceMode&&(state==='playing'||state==='countdown')){onRaceResult({win:false,draw:false,reason:'network',oppDist:opp.dist,oppCoins:opp.coins});}
+    if(raceMode&&(state==='playing'||state==='countdown'||(state==='over'&&!raceResultText))){onRaceResult({win:false,draw:false,reason:'network',oppDist:opp.dist,oppCoins:opp.coins});}
     if(!$('queueMenu').classList.contains('hidden')&&opened)
       queueShow('连接已断开','竞技服务器连接中断，单人模式不受影响。',true);
   };
@@ -31951,8 +31993,10 @@ function onRaceResult(m){
   if(m.reason==='left')txt='🏆 对手离开了，你获胜！';
   if(m.reason==='network')txt='连接中断，本局未完成';
   if(m.reason==='disconnect'&&m.win)txt='🏆 对手断开连接，你获胜！';
+  $('restartBtn').disabled=$('homeRun').disabled=false;
   raceResultText=txt;
   if(state==='playing'||state==='countdown'){
+    gpBankRun();gpRenderMissions();
     /* 对手先撞/离开判负，或超时比距离：直接结算 */
     state='over';$('touchControls').classList.add('hidden');$('countdown').style.display='none';stopMusic();sfx.near();
     var final=Math.floor(score),prevBest=best,isRecord=final>best;
@@ -32020,11 +32064,15 @@ function supportHeight(){
   }
   return h;
 }
-function checkCollisions(){
+function checkCollisions(prevX,prevY){
   var inv=gp.invT>0||gp.flyT>0;
   for(var i=0;i<obstacles.length;i++){
     var o=obstacles[i],z=o.mesh.position.z;
-    var dx=Math.abs(playerX-LANES[o.lane]);
+    // Sample the runner at the exact crossing, including a late lane change or jump.
+    const span=z-o.prevZ;
+    const fraction=span>0?clamp((-0.15-o.prevZ)/span,0,1):1;
+    const feet=lerp(prevY,playerY,fraction);
+    var dx=Math.abs((o.type==='train'?playerX:lerp(prevX,playerX,fraction))-LANES[o.lane]);
     if(o.type==='train'){
       var front=z+o.len/2;
       if(!inv&&dx<0.84&&front>-0.35&&front<o.len-0.2&&playerY<ROOF_H-0.55){
@@ -32041,12 +32089,12 @@ function checkCollisions(){
         if(!inv&&dx<0.98){
           var hit=false,graze=false;
           if(o.type==='overhead'){
-            var flyOver=gp.shoesT>0&&playerY>1.85; /* 弹簧鞋可跳过限高牌 */
-            if(!flyOver&&playerY>=0.55){hit=dx<0.80;graze=!hit;}
-            else if(sliding<=0&&playerY<1.05){hit=dx<0.80;graze=!hit;}
+            var flyOver=gp.shoesT>0&&feet>1.85; /* 弹簧鞋可跳过限高牌 */
+            if(!flyOver&&feet>=0.55){hit=dx<0.80;graze=!hit;}
+            else if(sliding<=0&&feet<1.05){hit=dx<0.80;graze=!hit;}
           }else{ /* barrier / cone / crate / gate / luggage 需要跳起 */
             var needY=o.type==='crate'?0.90:0.62; /* 旧值 1.05/0.78，放宽起跳时机 */
-            if(playerY<needY){hit=dx<0.80;graze=!hit;}
+            if(feet<needY){hit=dx<0.80;graze=!hit;}
           }
           if(hit){gameOver(o.type);return;}
           if(graze&&!o.grazed){
@@ -32111,7 +32159,7 @@ function gpLoadMissions(){
   gpFillMissions();
 }
 function gpMetaMult(){ /* 每完成 3 个任务 +1，上限 +4；竞技模式为 0 保公平 */
-  if(raceMode)return 0;
+  if(raceMode||daily)return 0;
   return Math.min(4,Math.floor(Object.keys(gp.missions.done).length/3));
 }
 function gpMissionAdd(metric,amt,isMax){
@@ -32136,7 +32184,7 @@ function gpMissionAdd(metric,amt,isMax){
 }
 function gpBankRun(){ /* 结算时本局金币入银行（只入一次） */
   if(gp.banked)return;
-  gp.banked=true;gp.bank+=coinCount;gpSaveBank();
+  gp.banked=true;gp.bank+=coinCount;payRun();
   gpMissionAdd('bestDist',Math.floor(distance),true);
   gpMissionAdd('bestScore',Math.floor(score),true);
 }
@@ -32170,7 +32218,7 @@ function gpRenderMissions(){
     html+='<div>'+def.text+'<span style="float:right">'+cur+'/'+def.target+' · +'+def.reward+'★</span></div>';
   });
   gpMissionEl.innerHTML=html;
-  var menu=document.querySelector('#menu .panel');
+  var menu=$('tasks');
   if(menu&&gpMissionEl.parentNode!==menu)menu.appendChild(gpMissionEl);
 }
 
@@ -32384,7 +32432,7 @@ function gpReviveCost(){return [30,60,120][gp.revives]||9999;}
 function gameOver(reason){ /* 包装器：原 gameOver 改名为 gameOverFinal 后由本函数接管 */
   if(state!=='playing')return;
   var cost=gpReviveCost();
-  if(!raceMode&&reason!=='quit'&&gp.revives<3&&distance>120&&coinCount+gp.bank>=cost){
+  if(!raceMode&&!daily&&reason!=='quit'&&gp.revives<3&&distance>120&&coinCount+gp.bank>=cost){
     gp.pendingReason=reason;state='revive';stopMusic();sfx.crash();shake=1;
     var left=5;
     var upd=function(){
@@ -32424,12 +32472,148 @@ function gpGiveUp(){
 }
 $('gpReviveBtn').addEventListener('click',gpDoRevive);
 $('gpGiveUpBtn').addEventListener('click',gpGiveUp);
+// Cosmetic progression is local. Competitive scores come only from the match service.
+const suits=[
+  ['原味奶黄',0,1,0xffffff,0],['桃桃汽水',80,1,0xff8aba,-43],
+  ['薄荷冰沙',160,2,0x72ffeb,108],['星云紫',300,4,0xb398ff,213]
+];
+const routes=[
+  ['晴空中央站',0xa9d6f2,0xffe3b3,0xffffff,0xffffff,'single'],
+  ['夕照货运港',0xffb281,0xff9d66,0xff9777,0xe1aa92,'train'],
+  ['星夜高架线',0x615697,0xbebaff,0x7654bd,0x828eca,'slalom']
+];
+const today=()=>Number(new Date(Date.now()+28800000).toISOString().slice(0,10).replaceAll('-',''));
+const target=day=>200+day%5*50;
+let career={xp:0,suit:0,owned:[0],paid:0}, selected=0, zone=-1, daily=0, eventAt=200, eventSeed=0;
+try {
+  const data=JSON.parse(localStorage.getItem('naiwa-v2'));
+  if(data&&Array.isArray(data.owned)&&suits[data.suit]&&Number.isFinite(data.xp))career=data;
+} catch {}
+const level=()=>1+Math.floor(career.xp/500);
+function saveCareer(){
+  localStorage.setItem('naiwa-v2',JSON.stringify(career));
+  gpSaveBank();
+}
+function dress(){
+  const suit=suits[career.suit];
+  $('mascotImg').style.filter=$('overMascot').style.filter='hue-rotate('+suit[4]+'deg)';
+  heroSprite.material.color.set(suit[3]);
+  if(window.__naiwaWrap)window.__naiwaWrap.children[0].traverse(o=>{
+    if(o.isMesh&&o.material.color)o.material.color.set(suit[3]);
+  });
+}
+function lobby(){
+  $('xp').textContent='Lv.'+level()+'　'+career.xp%500+' / 500 m';
+  $('wallet').textContent='★ '+gp.bank;
+  $('wear').textContent=suits[career.suit][0];
+  $('routeName').textContent='0'+(selected+1)+'　'+routes[selected][0];
+  $('goal').textContent=target(today())+' m · '+(career.paid===today()?'已领取':'+50 ★');
+  dress();
+}
+// Batch repeating landmarks into one draw call per route.
+function landmarks(pattern, color){
+  const mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(),new THREE.MeshStandardMaterial({
+    color,emissive:color,emissiveIntensity:.35
+  }),pattern.length*16);
+  const transform=new THREE.Object3D();
+  let n=0;
+  for(let i=0;i<8;i++)for(const side of [-1,1]){
+    for(const [x,y,w,h,d] of pattern){
+      transform.position.set(side*x,y,-30*i-12);
+      transform.scale.set(w,h,d);transform.updateMatrix();
+      mesh.setMatrixAt(n++,transform.matrix);
+    }
+  }
+  mesh.visible=false;scene.add(mesh);return mesh;
+}
+const cranes=landmarks([[8,6,.7,12,.7],[8,12,7,.6,.7],[5,10,.1,4,.1],[5,8,.65,.5,.6]],0xff7725);
+const neon=landmarks([[5.6,4,.16,8,.16],[2.8,8,5.6,.16,.16],[5.6,1,.13,.13,30]],0x63cdff);
+function changeZone(index){
+  cranes.visible=index===1;neon.visible=index===2;
+  zone=index;
+  const [name,fog,light,tint,track]=routes[index];
+  scene.fog.color.set(fog);sun.color.set(light);ground.material.color.set(track);
+  sky.material.uniforms.tint.value.set(tint);
+  buildings.forEach((b,i)=>{b.visible=index!==1||i%3===0;});
+  birds.forEach(b=>b.visible=index!==2);
+  bridgeLampMat.emissive.set(index===2?0x65faff:0xffc95e);
+  if(state==='playing')showToast('抵达 · '+name);
+}
+function tour(){
+  const next=((raceMode?0:daily?daily%3:selected)+Math.floor(distance/500))%3;
+  if(next!==zone)changeZone(next);
+  if(distance>=eventAt){
+    eventSeed=(Math.imul(eventSeed,1664525)+1013904223)>>>0;
+    eventAt+=240+eventSeed%100;
+    gpPickup((eventSeed>>>16)%2?'magnet':'double');
+  }
+}
+function payRun(){
+  career.xp+=Math.floor(distance);
+  if(daily&&daily===today()&&career.paid!==daily&&distance>=target(daily)){
+    career.paid=daily;gp.bank+=50;
+    showToast('每日达成 · +50 ★');
+  }
+  saveCareer();lobby();
+}
+function shop(){
+  $('shelfTitle').textContent='衣橱 · '+gp.bank+' ★';
+  $('items').textContent='每跑 500 米升一级，皮肤不改变属性。';
+  suits.forEach(([name,cost,min],i)=>{
+    const owned=career.owned.includes(i), btn=document.createElement('button');
+    btn.textContent=name+'　'+(career.suit===i?'已穿戴':owned?'穿戴':level()<min?'Lv.'+min+' 解锁':cost+' ★ 购买');
+    btn.disabled=career.suit===i||(!owned&&(level()<min||gp.bank<cost));
+    btn.onclick=()=>{
+      if(!owned){
+        if(gp.bank<cost||level()<min||career.owned.includes(i))return;
+        gp.bank-=cost;career.owned.push(i);
+      }
+      career.suit=i;saveCareer();lobby();gpRenderMissions();shop();
+    };
+    $('items').append(btn);
+  });
+  if(!$('shelf').open)$('shelf').showModal();
+}
+$('shop').onclick=shop;
+$('charts').onclick=()=>{
+  $('shelfTitle').textContent='竞技最高分';
+  const list=$('items');list.textContent='正在获取排名…';$('shelf').showModal();
+  const ws=new WebSocket('wss://once.soaix.com/run-ws');
+  let received=false;
+  const timeout=setTimeout(()=>ws.close(),6000);
+  $('shelf').addEventListener('close',()=>ws.close(),{once:true});
+  ws.onopen=()=>ws.send(JSON.stringify({t:'ranks'}));
+  ws.onmessage=e=>{
+    const m=JSON.parse(e.data);if(m.t!=='ranks')return;
+    received=true;
+    list.textContent='距离（米）+ 金币 × 10 · 仅完整竞技局\n'+
+      (m.top.map((r,i)=>(i+1)+'　'+r.name+'　'+r.score).join('\n')||'暂无记录');
+    ws.close();
+  };
+  ws.onclose=()=>{clearTimeout(timeout);if(!received&&$('shelf').open)list.textContent='暂时无法获取排名，请稍后再试。';};
+};
+$('mapPrev').onclick=()=>{selected=(selected+2)%3;changeZone(selected);lobby();};
+$('mapNext').onclick=()=>{selected=(selected+1)%3;changeZone(selected);lobby();};
+$('daily').onclick=()=>startGame(today(),false);
+$('homeRun').onclick=()=>location.reload();
+lobby();
+
 gpLoadMissions();gpRenderMissions();gpRenderPowerBar();
 /* ================= 主循环 ================= */
 var clock=new THREE.Clock(),menuTime=0;
+let slowFrames=0, qualityReduced=lite;
 function animate(){
   requestAnimationFrame(animate);
-  var dt=Math.min(clock.getDelta(),1/30);
+  const elapsed=clock.getDelta();
+  if(!qualityReduced && state==='playing'){
+    slowFrames=elapsed>0.035?slowFrames+1:Math.max(0,slowFrames-1);
+    if(slowFrames>=40){
+      qualityReduced=true;
+      renderer.setPixelRatio(Math.min(devicePixelRatio||1,1));
+      renderer.shadowMap.enabled=false;
+    }
+  }
+  var dt=Math.min(elapsed,1/30);
   menuTime+=dt;
 
   var worldSpeed=0;
@@ -32437,7 +32621,7 @@ function animate(){
     runTime+=dt;
     speed=gpSpeedCurve();
     worldSpeed=speed;
-    distance+=speed*dt;
+    distance+=speed*dt;tour();
     mult=gpCalcMult();
     score+=speed*dt*2.2*mult;
     var milestone=Math.floor(distance/500);
@@ -32473,6 +32657,8 @@ function animate(){
   /* 世界滚动 */
   if(worldSpeed>0){
     var dz=worldSpeed*dt;
+    if(cranes.visible)cranes.position.z=(cranes.position.z+dz)%30;
+    if(neon.visible)neon.position.z=(neon.position.z+dz)%30;
     scrollTex.forEach(function(s){s.tex.offset.y=(s.tex.offset.y+dz/s.len)%1;});
     buildings.forEach(function(b){
       b.position.z+=dz;
@@ -32523,6 +32709,7 @@ function animate(){
   }
 
   /* 玩家运动 */
+  const prevX=playerX,prevY=playerY;
   var targetX=LANES[lane];
   /* 临界阻尼弹簧换道：响应快、滑动顺滑、无生硬停顿 */
   var springK=210,springC=2*Math.sqrt(springK)*0.88;
@@ -32546,7 +32733,7 @@ function animate(){
       playerY=support;grounded=true;vy=0;
     }
     if(sliding>0)sliding-=dt;
-    if(state==='playing')checkCollisions();
+    if(state==='playing')checkCollisions(prevX,prevY);
   }
   player.position.set(playerX,playerY,0);
   updateHeroShadow();
