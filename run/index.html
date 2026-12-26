@@ -275,6 +275,7 @@
   .hero-ring{width:158px;height:158px}#startBtn{font-size:23px;padding:14px 48px}}
 @media (prefers-reduced-motion:reduce){
   #startBtn,.hero-ring,.hero-shadow,.mascot-wrap{animation:none}}
+#touchControls{position:absolute;left:calc(env(safe-area-inset-left,0px) + 14px);right:calc(env(safe-area-inset-right,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 44px);display:none;justify-content:space-between;pointer-events:none;gap:12px} #touchControls .touch-lanes{display:flex;gap:8px} #touchControls button{pointer-events:auto;touch-action:none;width:clamp(42px,12vw,60px);height:clamp(42px,12vw,60px);border-radius:18px;border:1px solid rgba(255,255,255,.55);background:rgba(43,26,62,.46);color:white;font:900 25px system-ui;box-shadow:0 4px 12px #0003} #touchControls button:active{background:rgba(255,176,58,.8);transform:scale(.94)} @media(pointer:coarse){#touchControls:not(.hidden){display:flex}} button:focus-visible,a:focus-visible{outline:3px solid #ffe27a;outline-offset:4px} @media(prefers-reduced-motion:reduce){.coin-pill,.pu,.star,.confetti,#countdown::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -302,6 +303,7 @@
     <div class="rb-head"><span class="rb-me" id="rbMeTxt">我 0m</span><span id="rbDiff">势均力敌</span><span class="rb-opp" id="rbOppTxt">对手 0m</span></div>
     <div class="rb-track"><div class="rb-fill" id="rbFill"></div><div class="rb-dot" id="rbOpp"></div><div class="rb-dot" id="rbMe"></div></div>
   </div>
+  <div id="touchControls" class="hidden" aria-label="触屏操作"><div class="touch-lanes"><button type="button" data-act="left" aria-label="向左换道">←</button><button type="button" data-act="right" aria-label="向右换道">→</button></div><div class="touch-lanes"><button type="button" data-act="slide" aria-label="翻滚">↓</button><button type="button" data-act="jump" aria-label="跳跃">↑</button></div></div>
   <div id="distLine">0 m</div>
   <div id="hint"></div>
   <div id="toast"></div>
@@ -31568,19 +31570,23 @@ addEventListener('keydown',function(e){
     else if(state==='over')startGame(null,false);
   }
 });
-var touchX=0,touchY=0,touchT=0;
+var touchX=0,touchY=0,touchT=0,touchId=null;
+$('touchControls').addEventListener('pointerdown',function(e){var b=e.target.closest('button[data-act]');if(!b)return;e.preventDefault();e.stopPropagation();ensureAudio();({left:doLeft,right:doRight,slide:doSlide,jump:doJump})[b.dataset.act]();});
 addEventListener('touchstart',function(e){
+  if(state!=='playing'||e.target.closest('button,a,input')||touchId!==null)return;
   ensureAudio();
-  var t=e.changedTouches[0];touchX=t.clientX;touchY=t.clientY;touchT=Date.now();
+  var t=e.changedTouches[0];touchId=t.identifier;touchX=t.clientX;touchY=t.clientY;touchT=Date.now();
 },{passive:true});
 addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});
 addEventListener('touchend',function(e){
-  if(state!=='playing')return;
-  var t=e.changedTouches[0],dx=t.clientX-touchX,dy=t.clientY-touchY;
+  var t=Array.from(e.changedTouches).find(function(t){return t.identifier===touchId;});
+  if(!t)return;touchId=null;if(state!=='playing')return;
+  var dx=t.clientX-touchX,dy=t.clientY-touchY;
   if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
   if(Math.abs(dx)>Math.abs(dy)){dx>0?doRight():doLeft();}
   else{dy<0?doJump():doSlide();}
 },{passive:true});
+addEventListener('touchcancel',function(){touchId=null;},{passive:true});
 
 /* ================= 流程 ================= */
 function showHint(text,ms){
@@ -31745,13 +31751,16 @@ function _confetti(){
 function startGame(seed,isRace){
   ensureAudio();sfx.click();
   raceMode=!!isRace;
-  if(!raceMode)$('raceBar').classList.add('hidden');
+  if(!raceMode){$('raceBar').classList.add('hidden');if(raceWs){var oldWs=raceWs;raceWs=null;oldWs.close();}}
+  $('rematchBtn').disabled=false;
+  touchId=null;
   resetRun(seed);
   $('menu').classList.add('hidden');
   $('overMenu').classList.add('hidden');
   $('pauseMenu').classList.add('hidden');
   $('hud').classList.remove('hidden');
   state='countdown';
+  $('touchControls').classList.remove('hidden');
   var cd=$('countdown'),n=3;
   cd.style.display='flex';
   function tick(){
@@ -31772,6 +31781,7 @@ function startGame(seed,isRace){
 }
 function pauseGame(){
   if(state!=='playing')return;
+  if(raceMode){showToast('在线竞技不能暂停');return;}
   state='paused';
   var ps=$('pauseScore');if(ps)ps.textContent=Math.floor(score).toLocaleString('zh-CN');
   var pc=$('pauseCoins');if(pc)pc.textContent=coinCount;
@@ -31801,7 +31811,7 @@ function resumeGame(){
 }
 function gameOverFinal(reason){
   if(state!=='playing')return;
-  state='over';crashTimer=0;shake=1;sfx.crash();stopMusic();
+  state='over';$('touchControls').classList.add('hidden');crashTimer=0;shake=1;sfx.crash();stopMusic();
   burst(playerX,playerY+1.1,0,0xffd93b,26,3.2,4.5);
   burst(playerX,playerY+1.1,0,0xff6b6b,16,2.6,3.6);
   var final=Math.floor(score),prevBest=best,isRecord=final>best;
@@ -31823,7 +31833,7 @@ function gameOverFinal(reason){
       score:final,reason:reason||'crash'});
     var rr=$('raceResult');rr.style.display='block';rr.style.color='#8a5a1e';
     rr.textContent=raceResultText||('⚔ 已撞毁 '+Math.floor(distance)+'m，等待对手结果…');
-    $('rematchBtn').classList.remove('hidden');
+    $('rematchBtn').classList.remove('hidden');$('rematchBtn').disabled=!raceResultText;
   }else{
     $('raceResult').style.display='none';
     $('rematchBtn').classList.add('hidden');
@@ -31894,6 +31904,7 @@ function connectRace(){
     queueShow('寻找对手中','正在为你匹配一位奶娃骑士…');
   };
   ws.onmessage=function(ev){
+    if(raceWs!==ws)return;
     var m;try{m=JSON.parse(ev.data);}catch(e){return;}
     if(m.t==='matched'){
       opp={name:(m.opponent&&m.opponent.name)||'对手',dist:0,coins:0,alive:true};
@@ -31926,7 +31937,9 @@ function connectRace(){
     }
   };
   ws.onclose=function(){
-    if(raceWs===ws)raceWs=null;
+    if(raceWs!==ws)return;
+    raceWs=null;
+    if(raceMode&&(state==='playing'||state==='countdown')){onRaceResult({win:false,draw:false,reason:'network',oppDist:opp.dist,oppCoins:opp.coins});}
     if(!$('queueMenu').classList.contains('hidden')&&opened)
       queueShow('连接已断开','竞技服务器连接中断，单人模式不受影响。',true);
   };
@@ -31936,10 +31949,12 @@ function onRaceResult(m){
   var txt=m.draw?'🤝 平局！跑得一样远':
     m.win?'🏆 你赢了！对手 '+(m.oppDist||0)+'m':'💥 你输了，对手 '+(m.oppDist||0)+'m';
   if(m.reason==='left')txt='🏆 对手离开了，你获胜！';
+  if(m.reason==='network')txt='连接中断，本局未完成';
+  if(m.reason==='disconnect'&&m.win)txt='🏆 对手断开连接，你获胜！';
   raceResultText=txt;
   if(state==='playing'||state==='countdown'){
     /* 对手先撞/离开判负，或超时比距离：直接结算 */
-    state='over';stopMusic();sfx.near();
+    state='over';$('touchControls').classList.add('hidden');$('countdown').style.display='none';stopMusic();sfx.near();
     var final=Math.floor(score),prevBest=best,isRecord=final>best;
     if(isRecord){best=final;localStorage.setItem('naiwa-run-best',String(best));}
     $('overTitle').textContent=m.win?'竞技获胜！':m.draw?'势均力敌！':'竞技惜败';
@@ -31955,6 +31970,7 @@ function onRaceResult(m){
   rr.style.color=m.win?'#1a9e4b':m.draw?'#8a5a1e':'#d90429';
   rr.textContent=txt;
   $('rematchBtn').classList.remove('hidden');
+  $('rematchBtn').disabled=false;
   $('rematchBtn').textContent='竞技再来一局';
 }
 function updateRaceBar(){
@@ -31972,6 +31988,7 @@ $('raceBtn').addEventListener('click',connectRace);
 $('queueRetryBtn').addEventListener('click',connectRace);
 $('queueCancelBtn').addEventListener('click',function(){
   sfx.click();raceSend({t:'cancel'});
+  if(raceWs&&raceWs.readyState===0){var oldWs=raceWs;raceWs=null;oldWs.close();}
   $('queueMenu').classList.add('hidden');
 });
 $('rematchBtn').addEventListener('click',function(){
@@ -31980,10 +31997,10 @@ $('rematchBtn').addEventListener('click',function(){
   raceResultText='';
   $('overMenu').classList.add('hidden');
   raceSend({t:'rematch'});
-  queueShow('再来一局','已向对手发起再战，等待对方确认…');
+  queueShow('再来一局','正在重新匹配在线玩家…');
 });
 document.addEventListener('visibilitychange',function(){
-  if(document.hidden&&state==='playing')pauseGame();
+  if(document.hidden&&state==='playing'&&!raceMode)pauseGame();
 });
 
 /* ================= 物理与碰撞 ================= */
