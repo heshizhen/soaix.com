@@ -160,10 +160,125 @@
     .mascot-wrap{width:104px;height:104px}
     .logo{font-size:52px}.howto{display:none}.tagline{margin-bottom:12px}
   }
+#grade{position:fixed;inset:0;z-index:5;pointer-events:none;
+  background:
+    radial-gradient(ellipse 90% 78% at 50% 42%,transparent 58%,rgba(24,10,44,.34) 100%),
+    linear-gradient(180deg,rgba(255,170,60,.10),transparent 34%,transparent 72%,rgba(40,30,110,.14));}
+/* ===== UI 升级覆盖层（地铁跑酷风）===== */
+#hud{padding:calc(env(safe-area-inset-top,0px) + 12px)
+  calc(env(safe-area-inset-right,0px) + 14px) 0
+  calc(env(safe-area-inset-left,0px) + 14px)}
+/* 分数：更大、硬阴影、涂鸦感 */
+#score{font-size:clamp(40px,9vw,60px);letter-spacing:.01em;
+  text-shadow:0 3px 0 rgba(120,55,0,.55),0 6px 0 rgba(90,40,0,.28),0 12px 24px rgba(0,0,0,.45)}
+.score-label{display:flex;align-items:center;justify-content:flex-end;gap:7px}
+/* 倍率徽章（#mult 本体改造，不动 DOM） */
+#mult{display:inline-block;margin:0;padding:2px 10px;border-radius:999px;
+  background:linear-gradient(180deg,#ffe27a,#ffb03a);color:#7a3c00;
+  font-size:15px;font-weight:900;letter-spacing:0;
+  border:2px solid #fff;box-shadow:0 4px 0 rgba(140,60,0,.55),0 8px 16px rgba(0,0,0,.35);
+  text-shadow:none;transform:rotate(-3deg)}
+#mult.bump{animation:multBump .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes multBump{35%{transform:rotate(3deg) scale(1.45)}}
+#bestLine{text-shadow:0 2px 0 rgba(90,40,0,.4)}
+/* 金币胶囊 + 飞入的金币 */
+.coin-pill{border-width:3px;padding:5px 18px 5px 6px;font-size:22px}
+.fly-coin{position:fixed;z-index:40;width:26px;height:26px;border-radius:50%;
+  pointer-events:none;display:flex;align-items:center;justify-content:center;
+  color:#a85e00;font-size:14px;font-weight:900;border:2px solid #b96a00;
+  background:radial-gradient(circle at 35% 32%,#fff6c9,#ffd93b 45%,#f5a623 80%,#d97e06);
+  box-shadow:0 4px 10px rgba(0,0,0,.35)}
+/* 道具计时条（左上、暂停键下方竖排） */
+#powerups{position:absolute;left:calc(env(safe-area-inset-left,0px) + 14px);
+  top:calc(env(safe-area-inset-top,0px) + 70px);display:flex;flex-direction:column;gap:8px}
+.pu{display:flex;align-items:center;gap:8px;background:rgba(43,26,62,.55);
+  border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 12px 5px 6px;
+  color:#fff;font-size:13px;font-weight:800;backdrop-filter:blur(6px);
+  animation:puIn .3s cubic-bezier(.2,1.5,.4,1)}
+@keyframes puIn{from{opacity:0;transform:translateX(-18px) scale(.8)}}
+.pu .pu-ico{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:15px;background:rgba(255,255,255,.18);flex:none}
+.pu .pu-bar{width:74px;height:9px;border-radius:999px;background:rgba(255,255,255,.22);overflow:hidden}
+.pu .pu-fill{height:100%;width:100%;border-radius:999px;background:var(--pu,#ffd93b)}
+.pu.low{animation:puLow .45s ease-in-out infinite alternate}
+@keyframes puLow{to{border-color:#ff6b6b;transform:scale(1.05)}}
+/* Toast 横幅化 */
+#toast{padding:8px 26px;border-radius:999px;
+  background:linear-gradient(180deg,rgba(255,176,58,.92),rgba(242,92,5,.92));
+  border:3px solid #fff;color:#fff;
+  box-shadow:0 6px 0 rgba(140,60,0,.5),0 16px 32px rgba(0,0,0,.4);
+  text-shadow:0 2px 0 rgba(140,60,0,.6)}
+/* 倒计时圆环 + GO 变色 */
+#countdown{text-shadow:0 6px 0 rgba(150,80,0,.55),0 18px 44px rgba(0,0,0,.5)}
+#countdown::after{content:"";position:absolute;width:min(62vw,300px);height:min(62vw,300px);
+  border-radius:50%;border:10px solid rgba(255,255,255,.85);
+  box-shadow:0 0 0 6px rgba(255,154,61,.55),inset 0 0 44px rgba(0,0,0,.18)}
+#countdown.tick::after{animation:ringShrink .62s ease}
+@keyframes ringShrink{from{transform:scale(1.35);opacity:0}35%{opacity:1}to{transform:scale(1);opacity:.9}}
+#countdown.go{color:#b6ff7a}
+/* 菜单：遮罩上透下实，露出 3D 场景 */
+#menu{background:linear-gradient(180deg,rgba(43,26,62,.05),rgba(43,26,62,.28) 55%,rgba(43,26,62,.62))}
+.logo{transform:rotate(-3deg);
+  filter:drop-shadow(0 4px 0 rgba(140,60,0,.8)) drop-shadow(0 8px 0 rgba(90,40,0,.35))
+         drop-shadow(0 18px 28px rgba(0,0,0,.5))}
+/* 主角展示位（配合 §2.2 HTML） */
+.hero-stage{position:relative;width:min(280px,72vw);margin:6px auto 0;padding-top:8px}
+.hero-ring{position:absolute;left:50%;top:46%;width:230px;height:230px;border-radius:50%;
+  transform:translate(-50%,-50%);border:6px dashed rgba(255,226,122,.75);
+  animation:ringSpin 14s linear infinite}
+@keyframes ringSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.hero-stage .mascot-wrap{width:196px;height:196px;margin:0 auto;position:relative;z-index:1}
+.hero-shadow{width:150px;height:26px;margin:-16px auto 0;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(0,0,0,.45),transparent 70%);
+  animation:shadowPulse 1.6s ease-in-out infinite}
+@keyframes shadowPulse{50%{transform:scaleX(.82);opacity:.75}}
+.hero-name{display:inline-block;margin-top:8px;padding:4px 20px;border-radius:999px;
+  background:linear-gradient(180deg,#fff,#ffe9b8);color:#8a4b00;font-weight:900;
+  font-size:15px;letter-spacing:.3em;text-indent:.3em;border:3px solid #ffb03a;
+  box-shadow:0 5px 0 rgba(140,60,0,.5);transform:rotate(-2deg)}
+/* 开始键：唯一主角，呼吸脉冲；竞速键降一级 */
+#startBtn{font-size:28px;padding:18px 64px;animation:startPulse 1.5s ease-in-out infinite}
+@keyframes startPulse{50%{transform:scale(1.045)}}
+#startBtn:active{animation:none}
+#raceBtn{font-size:17px;padding:13px 28px}
+/* 最高分胶囊（id 不动，仅样式） */
+#menuBest{font-size:15.5px;padding:7px 20px}
+/* 结算：星级 / 新纪录横幅 / 距最佳进度 */
+#starRow{display:flex;justify-content:center;gap:10px;margin:2px 0 10px}
+#starRow .star{font-size:44px;line-height:1;color:#e8dcc4;
+  text-shadow:0 3px 0 rgba(150,110,60,.35);transform:scale(.6);opacity:.55}
+#starRow .star.on{color:#ffc93c;opacity:1;
+  text-shadow:0 3px 0 rgba(170,95,0,.6),0 8px 18px rgba(245,166,35,.55);
+  animation:starPop .5s cubic-bezier(.2,1.8,.4,1) both}
+@keyframes starPop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.35) rotate(8deg)}100%{transform:scale(1.12)}}
+#newRecord{margin:0 auto 14px;width:fit-content;padding:7px 26px;border-radius:999px;
+  background:linear-gradient(180deg,#ff6b6b,#e03131);color:#fff;font-size:18px;
+  letter-spacing:.12em;border:3px solid #fff;box-shadow:0 6px 0 rgba(140,20,20,.55)}
+#recordWrap{margin:-8px 0 18px}
+#recordBar{height:12px;border-radius:999px;background:#f3e2c2;overflow:hidden;
+  border:2px solid #ffe1a8}
+#recordFill{height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,#ffd93b,#ff7a1a);transition:width .9s cubic-bezier(.2,1,.3,1)}
+#recordTxt{font-size:12.5px;font-weight:800;color:#b98a52;margin-top:5px}
+#finalScore{font-size:30px}
+.confetti{position:fixed;top:-14px;z-index:60;width:9px;height:14px;border-radius:2px;
+  pointer-events:none;animation:confFall linear forwards}
+@keyframes confFall{to{transform:translateY(108vh) rotate(720deg);opacity:.9}}
+/* 暂停快照 */
+#pauseStats{display:flex;justify-content:center;gap:10px;margin-bottom:20px}
+#pauseStats div{background:#fff;border:2px solid #ffe1a8;border-radius:16px;padding:9px 18px}
+#pauseStats label{display:block;font-size:11.5px;font-weight:800;color:#b98a52;letter-spacing:.14em}
+#pauseStats b{font-size:21px;font-weight:900;color:#4a2c14;font-variant-numeric:tabular-nums}
+/* 小屏/矮屏/横屏与减动效 */
+@media (max-width:420px){#raceBar{top:calc(env(safe-area-inset-top,0px) + 150px)}}
+@media (max-height:640px){.hero-stage .mascot-wrap{width:128px;height:128px}
+  .hero-ring{width:158px;height:158px}#startBtn{font-size:23px;padding:14px 48px}}
+@media (prefers-reduced-motion:reduce){
+  #startBtn,.hero-ring,.hero-shadow,.mascot-wrap{animation:none}}
 </style>
 </head>
 <body>
-<div id="game"></div>
+<div id="game"></div><div id="grade"></div>
 
 <div id="hud" class="hidden">
   <div class="hud-top">
@@ -182,6 +297,7 @@
       <div class="coin-pill" id="coinPill"><span class="coin-icon">★</span><span id="coins">0</span></div>
     </div>
   </div>
+  <div id="powerups"></div>
   <div id="raceBar" class="hidden">
     <div class="rb-head"><span class="rb-me" id="rbMeTxt">我 0m</span><span id="rbDiff">势均力敌</span><span class="rb-opp" id="rbOppTxt">对手 0m</span></div>
     <div class="rb-track"><div class="rb-fill" id="rbFill"></div><div class="rb-dot" id="rbOpp"></div><div class="rb-dot" id="rbMe"></div></div>
@@ -196,7 +312,12 @@
   <div class="panel">
     <div class="logo">奶娃快跑</div>
     <div class="logo-sub">NAIWA RUN</div>
-    <div class="mascot-wrap"><img id="mascotImg" alt="奶娃"></div>
+    <div class="hero-stage">
+  <div class="hero-ring"></div>
+  <div class="mascot-wrap"><img id="mascotImg" alt="奶娃"></div>
+  <div class="hero-shadow"></div>
+  <div><span class="hero-name">奶 娃</span></div>
+</div>
     <p class="tagline">列车要来啦！带奶娃在铁轨上狂奔，<br>躲开障碍、吃光金币，跑得越远越厉害！</p>
     <div class="howto">
       <div><b>← →</b> / 左右滑<br>换车道</div>
@@ -220,11 +341,16 @@
     <p class="sub" id="overSub">奶娃揉了揉肚皮，决定再跑一次。</p>
     <div id="newRecord">★ 新纪录！★</div>
     <div id="raceResult"></div>
+    <div id="starRow"><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
     <div class="stats">
       <div><label>得分</label><b id="finalScore">0</b></div>
       <div><label>金币</label><b class="gold" id="finalCoins">0</b></div>
       <div><label>距离</label><b id="finalDist">0m</b></div>
     </div>
+    <div id="recordWrap">
+  <div id="recordBar"><div id="recordFill"></div></div>
+  <div id="recordTxt"></div>
+</div>
     <div class="btn-row">
       <button class="big-btn" id="restartBtn">再跑一次</button>
       <button class="race-btn hidden" id="rematchBtn" style="font-size:17px;padding:13px 28px">竞技再来一局</button>
@@ -250,6 +376,11 @@
   <div class="panel card">
     <h2>休息一下</h2>
     <p class="sub">奶娃喘口气，列车可不等你哦。</p>
+    <div id="pauseStats">
+  <div><label>得分</label><b id="pauseScore">0</b></div>
+  <div><label>金币</label><b id="pauseCoins">0</b></div>
+  <div><label>距离</label><b id="pauseDist">0m</b></div>
+</div>
     <div class="btn-row">
       <button class="big-btn" id="resumeBtn">继续奔跑</button>
       <button class="ghost-btn" id="quitBtn">结束本局</button>
@@ -9745,7 +9876,7 @@ var landTimer=0, jumpTimer=0, slideAnim=0, mult=1;
 var spawnIn=30, reservations=[];
 
 var scene=new THREE.Scene();
-scene.fog=new THREE.Fog(0xbfe6ff,52,175);
+scene.fog=new THREE.Fog(0xa9d6f2,58,185);
 var camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,0.1,400);
 var renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setSize(innerWidth,innerHeight);
@@ -9754,7 +9885,7 @@ renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.28;
+renderer.toneMappingExposure=1.14;
 $('game').appendChild(renderer.domElement);
 
 var toonGrad=(function(){
@@ -9768,17 +9899,17 @@ addEventListener('resize',function(){
 });
 
 /* ================= 灯光与天空 ================= */
-scene.add(new THREE.HemisphereLight(0xeaf6ff,0x8a7a5a,1.45));
-scene.add(new THREE.AmbientLight(0xffffff,0.42));
-var sun=new THREE.DirectionalLight(0xfff4dc,2.5);
-sun.position.set(-14,24,10);sun.castShadow=true;
-sun.shadow.mapSize.set(1024,1024);
-sun.shadow.camera.left=-16;sun.shadow.camera.right=16;
-sun.shadow.camera.top=22;sun.shadow.camera.bottom=-34;
+scene.add(new THREE.HemisphereLight(0xdff2ff,0x7a5c3e,0.95));
+scene.add(new THREE.AmbientLight(0xffffff,0.14));
+var sun=new THREE.DirectionalLight(0xffe3b3,3.1);
+sun.position.set(-18,26,6);sun.castShadow=true;
+sun.shadow.mapSize.set(innerWidth>900?2048:1024,innerWidth>900?2048:1024);
+sun.shadow.camera.left=-14;sun.shadow.camera.right=14;
+sun.shadow.camera.top=20;sun.shadow.camera.bottom=-32;
 sun.shadow.camera.near=2;sun.shadow.camera.far=70;
-sun.shadow.bias=-0.0006;
+sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.03;
 scene.add(sun);scene.add(sun.target);sun.target.position.set(0,0,-14);
-var fill=new THREE.DirectionalLight(0x9fd8ff,0.45);fill.position.set(12,10,16);scene.add(fill);
+var fill=new THREE.DirectionalLight(0x7fc4ff,0.35);fill.position.set(12,10,16);scene.add(fill);
 
 function canvasTex(w,h,draw,rx,ry){
   var c=document.createElement('canvas');c.width=w;c.height=h;
@@ -9794,7 +9925,7 @@ var sky=new THREE.Mesh(new THREE.SphereGeometry(320,24,14),new THREE.ShaderMater
   uniforms:{},
   vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
   fragmentShader:'varying vec3 vP;void main(){float h=normalize(vP).y;'+
-    'vec3 top=vec3(0.10,0.48,0.98);vec3 mid=vec3(0.45,0.78,1.0);vec3 low=vec3(0.92,0.98,1.0);'+
+    'vec3 top=vec3(0.05,0.42,0.95);vec3 mid=vec3(0.30,0.68,1.00);vec3 low=vec3(0.66,0.84,0.97);'+
     'vec3 c=h>0.16?mix(mid,top,smoothstep(0.16,0.65,h)):mix(low,mid,smoothstep(-0.08,0.16,h));'+
     'gl_FragColor=vec4(c,1.0);}'
 }));
@@ -9807,7 +9938,7 @@ var sunSprite=new THREE.Sprite(new THREE.SpriteMaterial({
     gr.addColorStop(0.55,'rgba(255,150,70,.38)');gr.addColorStop(1,'rgba(255,120,60,0)');
     g.fillStyle=gr;g.fillRect(0,0,256,256);
   }),transparent:true,depthWrite:false,fog:false}));
-sunSprite.position.set(-46,30,-190);sunSprite.scale.set(95,95,1);scene.add(sunSprite);
+sunSprite.position.set(-52,38,-190);sunSprite.scale.set(58,58,1);scene.add(sunSprite);
 /* 云朵 */
 var cloudTex=canvasTex(256,128,function(g){
   g.fillStyle='rgba(255,244,230,.92)';
@@ -9816,78 +9947,134 @@ var cloudTex=canvasTex(256,128,function(g){
 });
 var clouds=[];
 for(var i=0;i<14;i++){
-  var cl=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex,transparent:true,opacity:rand(.55,.95),depthWrite:false,fog:false}));
-  cl.position.set(rand(-95,95),rand(20,52),rand(-210,-70));
-  var s=rand(20,44);cl.scale.set(s,s*0.42,1);scene.add(cl);clouds.push(cl);
+  var cl=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex,transparent:true,opacity:rand(.35,.7),depthWrite:false,fog:false}));
+  cl.position.set(rand(-95,95),rand(30,58),rand(-210,-90));
+  var s=rand(16,34);cl.scale.set(s,s*0.42,1);scene.add(cl);clouds.push(cl);
 }
 
 /* ================= 轨道环境 ================= */
 var scrollTex=[];
 function trackTexture(){
   return canvasTex(512,512,function(g,w,h){
-    g.fillStyle='#6b5f73';g.fillRect(0,0,w,h);
-    for(var i=0;i<2600;i++){ /* 道砟碎石 */
-      g.fillStyle=pick(['#5a4f68','#3e3549','#665a76','#554763']);
+    g.fillStyle='#665a63';g.fillRect(0,0,w,h); /* 暖灰道砟底（原紫灰） */
+    for(var i=0;i<2600;i++){
+      g.fillStyle=pick(['#574c58','#776a6d','#4a404e','#857579','#9a7d5f']);
       g.fillRect(Math.random()*w,Math.random()*h,rand(2,6),rand(2,5));
     }
-    /* 三条轨道的枕木 */
     LANES.forEach(function(lx){
       var cx=(lx+5.4)/10.8*w;
-      for(var y=6;y<h;y+=42){
-        g.fillStyle='#6e4a2f';g.fillRect(cx-52,y,104,20);
-        g.fillStyle='#845c39';g.fillRect(cx-52,y,104,6);
-        g.fillStyle='rgba(0,0,0,.28)';g.fillRect(cx-52,y+16,104,4);
+      g.fillStyle='rgba(38,30,44,.34)';g.fillRect(cx-58,0,116,h); /* 深色道床带：车道分区 */
+      g.fillStyle='rgba(20,16,26,.30)'; /* 道心油污 */
+      g.beginPath();g.ellipse(cx,h/2,26,h/2,0,0,7);g.fill();
+      for(var y=6;y<h;y+=42){ /* 枕木：木纹+端头+投影边 */
+        g.fillStyle='#7a4e2a';g.fillRect(cx-52,y,104,20);
+        g.fillStyle='#96683a';g.fillRect(cx-52,y,104,6);
+        g.fillStyle='rgba(0,0,0,.35)';g.fillRect(cx-52,y+16,104,4);
+        g.strokeStyle='rgba(60,36,14,.55)';g.lineWidth=2;
+        g.beginPath();g.moveTo(cx-48,y+11);g.lineTo(cx+48,y+11);g.stroke();
+        g.fillStyle='#a87a48';g.fillRect(cx-52,y,5,20);g.fillRect(cx+47,y,5,20);
       }
+      [-0.56,0.56].forEach(function(off){ /* 钢轨落影带，烘焙接触感 */
+        var rx=(lx+off+5.4)/10.8*w;
+        g.fillStyle='rgba(0,0,0,.38)';g.fillRect(rx-5,0,10,h);
+      });
     });
-    g.fillStyle='rgba(255,217,59,.75)';
+    g.fillStyle='rgba(255,217,59,.85)'; /* 两侧纵向边线 */
     g.fillRect(14,0,5,h);g.fillRect(w-19,0,5,h);
+    g.fillStyle='rgba(0,0,0,.25)';g.fillRect(26,0,8,h);g.fillRect(w-34,0,8,h); /* 排水沟 */
   },1,30);
 }
 var groundTex=trackTexture();scrollTex.push({tex:groundTex,len:8});
 var ground=new THREE.Mesh(new THREE.PlaneGeometry(10.8,240),
-  new THREE.MeshStandardMaterial({map:groundTex,roughness:.82,metalness:.08}));
+  new THREE.MeshStandardMaterial({map:groundTex,roughness:.95,metalness:0}));
 ground.rotation.x=-Math.PI/2;ground.position.z=-105;ground.receiveShadow=true;scene.add(ground);
 
-/* 钢轨 */
-var railMat=new THREE.MeshStandardMaterial({color:0xd9e4ee,metalness:0.92,roughness:0.24});
-var railGeo=new THREE.BoxGeometry(0.11,0.13,240);
+/* 钢轨：无环境贴图时金属度必须降，否则发黑；双层（轨底暗+轨头亮）只多 6 个长盒 */
+var railMat=new THREE.MeshStandardMaterial({color:0xe8f1f8,metalness:0.35,roughness:0.32,emissive:0x141c26});
+var railBaseMat=new THREE.MeshStandardMaterial({color:0x4a4238,metalness:0.2,roughness:0.7});
+var railGeo=new THREE.BoxGeometry(0.09,0.12,240);
+var railBaseGeo=new THREE.BoxGeometry(0.2,0.05,240);
 LANES.forEach(function(lx){[-0.56,0.56].forEach(function(off){
-  var r=new THREE.Mesh(railGeo,railMat);r.position.set(lx+off,0.075,-105);scene.add(r);
+  var rb=new THREE.Mesh(railBaseGeo,railBaseMat);rb.position.set(lx+off,0.025,-105);scene.add(rb);
+  var r=new THREE.Mesh(railGeo,railMat);r.position.set(lx+off,0.1,-105);scene.add(r);
 });});
-
 /* 站台 + 涂鸦墙 */
-var paveTex=canvasTex(256,256,function(g,w,h){
-  g.fillStyle='#8d8496';g.fillRect(0,0,w,h);
-  g.strokeStyle='rgba(60,50,75,.5)';g.lineWidth=3;
-  for(var i=0;i<=4;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64,h);g.stroke();
-    g.beginPath();g.moveTo(0,i*64);g.lineTo(w,i*64);g.stroke();}
-  g.fillStyle='#ffd93b';g.fillRect(0,18,w,16);
-  g.fillStyle='#4a2c14';
-  for(var x=8;x<w;x+=32){g.beginPath();g.arc(x,26,5,0,7);g.fill();}
-},1,40);
-scrollTex.push({tex:paveTex,len:6});
+/* 站台：盲道改纵向连续黄带（贴轨道侧边缘），左右镜像两张贴图 */
+function paveTexture(edgeAtRight){
+  return canvasTex(256,256,function(g,w,h){
+    g.fillStyle='#9a8f96';g.fillRect(0,0,w,h);
+    for(var i=0;i<900;i++){g.fillStyle=pick(['#8d828e','#a89da4','#7e7384']);
+      g.fillRect(Math.random()*w,Math.random()*h,rand(2,5),rand(2,4));}
+    g.strokeStyle='rgba(60,50,66,.55)';g.lineWidth=3;
+    for(var x=0;x<=w;x+=64){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();}
+    for(var y=0;y<=h;y+=64){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();}
+    var bx=edgeAtRight?w-36:8; /* 盲道带：纵向 */
+    g.fillStyle='#ffd93b';g.fillRect(bx,0,28,h);
+    g.fillStyle='#c78f00';
+    for(var yy=10;yy<h;yy+=26)for(var xx=0;xx<2;xx++){
+      g.beginPath();g.arc(bx+8+xx*12,yy,3.4,0,7);g.fill();}
+    g.fillStyle='#ffffff';g.fillRect(edgeAtRight?w-6:0,0,6,h); /* 站台边缘白线 */
+    g.fillStyle='rgba(0,0,0,.18)';g.fillRect(edgeAtRight?0:w-14,0,14,h); /* 墙根暗角 */
+  },1,40);
+}
+var paveTexL=paveTexture(true),paveTexR=paveTexture(false);
+scrollTex.push({tex:paveTexL,len:6},{tex:paveTexR,len:6});
+var platSideMat=new THREE.MeshStandardMaterial({color:0x6e6178,roughness:.95});
 [-1,1].forEach(function(side){
+  var topMat=new THREE.MeshStandardMaterial({map:side<0?paveTexL:paveTexR,roughness:.95});
   var plat=new THREE.Mesh(new THREE.BoxGeometry(3.4,0.55,240),
-    new THREE.MeshStandardMaterial({map:paveTex,roughness:.95}));
+    [platSideMat,platSideMat,topMat,platSideMat,platSideMat,platSideMat]);
   plat.position.set(side*7.1,0.27,-105);plat.receiveShadow=true;scene.add(plat);
 });
+/* 涂鸦墙：砖色变化 + bubble 字母（黑描边/投影/高光/滴痕）+ 海报 + 墙根污渍 */
 function wallTexture(seedHue){
   return canvasTex(1024,256,function(g,w,h){
-    g.fillStyle='#a08bb5';g.fillRect(0,0,w,h);
-    g.strokeStyle='rgba(50,38,66,.55)';g.lineWidth=3;
-    for(var y=0;y<h;y+=42){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();
-      for(var x=(y/42%2)*52;x<w;x+=104){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+42);g.stroke();}}
-    var cols=['#ff6b6b','#ffd93b','#4ecdc4','#ff9ff3','#54a0ff','#1dd1a1','#ff9a3d'];
-    for(var i=0;i<7;i++){ /* 涂鸦色块与圆圈 */
-      g.fillStyle=cols[(i+seedHue)%cols.length];g.globalAlpha=.88;
-      var x=rand(0,w-150),y=rand(28,h-110);
-      g.beginPath();g.roundRect(x,y,rand(80,170),rand(42,84),20);g.fill();
-      g.globalAlpha=.95;g.fillStyle='#fff';
-      g.beginPath();g.arc(x+rand(24,60),y+rand(20,44),rand(9,17),0,7);g.fill();
+    var brickCols=['#9a7fae','#8f74a4','#a58ab4','#86699c'];
+    g.fillStyle='#6e5684';g.fillRect(0,0,w,h); /* 砂浆底 */
+    for(var y=0,row=0;y<h;y+=42,row++){
+      for(var x=(row%2)*-52;x<w;x+=104){
+        g.fillStyle=brickCols[Math.floor(Math.random()*brickCols.length)];
+        g.fillRect(x+2,y+2,100,38);
+      }
     }
-    g.globalAlpha=1;g.fillStyle='rgba(255,255,255,.92)';
-    g.font='900 44px sans-serif';
-    g.fillText('NAIWA RUN',rand(30,560),rand(70,200));
+    var words=[['NAIWA!','#ffd93b'],['RUN!!','#ff6b6b'],['SOAIX','#4ecdc4'],['奶娃!','#ff9ff3']];
+    var cols=['#ff6b6b','#ffd93b','#4ecdc4','#ff9ff3','#54a0ff','#1dd1a1'];
+    for(var k=0;k<2;k++){ /* 每块墙两幅 bubble 字 */
+      var wd=words[(seedHue+k*2)%words.length];
+      g.save();g.translate(46+k*512,158);g.rotate(-0.035);
+      g.font='900 italic 96px sans-serif';g.lineJoin='round';
+      g.fillStyle='rgba(30,16,48,.85)';g.fillText(wd[0],7,9); /* 投影偏移 */
+      g.strokeStyle='#2b1a3e';g.lineWidth=17;g.strokeText(wd[0],0,0); /* 粗黑描边 */
+      g.fillStyle=wd[1];g.fillText(wd[0],0,0);
+      g.fillStyle='rgba(255,255,255,.5)';g.font='900 italic 96px sans-serif';
+      g.fillText(wd[0],-2,-5); /* 高光错位 */
+      g.restore();
+      g.fillStyle=wd[1]; /* 滴痕 */
+      for(var d=0;d<5;d++){var dx=80+k*512+Math.random()*340;
+        g.fillRect(dx,166,5,rand(14,40));}
+      for(var s=0;s<4;s++){ /* 星星点缀 */
+        var sx=40+k*512+Math.random()*440,sy=36+Math.random()*60;
+        g.fillStyle=cols[(s+seedHue)%cols.length];
+        g.beginPath();
+        for(var p=0;p<10;p++){var a=p*Math.PI/5-Math.PI/2,r=p%2?6:15;
+          g[p?'lineTo':'moveTo'](sx+Math.cos(a)*r,sy+Math.sin(a)*r);}
+        g.closePath();g.fill();
+      }
+    }
+    /* 海报：白底+彩头+奶娃黄圆脸 */
+    g.save();g.translate(872,52);g.rotate(0.03);
+    g.fillStyle='#fff8ec';g.fillRect(0,0,104,142);
+    g.fillStyle='#ff7a1a';g.fillRect(0,0,104,34);
+    g.fillStyle='#fff';g.font='900 22px sans-serif';g.textAlign='center';
+    g.fillText('奶娃快跑',52,25);
+    g.fillStyle='#ffc93c';g.beginPath();g.arc(52,82,30,0,7);g.fill();
+    g.fillStyle='#fff0d0';g.beginPath();g.ellipse(52,94,17,14,0,0,7);g.fill();
+    g.fillStyle='#5dbb63';g.beginPath();g.arc(41,66,6,0,7);g.arc(63,66,6,0,7);g.fill();
+    g.fillStyle='#8a7a66';g.fillRect(14,122,76,6);g.restore();g.textAlign='left';
+    var gr=g.createLinearGradient(0,h-70,0,h); /* 墙根污渍渐变（canvas 底=墙底） */
+    gr.addColorStop(0,'rgba(30,20,44,0)');gr.addColorStop(1,'rgba(30,20,44,.5)');
+    g.fillStyle=gr;g.fillRect(0,h-70,w,70);
+    g.fillStyle='rgba(0,0,0,.28)';g.fillRect(0,14,w,16); /* 墙顶压边投影 */
     g.fillStyle='#ffd93b';g.fillRect(0,0,w,14);
   },7,1);
 }
@@ -9898,7 +10085,7 @@ scrollTex.push({tex:wallTexL,len:240/7},{tex:wallTexR,len:240/7});
     new THREE.MeshStandardMaterial({map:pair[1],roughness:.95}));
   wall.position.set(pair[0]*8.85,2.85,-105);
   wall.rotation.y=pair[0]<0?Math.PI/2:-Math.PI/2;
-  scene.add(wall);
+  wall.receiveShadow=true;scene.add(wall);
   var cap=new THREE.Mesh(new THREE.BoxGeometry(0.35,0.22,240),
     new THREE.MeshStandardMaterial({color:0xffd93b,roughness:.6}));
   cap.position.set(pair[0]*8.85,5.2,-105);scene.add(cap);
@@ -10036,12 +10223,132 @@ for(var ppi=0;ppi<12;ppi++){
   if(ppi%3===0)prop.rotation.y=pside>0?Math.PI:0;
   scene.add(prop);props.push(prop);
 }
-/* 远山剪影 + 飞鸟 */
-[-70,-30,25,70].forEach(function(x,i){
-  var hill=new THREE.Mesh(new THREE.ConeGeometry(46+i*7,30+i*5,5),
-    new THREE.MeshBasicMaterial({color:0x6aa8d8,fog:true}));
-  hill.position.set(x,4,-235);scene.add(hill);
+/* 飞鸟 */
+/* ---- 中层商业楼（墙后 7.5~12m，补上墙与高层之间的断档） ---- */
+var shopSignTex=['奶娃便利店','鹦鹉用品','SOAIX CAFE','一晤书店'].map(function(t,i){
+  var bg=['#ff7a1a','#37c978','#2ea8e0','#9b5de5'][i];
+  return canvasTex(512,96,function(g,w,h){
+    g.fillStyle=bg;g.fillRect(0,0,w,h);
+    g.fillStyle='rgba(255,255,255,.28)';g.fillRect(0,0,w,14);
+    g.fillStyle='#fff';g.font='900 54px sans-serif';g.textAlign='center';
+    g.shadowColor='rgba(0,0,0,.4)';g.shadowOffsetY=4;
+    g.fillText(t,w/2,66);g.shadowOffsetY=0;g.textAlign='left';
+  });
 });
+function makeMidBlock(i){
+  var side=i%2?1:-1,hgt=rand(7.5,12),g=new THREE.Group();
+  var body=new THREE.Mesh(new THREE.BoxGeometry(5,hgt,9),pick(buildingMats));
+  body.position.y=hgt/2;g.add(body);
+  var parapet=new THREE.Mesh(new THREE.BoxGeometry(5.4,0.5,9.4),
+    stdMat(pick([0xffd93b,0xff6b6b,0x4ecdc4,0xffffff]),0.7));
+  parapet.position.y=hgt+0.2;g.add(parapet);
+  var sign=new THREE.Mesh(new THREE.PlaneGeometry(8.4,1.55),
+    new THREE.MeshStandardMaterial({map:shopSignTex[i%4],roughness:.5,
+      emissive:0xffffff,emissiveMap:shopSignTex[i%4],emissiveIntensity:.28}));
+  sign.position.set(-side*2.56,hgt-1.35,0);
+  sign.rotation.y=side>0?-Math.PI/2:Math.PI/2;g.add(sign);
+  g.position.set(side*12.6,0,-i*40-26);
+  scene.add(g);props.push(g); /* 借 props 回收 */
+  return g;
+}
+for(var mbi=0;mbi<6;mbi++)makeMidBlock(mbi);
+
+/* ---- 屋顶广告牌（墙上方，面向轨道） ---- */
+function makeBillboard(i){
+  var side=i%2?1:-1,ad=adTexts[i%adTexts.length],g=new THREE.Group();
+  var pole=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,7.4,8),steelMat);
+  pole.position.y=3.7;g.add(pole);
+  var tex=canvasTex(512,192,function(g2,w,h){
+    g2.fillStyle=ad[1];g2.fillRect(0,0,w,h);
+    g2.strokeStyle='#2b1a3e';g2.lineWidth=14;g2.strokeRect(7,7,w-14,h-14);
+    g2.fillStyle=ad[2];g2.font='900 84px sans-serif';g2.textAlign='center';
+    g2.fillText(ad[0],w/2,h/2+8);
+    g2.font='700 36px sans-serif';g2.fillText('soaix.com',w/2,h/2+62);
+    g2.textAlign='left';
+  });
+  var board=new THREE.Mesh(new THREE.BoxGeometry(0.16,2.1,5.6),
+    [new THREE.MeshStandardMaterial({map:tex,roughness:.5}),
+     new THREE.MeshStandardMaterial({map:tex,roughness:.5}),
+     steelMat,steelMat,steelMat,steelMat]);
+  board.position.y=7.9;g.add(board);
+  g.position.set(side*10.6,0,-i*60-52);
+  scene.add(g);adBoards.push(g); /* 借 adBoards 回收 */
+  return g;
+}
+for(var bbi=0;bbi<4;bbi++)makeBillboard(bbi);
+
+/* ---- 跨线桥/信号桥（头顶掠过=速度感；底沿 5.75m，玩家车顶跑头顶约 5.17m 不穿模） ---- */
+var trussTex=canvasTex(512,64,function(g,w,h){
+  g.clearRect(0,0,w,h);
+  g.strokeStyle='#33415e';g.lineWidth=11;
+  g.beginPath();g.moveTo(0,6);g.lineTo(w,6);g.moveTo(0,h-6);g.lineTo(w,h-6);g.stroke();
+  g.lineWidth=8;g.beginPath();
+  for(var x=0;x<w;x+=64){g.moveTo(x,h-6);g.lineTo(x+64,6);g.moveTo(x,6);g.lineTo(x+64,h-6);}
+  g.stroke();
+});
+var bridgeSignTex=['奶娃站 NAIWA','SOAIX EXPRESS','下一站 · 终点站'].map(function(t){
+  return canvasTex(640,128,function(g,w,h){
+    g.fillStyle='#123a6e';g.fillRect(0,0,w,h);
+    g.strokeStyle='#ffd93b';g.lineWidth=8;g.strokeRect(6,6,w-12,h-12);
+    g.fillStyle='#fff';g.font='900 62px sans-serif';g.textAlign='center';
+    g.fillText(t,w/2,86);g.textAlign='left';
+  });
+});
+var bridgeLampMat=new THREE.MeshStandardMaterial({color:0xfff3c4,emissive:0xffc95e,emissiveIntensity:2.6});
+var bridgeLampGeo=new THREE.SphereGeometry(0.14,10,10);
+function makeBridge(i){
+  var g=new THREE.Group();
+  [-6.6,6.6].forEach(function(x){
+    var post=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.16,6.0,10),steelMat);
+    post.position.set(x,3.55,0);g.add(post);
+    var foot=new THREE.Mesh(new THREE.BoxGeometry(0.55,0.5,0.55),steelMat);
+    foot.position.set(x,0.8,0);g.add(foot);
+  });
+  var truss=new THREE.Mesh(new THREE.PlaneGeometry(13.4,1.05),
+    new THREE.MeshStandardMaterial({map:trussTex,transparent:true,alphaTest:.35,
+      side:THREE.DoubleSide,roughness:.6,metalness:.4}));
+  truss.position.y=6.35;g.add(truss);
+  var sign=shadowed(new THREE.Mesh(new THREE.BoxGeometry(4.8,1.0,0.18),
+    [steelMat,steelMat,steelMat,steelMat,
+     new THREE.MeshStandardMaterial({map:bridgeSignTex[i%3],roughness:.5}),steelMat]));
+  sign.position.set(0,6.3,0.14);g.add(sign);
+  [-3.4,0,3.4].forEach(function(x){
+    var lamp=new THREE.Mesh(bridgeLampGeo,bridgeLampMat);
+    lamp.position.set(x,5.72,0);g.add(lamp);
+  });
+  g.position.z=-48-i*80;
+  scene.add(g);gantries.push(g); /* 借 gantries 回收 */
+  return g;
+}
+for(var bri=0;bri<3;bri++)makeBridge(bri);
+
+/* ---- 远景天际线剪影（替代白色远山锥；静态远景不滚动，1 个 draw call） ---- */
+var skylineTex=canvasTex(1024,256,function(g,w,h){
+  g.clearRect(0,0,w,h);
+  function layer(color,alpha,minH,maxH,win){
+    g.globalAlpha=alpha;g.fillStyle=color;
+    var x=-10;
+    while(x<w+10){
+      var bw=rand(34,86),bh=rand(minH,maxH);
+      g.fillRect(x,h-bh,bw,bh);
+      if(Math.random()<.3)g.fillRect(x+bw*0.3,h-bh-14,bw*0.34,14); /* 屋顶水箱/机房 */
+      if(win){g.fillStyle='rgba(255,233,163,.9)';
+        for(var wy=h-bh+12;wy<h-14;wy+=18)for(var wx=x+7;wx<x+bw-9;wx+=15)
+          if(Math.random()<.4)g.fillRect(wx,wy,6,8);
+        g.fillStyle=color;}
+      x+=bw+rand(2,16);
+    }
+    g.globalAlpha=1;
+  }
+  layer('#7fb2e5',.55,60,170,false);   /* 远层：浅蓝 */
+  layer('#4a5f9e',.85,36,128,true);    /* 近层：蓝紫+亮窗 */
+  g.strokeStyle='rgba(58,74,120,.9)';g.lineWidth=5; /* 吊车剪影 */
+  g.beginPath();g.moveTo(790,h);g.lineTo(790,58);g.lineTo(920,58);
+  g.moveTo(790,58);g.lineTo(716,84);g.moveTo(884,58);g.lineTo(884,104);g.stroke();
+});
+var skyline=new THREE.Mesh(new THREE.PlaneGeometry(320,52),
+  new THREE.MeshBasicMaterial({map:skylineTex,transparent:true,depthWrite:false,fog:false}));
+skyline.position.set(0,19,-218);scene.add(skyline);
 var birds=[];
 for(var bdi=0;bdi<7;bdi++){
   var bird=new THREE.Group();
@@ -10135,14 +10442,363 @@ function setHeroSprite(k){
 }
 window.__setHeroSprite=setHeroSprite;
 /* 地面投影圈（跳跃落点提示） */
-var blobShadow=new THREE.Mesh(new THREE.CircleGeometry(0.66,24),
-  new THREE.MeshBasicMaterial({color:0x1a0f2e,transparent:true,opacity:0.32,depthWrite:false}));
-blobShadow.rotation.x=-Math.PI/2;blobShadow.position.y=0.03;scene.add(blobShadow);
+/* 地面软影（径向渐变，跳跃落点提示） */
+var blobShadowTex=canvasTex(128,128,function(g,w,h){
+  var gr=g.createRadialGradient(64,64,4,64,64,62);
+  gr.addColorStop(0,'rgba(26,15,46,0.85)');
+  gr.addColorStop(0.55,'rgba(26,15,46,0.45)');
+  gr.addColorStop(1,'rgba(26,15,46,0)');
+  g.fillStyle=gr;g.fillRect(0,0,w,h);
+},1,1);
+var blobShadow=new THREE.Mesh(new THREE.PlaneGeometry(1.55,1.55),
+  new THREE.MeshBasicMaterial({map:blobShadowTex,transparent:true,opacity:0.42,depthWrite:false}));
+blobShadow.rotation.x=-Math.PI/2;blobShadow.position.y=0.03;blobShadow.renderOrder=1;scene.add(blobShadow);
 
+/* ================= 奶娃动画系统 v2 =================
+   刚体 GLB 整身姿态 + 可选顶点摆动手脚。符号约定：前进 -z，
+   rotation.x 负=前倾，正=后仰/滑铲后躺；右移 laneVelX>0 时 roll/yaw 为负。 */
+var HERO_BASE=0.86;          /* bodyG 基础缩放（与原代码一致） */
+var HERO_SWING=1;            /* B层顶点摆动总开关：0=关，1=开 */
+var HERO_GRADE=1;            /* 顶点色校正开关：0=关，1=开（先截图验收再开） */
+var heroAnim={
+  pitch:0,roll:0,yaw:0,posY:0,posZ:0,sx:1,sy:1,sz:1,   /* 阻尼后的基础姿态 */
+  sq:0,sqV:0,                 /* 挤压弹簧（sy=1+sq） */
+  slideBlend:0,airBlend:0,amp:0,
+  prevGrounded:true,prevVy:0,prevSliding:0,prevPhase:0,stepSide:1,
+  crashT:0,crashHit:false,starAcc:0,dustAcc:0,ghostAcc:0,
+  spriteMode:'',uniforms:null,ghosts:[],ghostIdx:0
+};
+function heroDamp(cur,target,k,dt){return cur+(target-cur)*(1-Math.exp(-k*dt));}
+
+/* B层：给 GLB 材质注入顶点摆动。权重按几何归一化坐标：
+   腿=低处且偏离中线，臂=两侧中段且越靠手越大；同侧臂腿反相。
+   假设几何 Y 朝上、X 横向（Hunyuan 导出通常如此）；若手脚摆动方向
+   与身体前后不一致，把 HERO_FWD 改为 -1（只影响空/滑的定向偏移，
+   跑步摆动本身对符号不敏感）。 */
+var HERO_FWD=1;
+function heroPatchSwingMaterial(mat,geo){
+  if(!HERO_SWING)return;
+  if(!geo.boundingBox)geo.computeBoundingBox();
+  var box=geo.boundingBox,size=new THREE.Vector3();
+  box.getSize(size);
+  var u={uHeroPhase:{value:0},uHeroAmp:{value:0},uHeroAir:{value:0},
+    uHeroSlide:{value:0},uHeroFwd:{value:HERO_FWD},
+    uHeroMin:{value:box.min.clone()},uHeroSize:{value:size}};
+  heroAnim.uniforms=u;
+  mat.onBeforeCompile=function(sh){
+    for(var k in u)sh.uniforms[k]=u[k];
+    sh.vertexShader=[
+      'uniform float uHeroPhase;uniform float uHeroAmp;',
+      'uniform float uHeroAir;uniform float uHeroSlide;uniform float uHeroFwd;',
+      'uniform vec3 uHeroMin;uniform vec3 uHeroSize;'
+    ].join('\n')+'\n'+sh.vertexShader.replace('#include <begin_vertex>',[
+      '#include <begin_vertex>',
+      'vec3 hp=(position-uHeroMin)/max(uHeroSize,vec3(0.001));',
+      'float hSide=hp.x<0.5?-1.0:1.0;',
+      'float hOff=abs(hp.x-0.5);',
+      'float legW=(1.0-smoothstep(0.20,0.40,hp.y))*smoothstep(0.04,0.14,hOff);',
+      'float armW=smoothstep(0.30,0.42,hOff)*(1.0-smoothstep(0.40,0.78,hp.y))',
+      '          *smoothstep(0.28,0.38,hp.y);',
+      'float hPh=uHeroPhase+(hSide>0.0?0.0:3.14159265);',
+      'float legSwing=sin(hPh);',
+      'float hH=uHeroSize.y;',
+      /* 跑：腿前后摆 + 摆动期抬脚；臂与同侧腿反相大摆 */
+      'transformed.z+=uHeroFwd*uHeroAmp*hH*(legSwing*legW*0.21-legSwing*armW*0.19);',
+      'transformed.y+=uHeroAmp*hH*(max(0.0,cos(hPh))*legW*0.055',
+      '                            +max(0.0,-cos(hPh))*armW*0.02);',
+      /* 空中：劈腿（一前一后）+ 双臂上举后摆 */
+      'transformed.z+=uHeroFwd*uHeroAir*hH*(legW*hSide*0.16-armW*0.10);',
+      'transformed.y+=uHeroAir*hH*armW*0.20;',
+      /* 滑铲：双腿前伸、双臂后撑 */
+      'transformed.z+=uHeroFwd*uHeroSlide*hH*(legW*0.26-armW*0.14);',
+      /* 躯干上部随步伐轻微前后滞后（肚皮果冻感，幅度小） */
+      'transformed.z+=uHeroFwd*uHeroAmp*hH*smoothstep(0.55,1.0,hp.y)',
+      '              *sin(uHeroPhase*2.0+0.9)*0.018;'
+    ].join('\n'));
+  };
+  mat.customProgramCacheKey=function(){return 'naiwa-swing';};
+}
+
+/* 可选：顶点色校正——提饱和（黄更暖）、近白肚皮压成奶油色、暗部橄榄加深。
+   顶点色空间未知，默认关闭；打开后用 ?shot=hero-front 对照三视图验收。 */
+function heroGradeVertexColors(geo){
+  var attr=geo.attributes&&geo.attributes.color;
+  var pos=geo.attributes&&geo.attributes.position;
+  if(!attr||!pos)return;
+  if(!geo.boundingBox)geo.computeBoundingBox();
+  var bb=geo.boundingBox,sx=bb.max.x-bb.min.x||1,sy=bb.max.y-bb.min.y||1,sz=bb.max.z-bb.min.z||1;
+  for(var i=0;i<attr.count;i++){
+    var r=attr.getX(i),g=attr.getY(i),b=attr.getZ(i);
+    var nx=(pos.getX(i)-bb.min.x)/sx, ny=(pos.getY(i)-bb.min.y)/sy, nz=(pos.getZ(i)-bb.min.z)/sz;
+    var mn=Math.min(r,g,b), avg=(r+g+b)/3;
+    var off=Math.abs(nx-0.5);
+    var isFoot=ny<0.13&&off>0.05;
+    var isHand=ny>0.22&&ny<0.48&&off>0.33;
+    if(isFoot||isHand){ /* 橄榄绿手脚（三视图） */
+      var t=0.95;
+      r=lerp(r,0.30,t);g=lerp(g,0.34,t);b=lerp(b,0.12,t);
+    }else if(mn>0.78){ /* 奶油肚皮 */
+      r=lerp(r,1.00,0.6);g=lerp(g,0.93,0.6);b=lerp(b,0.76,0.6);
+    }else{ /* 暖黄身体增饱和 */
+      var sat=1.35;
+      r=clamp(avg+(r-avg)*sat,0,1)*1.02;
+      g=clamp(avg+(g-avg)*sat,0,1)*0.96;
+      b=clamp(avg+(b-avg)*sat,0,1)*0.82;
+    }
+    attr.setXYZ(i,clamp(r,0,1),clamp(g,0,1),clamp(b,0,1));
+  }
+  attr.needsUpdate=true;
+}
+
+/* 残影池：克隆 wrap（共享几何），5 个轮换，高速/急换道/滑铲时生成 */
+function heroInitGhosts(){
+  var A=heroAnim;
+  if(A.ghosts.length||!window.__naiwaWrap)return;
+  for(var i=0;i<5;i++){
+    var holder=new THREE.Group();
+    var clone=window.__naiwaWrap.clone(true),mats=[];
+    clone.traverse(function(o){
+      if(o.isMesh){
+        o.material=new THREE.MeshBasicMaterial({color:0xffd93b,transparent:true,
+          opacity:0,depthWrite:false});
+        o.castShadow=false;o.receiveShadow=false;mats.push(o.material);
+      }
+    });
+    holder.add(clone);holder.visible=false;scene.add(holder);
+    A.ghosts.push({obj:holder,mats:mats,life:0,base:new THREE.Vector3(1,1,1)});
+  }
+}
+function heroSpawnGhost(){
+  var A=heroAnim;
+  heroInitGhosts();
+  if(!A.ghosts.length)return;
+  var gh=A.ghosts[A.ghostIdx%A.ghosts.length];A.ghostIdx++;
+  bodyG.getWorldPosition(gh.obj.position);
+  bodyG.getWorldQuaternion(gh.obj.quaternion);
+  bodyG.getWorldScale(gh.base);
+  gh.obj.scale.copy(gh.base);
+  gh.obj.visible=true;gh.life=0.26;
+}
+function heroUpdateGhosts(dt){
+  var A=heroAnim;
+  for(var i=0;i<A.ghosts.length;i++){
+    var gh=A.ghosts[i];
+    if(gh.life<=0)continue;
+    gh.life-=dt;
+    var t=Math.max(gh.life,0)/0.26;
+    var op=0.16*t;
+    for(var j=0;j<gh.mats.length;j++)gh.mats[j].opacity=op;
+    var grow=1+(1-t)*0.05;
+    gh.obj.scale.set(gh.base.x*grow,gh.base.y*grow,gh.base.z*grow);
+    if(gh.life<=0)gh.obj.visible=false;
+  }
+}
+
+/* 影子：随高度缩小变淡，滑铲时沿 z 拉长并后移（身体后躺） */
+function updateHeroShadow(){
+  var support=(state==='playing'||state==='countdown')?supportHeight():0;
+  var hAbove=Math.max(playerY-support,0);
+  var base=clamp(1-hAbove*0.11,0.42,1);
+  var sl=heroAnim.slideBlend;
+  blobShadow.position.set(playerX+bodyG.position.x,support+0.03,0.45*sl);
+  blobShadow.scale.set(base*(1+sl*0.25),base*(1+sl*0.95),1);
+  blobShadow.material.opacity=0.42*base*(1-sl*0.15);
+}
+
+/* 主更新：每帧调用一次，完全接管 bodyG 变换与 runPhase 推进 */
+function updateHeroAnim(dt){
+  var A=heroAnim;
+  if(typeof heroReady!=='undefined'&&heroReady)return; /* Kenney 骨骼路径启用时不接管 */
+  var playing=state==='playing',countdown=state==='countdown',
+      menu=state==='menu',over=state==='over';
+  var sf=clamp((speed-15)/21,0,1); /* 速度因子 0..1 */
+
+  /* sprite 兜底朝向：菜单正面、游戏中背面；截图静止模式不干预 */
+  if(!window.__shotStatic){
+    heroSprite.visible=!naiwaReady;
+    var wantMode=menu?'front':'back';
+    if(A.spriteMode!==wantMode){A.spriteMode=wantMode;setHeroSprite(wantMode);}
+  }
+
+  /* ---- 事件检测：落地 / 起跳 / 滑铲进入（不依赖 landTimer 等旧计时器） ---- */
+  if((playing||countdown)&&!A.prevGrounded&&grounded){
+    A.sqV-=clamp(-A.prevVy*0.50,2.4,5.6);            /* 落地压缩冲量 */
+    burst(playerX,playerY+0.10,0.45,0xe8dcc8,7,1.5,1.2);
+  }
+  if((playing||countdown)&&A.prevGrounded&&!grounded&&vy>2){
+    A.sqV+=3.4;                                       /* 起跳拉伸冲量 */
+  }
+  if(sliding>0&&A.prevSliding<=0)A.sqV-=2.0;          /* 滑铲进入压低 */
+  A.prevGrounded=grounded;A.prevVy=vy;A.prevSliding=sliding;
+  if(!over){A.crashT=0;A.crashHit=false;}
+
+  /* ---- 挤压弹簧 ---- */
+  A.sqV+=(-190*A.sq-13*A.sqV)*dt;
+  A.sq=clamp(A.sq+A.sqV*dt,-0.34,0.30);
+
+  /* ---- 混合权重 ---- */
+  A.slideBlend=heroDamp(A.slideBlend,(playing||countdown)&&sliding>0?1:0,
+                        sliding>0?16:9,dt);
+  A.airBlend=heroDamp(A.airBlend,(playing||countdown)&&!grounded?1:0,12,dt);
+  var ampTarget=0;
+  if(playing&&grounded&&sliding<=0)ampTarget=0.78+0.42*sf;
+  else if(countdown)ampTarget=0.55;
+  else if(menu&&!window.__shotStatic)ampTarget=0.38;
+  A.amp=heroDamp(A.amp,ampTarget,10,dt);
+
+  /* ---- 步伐相位推进（步频封顶，空中/滑铲近乎冻结姿势） ---- */
+  var omega=0;
+  if(playing)omega=clamp(10.5+speed*0.30,13,20.5);
+  else if(countdown)omega=11;
+  else if(menu&&!window.__shotStatic)omega=7.5;
+  if(!grounded&&(playing||countdown))omega*=0.30;
+  if(sliding>0)omega*=0.12;
+  A.prevPhase=runPhase;
+  runPhase+=omega*dt;
+
+  /* 触地步点：每 π 一步，左右脚交替扬尘 + 小压缩冲量 */
+  if(playing&&grounded&&sliding<=0&&
+     Math.floor(runPhase/Math.PI)!==Math.floor(A.prevPhase/Math.PI)){
+    A.stepSide*=-1;
+    A.sqV-=0.55;
+    burst(playerX+A.stepSide*0.30,playerY+0.08,0.55,0xf2e4c8,
+          speed>26?3:2,0.7,0.9);
+  }
+  /* 滑铲尘土：定频累加器，与帧率无关 */
+  if(playing&&sliding>0){
+    A.dustAcc+=dt*22;
+    while(A.dustAcc>=1){
+      A.dustAcc-=1;
+      burst(playerX+rand(-0.3,0.3),playerY+0.14,0.85,0xffe9b8,1,1.1,1.5);
+    }
+  }else A.dustAcc=0;
+
+  /* ---- 周期层（与步伐锁定） ---- */
+  var runCycle=(playing||countdown)&&grounded&&sliding<=0;
+  var bobY=0,rollCycle=0,yawCycle=0,pitchOsc=0,swayX=0;
+  if(runCycle||menu){
+    var ampScale=menu?0.45:(countdown?0.7:1);
+    bobY=Math.pow(Math.abs(Math.sin(runPhase)),1.35)*(0.11+0.05*sf)*ampScale;
+    rollCycle=Math.sin(runPhase)*0.085*ampScale;
+    yawCycle=Math.sin(runPhase)*0.07*ampScale;
+    pitchOsc=Math.sin(runPhase*2+0.6)*0.028*ampScale;
+    swayX=Math.sin(runPhase)*0.045*ampScale;
+  }
+
+  /* ---- 基础姿态目标 ---- */
+  var tPitch=0,tRoll=0,tYaw=0,tPosY=0,tPosZ=0,tSx=1,tSy=1,tSz=1;
+  var laneRoll=clamp(-laneVelX*0.038,-0.42,0.42);
+  var laneYaw=clamp(-laneVelX*0.034,-0.38,0.38);
+  var laneCrouch=clamp(Math.abs(laneVelX)*0.004,0,0.06);
+  if(playing||countdown){
+    if(sliding>0||A.slideBlend>0.02){
+      /* 滑铲：后躺 + 压扁 + 前移抵消头逼近相机（按 slideBlend 混合） */
+      var sl=A.slideBlend;
+      tPitch=lerp(-(0.16+0.16*sf),0.78,sl);
+      tPosY=lerp(0,-0.20,sl);tPosZ=lerp(0,-0.38,sl);
+      tSy=lerp(1,0.85,sl);tSx=lerp(1,1.08,sl);tSz=lerp(1,1.10,sl);
+      tRoll=laneRoll*0.55;tYaw=laneYaw*0.6;
+    }else if(!grounded){
+      /* 空中：pitch 随 vy 连续——上升前倾伸展，顶点平，下落回正备落地 */
+      tPitch=clamp(-vy*0.024,-0.30,0.16);
+      tSy=1+clamp(vy*0.008,-0.04,0.10);
+      tRoll=laneRoll*0.8;tYaw=laneYaw;
+    }else{
+      /* 奔跑：前倾随速度加深，速度拉伸，换道下蹲 */
+      tPitch=countdown?-0.20:-(0.16+0.16*sf);
+      tSy=(countdown?0.94:1)-laneCrouch;
+      tSz=1+0.10*sf;tSx=1-0.03*sf;
+      tPosY=-laneCrouch*0.6;
+      tRoll=laneRoll;tYaw=laneYaw;
+    }
+  }else if(menu){
+    if(window.__shotStatic){
+      bodyG.position.set(0,0,0);
+      bodyG.rotation.set(0,window.__shotBodyY||0,0);
+      bodyG.scale.set(HERO_BASE,HERO_BASE,HERO_BASE);
+      heroUpdateGhosts(dt);
+      return;
+    }
+    tPitch=-0.04;tYaw=Math.sin(menuTime*0.7)*0.18;
+  }else if(over){
+    /* 撞击三段式：反冲后仰 → 前扑面朝下 → 衰减弹跳 */
+    A.crashT+=dt;
+    var ct=A.crashT;
+    var fall=clamp((ct-0.10)/0.30,0,1);
+    fall=fall*fall*(3-2*fall);
+    tPitch=lerp(0.38,-1.36,fall);
+    if(ct>0.40)tPitch+=Math.sin((ct-0.40)*18)*Math.exp(-(ct-0.40)*6)*0.06;
+    tPosY=lerp(0,0.30,fall)+Math.sin(fall*Math.PI)*0.18;
+    tPosZ=lerp(0.15,0,fall);
+    tRoll=0.18*fall;tYaw=0.12*fall;
+    if(ct>=0.40&&!A.crashHit){A.crashHit=true;A.sqV-=4.2;}
+    if(ct<1.4){
+      A.starAcc+=dt*14;
+      while(A.starAcc>=1){
+        A.starAcc-=1;
+        burst(playerX+rand(-0.5,0.5),playerY+1.7,0,0xffe27a,1,1.2,1.4);
+      }
+    }
+  }
+
+  /* ---- 阻尼平滑（撞击用高 k 近似直达时间线） ---- */
+  var kP=over?26:(sliding>0?16:11);
+  A.pitch=heroDamp(A.pitch,tPitch,kP,dt);
+  A.roll=heroDamp(A.roll,tRoll,20,dt);
+  A.yaw=heroDamp(A.yaw,tYaw,18,dt);
+  A.posY=heroDamp(A.posY,tPosY,16,dt);
+  A.posZ=heroDamp(A.posZ,tPosZ,14,dt);
+  A.sx=heroDamp(A.sx,tSx,14,dt);
+  A.sy=heroDamp(A.sy,tSy,14,dt);
+  A.sz=heroDamp(A.sz,tSz,14,dt);
+
+  /* ---- 合成并写入 bodyG（挤压弹簧近似体积守恒） ---- */
+  var sy=A.sy*(1+A.sq);
+  var sxz=1-0.55*A.sq;
+  bodyG.position.set(swayX,A.posY+bobY,A.posZ);
+  bodyG.rotation.set(A.pitch+pitchOsc,A.yaw+yawCycle,A.roll+rollCycle);
+  bodyG.scale.set(HERO_BASE*A.sx*sxz,HERO_BASE*sy,HERO_BASE*A.sz*sxz);
+
+  /* 程序化四肢（当前隐藏；若日后重新启用与 GLB 同步大摆臂） */
+  var s=Math.sin(runPhase);
+  if(sliding>0){
+    legL.rotation.x=legR.rotation.x=-1.45;
+    armL.rotation.x=armR.rotation.x=0.95;
+  }else if(!grounded&&(playing||countdown)){
+    legL.rotation.x=-1.55;legR.rotation.x=0.60;
+    armL.rotation.x=-3.0;armR.rotation.x=-2.2;
+  }else{
+    legL.rotation.x=s*1.55;legR.rotation.x=-s*1.55;
+    armL.rotation.x=-s*1.50;armR.rotation.x=s*1.50;
+    armL.rotation.z=0.30+Math.abs(s)*0.10;
+    armR.rotation.z=-0.30-Math.abs(s)*0.10;
+  }
+
+  /* B层 uniform */
+  if(A.uniforms){
+    A.uniforms.uHeroPhase.value=runPhase;
+    A.uniforms.uHeroAmp.value=A.amp;
+    A.uniforms.uHeroAir.value=A.airBlend*(1-A.slideBlend);
+    A.uniforms.uHeroSlide.value=A.slideBlend;
+  }
+
+  /* 残影：高速 / 急换道 / 高速滑铲，约 20Hz 生成 */
+  if(playing&&(speed>27||Math.abs(laneVelX)>7.5||(sliding>0&&speed>24))){
+    A.ghostAcc+=dt;
+    if(A.ghostAcc>=0.05){A.ghostAcc=0;heroSpawnGhost();}
+  }else A.ghostAcc=0;
+  heroUpdateGhosts(dt);
+}
 /* ================= 障碍物 ================= */
 var stripeTex=canvasTex(128,128,function(g,w,h){
-  g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#ff2e2e';
-  for(var x=-h;x<w;x+=44){g.beginPath();g.moveTo(x,h);g.lineTo(x+22,h);g.lineTo(x+22+h,0);g.lineTo(x+h,0);g.fill();}
+  g.fillStyle='#ffffff';g.fillRect(0,0,w,h);
+  for(var x=-h;x<w+h;x+=44){
+    g.fillStyle='#ff2e2e';
+    g.beginPath();g.moveTo(x,h);g.lineTo(x+22,h);g.lineTo(x+22+h,0);g.lineTo(x+h,0);g.fill();
+    g.strokeStyle='rgba(30,16,40,.85)';g.lineWidth=4;
+    g.beginPath();g.moveTo(x,h);g.lineTo(x+h,0);g.stroke();
+    g.beginPath();g.moveTo(x+22,h);g.lineTo(x+22+h,0);g.stroke();
+  }
 },2,1);
 var stripeMat=new THREE.MeshStandardMaterial({map:stripeTex,roughness:.6});
 var darkMetal=mat(0x333a4a,0.5);
@@ -10162,7 +10818,7 @@ function makeBarrier(){ /* 低路障：跳过去 */
     var light=ball(0.075,new THREE.MeshStandardMaterial({color:0xffb03a,emissive:0xff8a00,emissiveIntensity:2}));
     light.position.set(x,0.98,0);g.add(light);
   });
-  return g;
+  dressObstacle(g,'barrier');return g;
 }
 function makeOverhead(){ /* 高架牌：翻滚钻过去 */
   var g=new THREE.Group();
@@ -10184,66 +10840,245 @@ function makeOverhead(){ /* 高架牌：翻滚钻过去 */
   sign.position.y=1.72;g.add(sign);
   var skirt=shadowed(new THREE.Mesh(new THREE.BoxGeometry(2.15,0.24,0.1),stripeMat));
   skirt.position.y=1.16;g.add(skirt);
-  return g;
+  dressObstacle(g,'overhead');return g;
 }
 function makeCone(){ /* 锥桶+工具箱：跳过去 */
   var g=new THREE.Group();
   [[-0.55,0],[0.5,0.28],[0.05,-0.42]].forEach(function(p){
     var cone=shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.3,0.78,16),mat(0xff6b1a,0.55)));
     cone.position.set(p[0],0.42,p[1]);g.add(cone);
-    var band=new THREE.Mesh(new THREE.CylinderGeometry(0.19,0.24,0.17,16),mat(0xffffff,0.5));
+    var band=new THREE.Mesh(new THREE.CylinderGeometry(0.19,0.24,0.17,16),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:.38,roughness:.5}));
     band.position.set(p[0],0.44,p[1]);g.add(band);
     var base=shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.56,0.07,0.56),mat(0xe05a00,0.6)));
     base.position.set(p[0],0.04,p[1]);g.add(base);
   });
   var crate=shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.72,0.55,0.6),mat(0x8a5a2b,0.8)));
   crate.position.set(0.62,0.28,-0.35);crate.rotation.y=0.4;g.add(crate);
-  return g;
+  dressObstacle(g,'cone');return g;
 }
 var trainColors=[0x2ea8e0,0xff5a5a,0x37c978,0x9b5de5,0xff9a3d,0x00b8a9];
 var trainSideCache={},signTexCache=null,woodTexCache=null;
+var chevronTexCache=null;
+function chevronTexture(){
+  if(chevronTexCache)return chevronTexCache;
+  chevronTexCache=canvasTex(256,64,function(g,w,h){
+    g.fillStyle='#ffd93b';g.fillRect(0,0,w,h);
+    g.fillStyle='#2b1a3e';
+    for(var x=-h;x<w+h;x+=56){
+      g.beginPath();g.moveTo(x,h);g.lineTo(x+28,h);g.lineTo(x+28+h,0);g.lineTo(x+h,0);g.fill();
+    }
+  });
+  chevronTexCache.wrapS=chevronTexCache.wrapT=THREE.ClampToEdgeWrapping;
+  return chevronTexCache;
+}
+var contactGeoCache={},contactMatCache=null;
+function contactPlane(wd,dp){
+  var key=wd+'x'+dp;
+  if(!contactGeoCache[key])contactGeoCache[key]=new THREE.PlaneGeometry(wd,dp);
+  var m=new THREE.Mesh(contactGeoCache[key],contactMatCache||
+    (contactMatCache=new THREE.MeshBasicMaterial({map:contactTexture(),transparent:true,depthWrite:false})));
+  m.rotation.x=-Math.PI/2;m.position.y=0.02;m.renderOrder=1;return m;
+}
+var warnGeo=new THREE.PlaneGeometry(2.1,0.62);
+var warnMat=new THREE.MeshBasicMaterial({map:chevronTexture(),transparent:true,
+  opacity:.92,depthWrite:false});
+var stampTexCache=null;
+var amberLampMat=new THREE.MeshStandardMaterial({color:0xffb03a,emissive:0xff8a00,emissiveIntensity:2.6});
+function dressObstacle(g,type){
+  var size={barrier:[2.4,1.2],overhead:[2.6,1.0],cone:[2.1,1.6],
+            crate:[2.3,1.7],gate:[2.5,1.1],luggage:[2.2,1.3]}[type]||[2.2,1.2];
+  g.add(contactPlane(size[0],size[1]));
+  if(type==='barrier'||type==='gate'||type==='cone'){ /* 起跳点警示标线 */
+    var warn=new THREE.Mesh(warnGeo,warnMat);
+    warn.rotation.x=-Math.PI/2;warn.position.set(0,0.012,0.95);warn.renderOrder=1;g.add(warn);
+  }
+  if(type==='barrier'){ /* 黑色顶梁勾边 */
+    var rail=shadowed(new THREE.Mesh(new THREE.BoxGeometry(2.04,0.1,0.2),darkMetal));
+    rail.position.y=0.92;g.add(rail);
+  }
+  if(type==='overhead'){ /* 牌角警示灯+柱脚 */
+    [-0.95,0.95].forEach(function(x){
+      var lamp=ball(0.09,amberLampMat);lamp.position.set(x,2.3,0.1);g.add(lamp);
+      var foot=shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.42,0.16,0.42),darkMetal));
+      foot.position.set(x,0.08,0);g.add(foot);
+    });
+  }
+  if(type==='crate'){ /* 易碎红章 */
+    var stampTex=stampTexCache||(stampTexCache=canvasTex(128,80,function(g2,w,h){
+      g2.clearRect(0,0,w,h);g2.strokeStyle='#d90429';g2.lineWidth=6;
+      g2.strokeRect(6,6,w-12,h-12);
+      g2.fillStyle='#d90429';g2.font='900 42px sans-serif';g2.textAlign='center';
+      g2.fillText('易碎',w/2,56);g2.textAlign='left';
+    }));
+    var stamp=new THREE.Mesh(new THREE.PlaneGeometry(0.52,0.33),
+      new THREE.MeshBasicMaterial({map:stampTex,transparent:true}));
+    stamp.position.set(-0.28,0.55,0.51);stamp.rotation.z=-0.08;g.add(stamp);
+  }
+  if(type==='gate'){ /* 配重块+信号光晕 */
+    var weight=shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.3,0.5,0.3),darkMetal));
+    weight.position.set(-1.18,0.86,0);g.add(weight);
+    var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture(),
+      transparent:true,opacity:.5,depthWrite:false}));
+    glow.scale.set(0.85,0.85,1);glow.position.set(-0.95,1.3,0.3);g.add(glow);
+  }
+  if(type==='luggage'){ /* 行李牌+滚轮 */
+    [-0.55,0,0.55].forEach(function(x,i){
+      var tag=new THREE.Mesh(new THREE.PlaneGeometry(0.2,0.13),
+        new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}));
+      tag.position.set(x+0.3,0.78,i%2?0.34:-0.3);tag.rotation.z=0.4;g.add(tag);
+      [-0.26,0.26].forEach(function(off){
+        var wheel=new THREE.Mesh(new THREE.SphereGeometry(0.07,10,8),darkMetal);
+        wheel.position.set(x+off,0.07,0);g.add(wheel);
+      });
+    });
+  }
+  return g;
+}
+var trainFrontCache={},trainTailCache={};
 function trainSideTexture(colorCss){
   if(trainSideCache[colorCss])return trainSideCache[colorCss];
   var tex=canvasTex(1024,256,function(g,w,h){
+    g.fillStyle=colorCss;g.fillRect(0,0,w,h);
     var gr=g.createLinearGradient(0,0,0,h);
-    gr.addColorStop(0,colorCss);gr.addColorStop(1,'rgba(0,0,0,0.28)');
-    g.fillStyle=colorCss;g.fillRect(0,0,w,h);g.fillStyle=gr;g.fillRect(0,0,w,h);
-    g.fillStyle='rgba(255,255,255,.92)';g.fillRect(0,168,w,34);
-    g.fillStyle='#ffd93b';g.fillRect(0,202,w,14);
-    /* 车窗（带乘客剪影） */
-    for(var x=30;x<w-70;x+=104){
-      if(x>430&&x<560)continue; /* 车门位置 */
-      g.fillStyle='#1d2a44';g.beginPath();g.roundRect(x,40,84,94,14);g.fill();
-      g.fillStyle='rgba(190,235,255,.95)';g.beginPath();g.roundRect(x+7,47,70,46,10);g.fill();
-      g.fillStyle='rgba(29,42,68,.85)';
-      g.beginPath();g.arc(x+42,112,15,0,7);g.fill();
-      g.beginPath();g.roundRect(x+20,122,44,14,7);g.fill();
+    gr.addColorStop(0,'rgba(255,255,255,.20)');gr.addColorStop(.45,'rgba(0,0,0,0)');
+    gr.addColorStop(1,'rgba(0,0,0,.34)');
+    g.fillStyle=gr;g.fillRect(0,0,w,h);
+    g.fillStyle='rgba(0,0,0,.32)';g.fillRect(0,0,w,20);       /* 车顶落影带 */
+    g.fillStyle='rgba(255,255,255,.9)';g.fillRect(0,20,w,5);  /* 腰线高光 */
+    g.strokeStyle='rgba(0,0,0,.16)';g.lineWidth=3;            /* 面板缝 */
+    for(var px=128;px<w;px+=128){g.beginPath();g.moveTo(px,24);g.lineTo(px,h);g.stroke();}
+    var doors=[246,512,778];
+    function nearDoor(x){return doors.some(function(d){return x+84>d-64&&x<d+64;});}
+    for(var x=30;x<w-80;x+=104){ /* 车窗带 */
+      if(nearDoor(x))continue;
+      g.fillStyle='#16233c';g.beginPath();g.roundRect(x,42,84,92,14);g.fill();
+      var lit=Math.random()<.3;
+      var wg=g.createLinearGradient(0,42,0,134);
+      wg.addColorStop(0,lit?'#ffe9a3':'#bfe9ff');wg.addColorStop(1,lit?'#f5b93f':'#5f9ec9');
+      g.fillStyle=wg;g.beginPath();g.roundRect(x+6,48,72,80,10);g.fill();
+      g.fillStyle='rgba(255,255,255,.45)'; /* 玻璃斜反光 */
+      g.beginPath();g.moveTo(x+18,128);g.lineTo(x+48,48);g.lineTo(x+66,48);g.lineTo(x+36,128);g.fill();
+      if(Math.random()<.65){ /* 乘客剪影（位置随机，不再整排复制） */
+        var hx=x+26+Math.random()*32;
+        g.fillStyle='rgba(22,35,60,.88)';
+        g.beginPath();g.arc(hx,106,14,0,7);g.fill();
+        g.beginPath();g.roundRect(hx-20,118,40,16,7);g.fill();
+      }
     }
-    /* 双开车门 */
-    g.fillStyle='rgba(255,255,255,.88)';g.fillRect(448,30,128,186);
-    g.fillStyle='#1d2a44';g.fillRect(460,44,44,76);g.fillRect(520,44,44,76);
-    g.fillStyle='rgba(190,235,255,.9)';g.fillRect(466,50,32,38);g.fillRect(526,50,32,38);
-    g.strokeStyle='rgba(20,30,50,.7)';g.lineWidth=4;g.strokeRect(448,30,128,186);
-    g.beginPath();g.moveTo(512,30);g.lineTo(512,216);g.stroke();
-    /* 涂鸦与车号 */
-    g.fillStyle='rgba(255,255,255,.95)';g.font='900 38px sans-serif';
-    g.fillText('SOAIX EXPRESS',44,246);
-    g.font='900 30px sans-serif';g.fillText('奶娃号 · 07',800,246);
-    g.globalAlpha=.75;g.fillStyle='#ffd93b';
-    g.beginPath();g.arc(948,66,30,0,7);g.fill();
-    g.fillStyle='#ff6b6b';g.beginPath();g.arc(84,196,20,0,7);g.fill();
-    g.globalAlpha=1;
+    doors.forEach(function(cx){ /* 双开门：与 3D 门框同位 */
+      g.fillStyle='rgba(244,247,251,.94)';g.fillRect(cx-59,48,118,188);
+      g.fillStyle='#16233c';g.fillRect(cx-48,60,40,74);g.fillRect(cx+8,60,40,74);
+      g.fillStyle='rgba(190,235,255,.92)';g.fillRect(cx-42,66,28,36);g.fillRect(cx+14,66,28,36);
+      g.strokeStyle='rgba(20,30,50,.75)';g.lineWidth=4;g.strokeRect(cx-59,48,118,188);
+      g.beginPath();g.moveTo(cx,48);g.lineTo(cx,236);g.stroke();
+      g.fillStyle='#ffd93b';g.fillRect(cx-59,220,118,10); /* 门口警示带 */
+    });
+    g.fillStyle='rgba(255,255,255,.92)';g.fillRect(0,196,w,16); /* 白色腰带 */
+    /* 整幅 bubble 涂鸦压下半部（地铁跑酷列车标志） */
+    g.save();g.translate(58,246);g.rotate(-0.028);
+    g.font='900 italic 66px sans-serif';g.lineJoin='round';
+    g.fillStyle='#ff4d8d';g.fillText('NAIWA!',6,6);
+    g.strokeStyle='#2b1a3e';g.lineWidth=13;g.strokeText('NAIWA!',0,0);
+    g.fillStyle='#ffd93b';g.fillText('NAIWA!',0,0);
+    g.fillStyle='rgba(255,255,255,.55)';g.fillText('NAIWA!',-2,-4);
+    g.restore();
+    g.fillStyle='#fff';g.font='900 30px sans-serif';
+    g.fillText('SOAIX EXPRESS',36,38);
+    g.textAlign='right';g.fillText('奶娃号 · 07',w-30,38);g.textAlign='left';
+    var gg=g.createLinearGradient(0,h-44,0,h); /* 裙边污渍 */
+    gg.addColorStop(0,'rgba(0,0,0,0)');gg.addColorStop(1,'rgba(0,0,0,.45)');
+    g.fillStyle=gg;g.fillRect(0,h-44,w,44);
   });
   trainSideCache[colorCss]=tex;return tex;
 }
+function trainFrontTexture(colorCss){
+  if(trainFrontCache[colorCss])return trainFrontCache[colorCss];
+  var tex=canvasTex(512,512,function(g,w,h){
+    g.fillStyle=colorCss;g.fillRect(0,0,w,h);
+    var gr=g.createLinearGradient(0,0,0,h);
+    gr.addColorStop(0,'rgba(255,255,255,.22)');gr.addColorStop(1,'rgba(0,0,0,.36)');
+    g.fillStyle=gr;g.fillRect(0,0,w,h);
+    g.fillStyle='#101828';g.beginPath();g.roundRect(96,18,320,52,10);g.fill(); /* 目的地牌底 */
+    g.fillStyle='#ffb03a';g.font='900 38px sans-serif';g.textAlign='center';
+    g.fillText('奶娃号 · SOAIX',256,57);
+    g.fillStyle='#16233c';g.beginPath();g.roundRect(48,92,416,196,34);g.fill(); /* 挡风玻璃 */
+    var wg=g.createLinearGradient(0,92,0,288);
+    wg.addColorStop(0,'#cdefff');wg.addColorStop(1,'#4d8fc2');
+    g.fillStyle=wg;g.beginPath();g.roundRect(60,104,392,172,26);g.fill();
+    g.fillStyle='rgba(255,255,255,.5)';
+    g.beginPath();g.moveTo(120,276);g.lineTo(230,104);g.lineTo(292,104);g.lineTo(182,276);g.fill();
+    g.fillStyle=colorCss;g.fillRect(248,92,16,196); /* 中柱 */
+    g.fillStyle='#ffd93b';g.fillRect(0,306,w,30);   /* 黄色鼻带 */
+    [86,426].forEach(function(cx){ /* 大灯底座（3D 灯球叠其上） */
+      g.fillStyle='#2b3550';g.beginPath();g.arc(cx,392,46,0,7);g.fill();
+      g.fillStyle='#fff6c9';g.beginPath();g.arc(cx,392,34,0,7);g.fill();
+    });
+    g.fillStyle='rgba(16,24,40,.85)';g.beginPath();g.roundRect(196,378,120,44,10);g.fill(); /* 格栅 */
+    for(var i=0;i<5;i++){g.fillStyle='rgba(255,255,255,.35)';g.fillRect(208,386+i*8,96,3);}
+    for(var x=-80;x<w;x+=64){ /* 底部红白警示斜纹 */
+      g.fillStyle=(x/64)%2?'#ff2e2e':'#ffffff';
+      g.beginPath();g.moveTo(x,h);g.lineTo(x+32,h);g.lineTo(x+32+52,h-52);g.lineTo(x+52,h-52);g.fill();
+    }
+    g.textAlign='left';
+  });
+  trainFrontCache[colorCss]=tex;return tex;
+}
+function trainTailTexture(colorCss){
+  if(trainTailCache[colorCss])return trainTailCache[colorCss];
+  var tex=canvasTex(512,512,function(g,w,h){
+    g.fillStyle='#39445e';g.fillRect(0,0,w,h);
+    g.fillStyle=colorCss;g.fillRect(0,0,w,64);g.fillRect(0,h-64,w,64);
+    g.fillStyle='#16233c';g.beginPath();g.roundRect(156,120,200,150,22);g.fill();
+    g.fillStyle='rgba(160,215,255,.85)';g.beginPath();g.roundRect(168,132,176,90,16);g.fill();
+    [86,426].forEach(function(cx){
+      g.fillStyle='#2b3550';g.beginPath();g.arc(cx,392,40,0,7);g.fill();
+      g.fillStyle='#ff4757';g.beginPath();g.arc(cx,392,28,0,7);g.fill();
+    });
+    g.fillStyle='#fff';g.font='900 54px sans-serif';g.textAlign='center';
+    g.fillText('07',256,352);g.textAlign='left';
+  });
+  trainTailCache[colorCss]=tex;return tex;
+}
+var rampTexCache=null;
+function rampTexture(){
+  if(rampTexCache)return rampTexCache;
+  rampTexCache=canvasTex(256,256,function(g,w,h){
+    g.fillStyle='#f2f4f7';g.fillRect(0,0,w,h);
+    for(var x=-h;x<w;x+=72){ /* 红白斜纹边 */
+      g.fillStyle='#ff2e2e';
+      g.beginPath();g.moveTo(x,h);g.lineTo(x+36,h);g.lineTo(x+36+h,0);g.lineTo(x+h,0);g.fill();
+    }
+    g.fillStyle='rgba(255,255,255,.88)';g.fillRect(78,0,100,h); /* 中央车道 */
+    g.fillStyle='#ff7a1a'; /* 上冲箭头（canvas 上=v=1=坡顶） */
+    [52,140,228].forEach(function(cy){
+      g.beginPath();g.moveTo(128,cy-34);g.lineTo(168,cy+16);g.lineTo(142,cy+16);
+      g.lineTo(142,cy+38);g.lineTo(114,cy+38);g.lineTo(114,cy+16);g.lineTo(88,cy+16);
+      g.closePath();g.fill();
+    });
+  });
+  return rampTexCache;
+}
+var RAMP_UV=new Float32Array([
+  0,0, 1,0, 1,1,  0,0, 1,1, 0,1,   /* 斜面 */
+  0,0, 0,1, 1,1,                     /* 左侧 */
+  0,0, 1,0, 1,1,                     /* 右侧 */
+  0,0, 1,0, 1,1,  0,0, 1,1, 0,1    /* 背面 */
+]);
+/* 两处 ramp 各加： rampGeo.setAttribute('uv',new THREE.BufferAttribute(RAMP_UV,2)); */
 function makeTrain(hasRamp){
   var color=pick(trainColors);
   var css='#'+color.toString(16).padStart(6,'0');
-  var sideMat=new THREE.MeshStandardMaterial({map:trainSideTexture(css),roughness:.42,metalness:.15});
   var bodyMat=mat(color,0.42),roofMat=mat(0xe8edf2,0.5),frontMat=mat(0x2b3550,0.45);
+var sideTex=trainSideTexture(css);
+var sideTexFlip=sideTex.clone();sideTexFlip.repeat.x=-1;sideTexFlip.needsUpdate=true;
+var sideMat=new THREE.MeshStandardMaterial({map:sideTex,roughness:.42,metalness:.12});
+var sideMatFlip=new THREE.MeshStandardMaterial({map:sideTexFlip,roughness:.42,metalness:.12});
+var frontTexMat=new THREE.MeshStandardMaterial({map:trainFrontTexture(css),roughness:.42,metalness:.12});
+var tailTexMat=new THREE.MeshStandardMaterial({map:trainTailTexture(css),roughness:.5,metalness:.1});
+var trainBodyMats=[sideMat,sideMatFlip,roofMat,darkMetal,frontTexMat,tailTexMat];
   var LEN=20,g=new THREE.Group();
   var body=shadowed(new THREE.Mesh(new THREE.BoxGeometry(2.05,2.35,LEN),
-    [sideMat,sideMat,roofMat,darkMetal,frontMat,frontMat]));
+    trainBodyMats));
   body.position.y=1.45;g.add(body);
   var roof=shadowed(new THREE.Mesh(new THREE.BoxGeometry(1.8,0.24,LEN-0.6),roofMat));
   roof.position.y=ROOF_H-0.12;g.add(roof);
@@ -10284,8 +11119,8 @@ function makeTrain(hasRamp){
   });
   var stripe=new THREE.Mesh(new THREE.BoxGeometry(2.07,0.34,0.06),mat(0xffd93b,0.5));
   stripe.position.set(0,0.52,LEN/2+0.03);g.add(stripe);
-  var skirt=shadowed(new THREE.Mesh(new THREE.BoxGeometry(1.9,0.5,LEN-1),darkMetal));
-  skirt.position.y=0.28;g.add(skirt);
+  var skirt=shadowed(new THREE.Mesh(new THREE.BoxGeometry(1.9,0.34,LEN-1),darkMetal));
+  skirt.position.y=0.42;g.add(skirt);
   [-7.6,-4.6,4.6,7.6].forEach(function(z){[-0.56,0.56].forEach(function(x){
     var wheel=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.34,0.16,14),mat(0x1c1f28,0.5));
     wheel.rotation.z=Math.PI/2;wheel.position.set(x,0.34,z);g.add(wheel);
@@ -10300,9 +11135,9 @@ function makeTrain(hasRamp){
       -hw,0,-rl, hw,0,-rl,   hw,rh,-rl,  -hw,0,-rl,  hw,rh,-rl,  -hw,rh,-rl /* 背面 */
     ]);
     rampGeo.setAttribute('position',new THREE.BufferAttribute(v,3));
-    rampGeo.computeVertexNormals();
+    rampGeo.setAttribute('uv',new THREE.BufferAttribute(new Float32Array([0,1,1,1,1,0,0,1,1,0,0,0, 0,1,0,0,0,0, 1,1,1,0,1,0, 0,0,1,0,1,1,0,0,1,1,0,1]),2));rampGeo.computeVertexNormals();
     var ramp=shadowed(new THREE.Mesh(rampGeo,
-      new THREE.MeshStandardMaterial({map:stripeTex,roughness:.65,side:THREE.DoubleSide})));
+      new THREE.MeshStandardMaterial({map:rampTexture(),roughness:.65,side:THREE.DoubleSide})));
     ramp.position.z=LEN/2+rl;g.add(ramp);
     [-0.95,0.95].forEach(function(x){
       var edge=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.09,5.15),mat(0xffd93b,0.5));
@@ -10327,8 +11162,93 @@ function makeTrain(hasRamp){
       seam.position.set(x,1.32,z);g.add(seam);
     });
   });
+  dressTrain(g,color,css,LEN);
   g.userData={len:LEN,hasRamp:hasRamp};
   return g;
+}
+var contactTexCache=null;
+function contactTexture(){
+  if(contactTexCache)return contactTexCache;
+  contactTexCache=canvasTex(128,128,function(g){
+    var gr=g.createRadialGradient(64,64,6,64,64,64);
+    gr.addColorStop(0,'rgba(18,10,30,.55)');gr.addColorStop(.7,'rgba(18,10,30,.28)');
+    gr.addColorStop(1,'rgba(18,10,30,0)');
+    g.fillStyle=gr;g.fillRect(0,0,128,128);
+  });
+  contactTexCache.wrapS=contactTexCache.wrapT=THREE.ClampToEdgeWrapping;
+  return contactTexCache;
+}
+var glowTexCache=null;
+function glowTexture(){
+  if(glowTexCache)return glowTexCache;
+  glowTexCache=canvasTex(128,128,function(g){
+    var gr=g.createRadialGradient(64,64,4,64,64,64);
+    gr.addColorStop(0,'rgba(255,246,201,.95)');gr.addColorStop(.4,'rgba(255,214,120,.45)');
+    gr.addColorStop(1,'rgba(255,180,80,0)');
+    g.fillStyle=gr;g.fillRect(0,0,128,128);
+  });
+  return glowTexCache;
+}
+var bellowsGeo=new THREE.BoxGeometry(2.12,2.42,0.3);
+var bellowsMat=stdMat(0x232838,0.9,0);
+var bogieGeo=new THREE.BoxGeometry(1.78,0.42,3.6);
+var walkwayGeo=new THREE.BoxGeometry(0.36,0.04,18.6);
+var walkwayMat=stdMat(0x8d99a8,0.8,0.1);
+var ribGeo=new THREE.BoxGeometry(1.5,0.045,0.16);
+var ventGeo=new THREE.CylinderGeometry(0.27,0.3,0.17,14);
+var bezelGeo=new THREE.CylinderGeometry(0.22,0.22,0.07,18);
+var destTexCache=null;
+function dressTrain(g,color,css,LEN){
+  [-3.34,3.34].forEach(function(z){ /* 风挡黑带：20m 分成三节车厢 */
+    var b=shadowed(new THREE.Mesh(bellowsGeo,bellowsMat));
+    b.position.set(0,1.45,z);g.add(b);
+    var trim=new THREE.Mesh(new THREE.BoxGeometry(2.14,0.09,0.32),mat(0xffd93b,0.5));
+    trim.position.set(0,2.6,z);g.add(trim);
+  });
+  [-6.1,6.1].forEach(function(z){ /* 转向架（裙边改矮后可见） */
+    var bogie=shadowed(new THREE.Mesh(bogieGeo,darkMetal));
+    bogie.position.set(0,0.34,z);g.add(bogie);
+  });
+  [-0.54,0.54].forEach(function(x){ /* 车顶防滑走道条：车顶跑的速度参照 */
+    var wk=new THREE.Mesh(walkwayGeo,walkwayMat);
+    wk.position.set(x,ROOF_H+0.025,0);g.add(wk);
+  });
+  for(var rz=-8.8;rz<=8.8;rz+=2.2){ /* 车顶横向加强筋 */
+    var rib=new THREE.Mesh(ribGeo,walkwayMat);
+    rib.position.set(0,ROOF_H+0.02,rz);g.add(rib);
+  }
+  [-5.8,5.8].forEach(function(z){[-0.58,0.58].forEach(function(x){ /* 车顶通风口 */
+    var vent=shadowed(new THREE.Mesh(ventGeo,stdMat(0xb9c4d1,0.6,0.2)));
+    vent.position.set(x,ROOF_H+0.09,z);g.add(vent);
+  });});
+  /* 车头：目的地牌（3D 凸出）+ 大灯灯圈/光晕 + 雨刮 + 缓冲梁/车钩 */
+  var destTex=destTexCache||(destTexCache=canvasTex(384,80,function(g2,w,h){
+    g2.fillStyle='#101828';g2.fillRect(0,0,w,h);
+    g2.fillStyle='#ffb03a';g2.font='900 46px sans-serif';g2.textAlign='center';
+    g2.fillText('奶娃号 · SOAIX',w/2,56);g2.textAlign='left';
+  }));
+  var dest=new THREE.Mesh(new THREE.BoxGeometry(1.34,0.3,0.07),
+    [darkMetal,darkMetal,darkMetal,darkMetal,
+     new THREE.MeshStandardMaterial({map:destTex,emissive:0xffffff,
+       emissiveMap:destTex,emissiveIntensity:.55,roughness:.5}),darkMetal]);
+  dest.position.set(0,2.46,LEN/2+0.04);g.add(dest);
+  [-0.68,0.68].forEach(function(x){
+    var bezel=new THREE.Mesh(bezelGeo,darkMetal);
+    bezel.rotation.x=Math.PI/2;bezel.position.set(x,0.95,LEN/2+0.03);g.add(bezel);
+    var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture(),
+      transparent:true,opacity:.55,depthWrite:false}));
+    glow.scale.set(1.15,1.15,1);glow.position.set(x,0.95,LEN/2+0.22);g.add(glow);
+    var wiper=new THREE.Mesh(new THREE.BoxGeometry(0.045,0.62,0.03),darkMetal);
+    wiper.position.set(x*0.62,1.8,LEN/2+0.1);wiper.rotation.z=x>0?-0.5:0.5;g.add(wiper);
+  });
+  var beam=shadowed(new THREE.Mesh(new THREE.BoxGeometry(2.0,0.3,0.12),stripeMat));
+  beam.position.set(0,0.4,LEN/2+0.05);g.add(beam);
+  var coupler=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.28,0.5),darkMetal);
+  coupler.position.set(0,0.62,LEN/2+0.22);g.add(coupler);
+  /* 接触阴影：长椭圆暗斑锚定列车（实时影之外的保险） */
+  var contact=new THREE.Mesh(new THREE.PlaneGeometry(2.9,LEN+0.8),
+    new THREE.MeshBasicMaterial({map:contactTexture(),transparent:true,depthWrite:false}));
+  contact.rotation.x=-Math.PI/2;contact.position.y=0.02;contact.renderOrder=1;g.add(contact);
 }
 function woodTexture(){
   if(woodTexCache)return woodTexCache;
@@ -10354,7 +11274,7 @@ function makeCrate(){ /* 木箱堆：跳过去 */
   small.position.set(0.62,0.35,0.18);small.rotation.y=0.35;g.add(small);
   var top=shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.62,0.55,0.6),wood));
   top.position.set(-0.3,1.28,-0.05);top.rotation.y=-0.2;g.add(top);
-  return g;
+  dressObstacle(g,'crate');return g;
 }
 function makeGate(){ /* 道口栏杆：跳过去 */
   var g=new THREE.Group();
@@ -10373,7 +11293,7 @@ function makeGate(){ /* 道口栏杆：跳过去 */
   arm2.position.set(0.05,0.48,0);g.add(arm2);
   var rest=shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.14,0.9,0.2),darkMetal));
   rest.position.set(0.98,0.45,0);g.add(rest);
-  return g;
+  dressObstacle(g,'gate');return g;
 }
 function makeLuggage(){ /* 行李箱堆：跳过去 */
   var g=new THREE.Group();
@@ -10387,7 +11307,7 @@ function makeLuggage(){ /* 行李箱堆：跳过去 */
     var handle=new THREE.Mesh(new THREE.TorusGeometry(0.14,0.03,8,16,Math.PI),darkMetal);
     handle.position.set(suit.position.x,1.0,suit.position.z);g.add(handle);
   });
-  return g;
+  dressObstacle(g,'luggage');return g;
 }
 
 /* ================= 外部3D模型（Kenney CC0，见 CREDITS.md） ================= */
@@ -30179,18 +31099,28 @@ var naiwaReady=false;
 loadModel('naiwa','assets/char/naiwa.glb',function(g){
   var hero=g.scene;
   hero.traverse(function(o){ if(o.isMesh){o.castShadow=true;o.receiveShadow=true;
-    if(o.material){o.material=o.material.clone();o.material.vertexColors=true;o.material.roughness=0.62;} } });
+    if(o.material){o.material=o.material.clone();o.material.vertexColors=true;o.material.roughness=0.58;
+      if(HERO_GRADE)heroGradeVertexColors(o.geometry);
+      heroPatchSwingMaterial(o.material,o.geometry);} } });
   fitModel(hero,2.55);
   var wrap=new THREE.Group(); wrap.add(hero); wrap.rotation.y=Math.PI; /* 正面朝 -z 向前跑 */
-  /* 绿眼睛小球贴合头顶两侧（正面朝 -z） */
-  [-0.19,0.19].forEach(function(ex){
-    var eye=new THREE.Mesh(new THREE.SphereGeometry(0.10,24,18),
-      new THREE.MeshStandardMaterial({color:0x2e8b57,roughness:0.35}));
-    eye.position.set(ex,2.32,0.24); eye.scale.set(1,1.15,0.55); wrap.add(eye);
-    var pupil=new THREE.Mesh(new THREE.SphereGeometry(0.055,18,14),
+  wrap.scale.set(1.07,0.97,1.02); /* 加宽压矮：梨形 Q 版（只作用于 GLB，不影响 sprite） */
+  /* 绿眼睛：缩小、压扁、沉入头侧（正面朝 +z 的 wrap 局部坐标），加高光 */
+  [-0.185,0.185].forEach(function(ex){
+    var eye=new THREE.Mesh(new THREE.SphereGeometry(0.082,24,18),
+      new THREE.MeshStandardMaterial({color:0x3f9e63,roughness:0.35}));
+    eye.position.set(ex,2.30,0.205); eye.scale.set(1,1.12,0.42); wrap.add(eye);
+    var pupil=new THREE.Mesh(new THREE.SphereGeometry(0.042,18,14),
       new THREE.MeshStandardMaterial({color:0x14201a,roughness:0.3}));
-    pupil.position.set(ex,2.32,0.31); pupil.scale.set(1,1.15,0.5); wrap.add(pupil);
+    pupil.position.set(ex,2.30,0.240); pupil.scale.set(1,1.12,0.42); wrap.add(pupil);
+    var glint=new THREE.Mesh(new THREE.SphereGeometry(0.014,10,8),
+      new THREE.MeshBasicMaterial({color:0xffffff}));
+    glint.position.set(ex-0.018,2.345,0.258); wrap.add(glint);
   });
+  /* 小弧线嘴（参数照搬程序化嘴，换到 wrap 局部 +z 朝向） */
+  var mouth=new THREE.Mesh(new THREE.TorusGeometry(0.10,0.011,8,24,Math.PI*0.75),
+    new THREE.MeshStandardMaterial({color:0x5a4a1a,roughness:0.6}));
+  mouth.position.set(0,2.16,0.26); mouth.rotation.z=Math.PI*1.125; wrap.add(mouth);
   bodyG.add(wrap); window.__naiwaWrap=wrap;
   naiwaReady=true; heroSprite.visible=false;
 });
@@ -30260,8 +31190,8 @@ function modelTrain(hasRamp){
       -hw,0,0,-hw,rh,-rl,-hw,0,-rl,hw,0,0,hw,0,-rl,hw,rh,-rl,
       -hw,0,-rl,hw,0,-rl,hw,rh,-rl,-hw,0,-rl,hw,rh,-rl,-hw,rh,-rl]);
     rampGeo.setAttribute('position',new THREE.BufferAttribute(v,3));
-    rampGeo.computeVertexNormals();
-    var ramp=new THREE.Mesh(rampGeo,new THREE.MeshStandardMaterial({map:stripeTex,roughness:.65,side:THREE.DoubleSide}));
+    rampGeo.setAttribute('uv',new THREE.BufferAttribute(new Float32Array([0,1,1,1,1,0,0,1,1,0,0,0, 0,1,0,0,0,0, 1,1,1,0,1,0, 0,0,1,0,1,1,0,0,1,1,0,1]),2));rampGeo.computeVertexNormals();
+    var ramp=new THREE.Mesh(rampGeo,new THREE.MeshStandardMaterial({map:rampTexture(),roughness:.65,side:THREE.DoubleSide}));
     ramp.castShadow=true; ramp.position.z=10+rl; g.add(ramp);
   }
   g.userData={len:20,hasRamp:hasRamp};
@@ -30378,10 +31308,20 @@ for(var si=0;si<26;si++){
 var audioCtx=null,muted=localStorage.getItem('naiwa-run-muted')==='1',musicTimer=null,musicStep=0;
 function ensureAudio(){
   if(!audioCtx){
-    try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
+    try{
+      audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      var comp=audioCtx.createDynamicsCompressor();
+      comp.threshold.value=-16;comp.knee.value=22;comp.ratio.value=8;
+      comp.attack.value=.004;comp.release.value=.18;
+      masterGain=audioCtx.createGain();masterGain.gain.value=.9;
+      masterGain.connect(comp);comp.connect(audioCtx.destination);
+    }catch(e){}
   }
   if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();
 }
+var masterGain=null;
+function _dest(){return masterGain||audioCtx.destination;}
+function _noise(dur,vol,freq,type,delay){if(!audioCtx||muted)return;var t=audioCtx.currentTime+(delay||0),len=audioCtx.sampleRate*dur;var buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate);var d=buf.getChannelData(0);for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);var src=audioCtx.createBufferSource();src.buffer=buf;var f=audioCtx.createBiquadFilter();f.type=type;f.frequency.value=freq;var g=audioCtx.createGain();g.gain.value=vol;src.connect(f);f.connect(g);g.connect(_dest());src.start(t);}
 function tone(freq,dur,type,vol,slideTo,delay){
   if(!audioCtx||muted)return;
   var t=audioCtx.currentTime+(delay||0);
@@ -30390,29 +31330,44 @@ function tone(freq,dur,type,vol,slideTo,delay){
   if(slideTo)o.frequency.exponentialRampToValueAtTime(Math.max(30,slideTo),t+dur);
   g.gain.setValueAtTime(vol||0.16,t);
   g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-  o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+dur+0.02);
+  o.connect(g);g.connect(_dest());o.start(t);o.stop(t+dur+0.02);
 }
-function noiseBurst(dur,vol,freq){
-  if(!audioCtx||muted)return;
-  var t=audioCtx.currentTime,len=audioCtx.sampleRate*dur;
-  var buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate);
-  var d=buf.getChannelData(0);
-  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
-  var src=audioCtx.createBufferSource();src.buffer=buf;
-  var f=audioCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=freq||900;
-  var g=audioCtx.createGain();g.gain.value=vol||0.2;
-  src.connect(f);f.connect(g);g.connect(audioCtx.destination);src.start(t);
-}
+function noiseBurst(dur,vol,freq){_noise(dur,vol||0.2,freq||900,'lowpass',0);}
+function noiseHP(dur,vol,freq,delay){_noise(dur,vol||0.06,freq||6500,'highpass',delay||0);}
+var _coinCombo=0,_coinComboT=0;
+var _PENTA=[0,2,4,7,9,12,14,16,19,21,24];       /* 五声音阶半音偏移 */
 var sfx={
-  click:function(){tone(660,.09,'triangle',.14,880);},
-  jump:function(){tone(320,.22,'sine',.2,760);},
-  slide:function(){noiseBurst(.28,.14,1400);},
-  lane:function(){noiseBurst(.12,.07,2400);},
-  coin:function(){tone(1320,.09,'square',.07);tone(1760,.16,'square',.07,null,.06);},
-  crash:function(){noiseBurst(.5,.34,500);tone(160,.5,'sawtooth',.2,45);},
-  count:function(final){tone(final?1046:660,final?.4:.16,'triangle',.2);},
-  near:function(){tone(980,.12,'sine',.1,1400);}
-};
+  click:function(){tone(660,.09,'triangle',.14,880);noiseHP(.04,.03,5000);},
+  jump:function(){tone(300,.2,'sine',.2,780);noiseHP(.14,.035,1800);},
+  land:function(){noiseBurst(.09,.1,500);tone(140,.08,'sine',.08,90);},
+  slide:function(){noiseBurst(.3,.15,1100);tone(220,.26,'triangle',.05,110);},
+  lane:function(){noiseHP(.13,.06,1600);tone(500,.1,'sine',.04,760);},
+  coin:function(){
+    var now=performance.now();
+    _coinCombo=(now-_coinComboT<900)?Math.min(_coinCombo+1,_PENTA.length-1):0;
+    _coinComboT=now;
+    var base=1046*Math.pow(2,_PENTA[_coinCombo]/12);   /* C6 起爬 */
+    tone(base,.09,'square',.06);
+    tone(base*1.5,.15,'square',.055,null,.055);          /* 五度叠音，叮—— */
+    if(_coinCombo>=6)tone(base*2,.18,'sine',.05,null,.1);/* 高连击加闪光层 */
+  },
+  powerup:function(){[523,659,784,1046].forEach(function(f,i){
+    tone(f,.16,'triangle',.13,null,i*.07);});noiseHP(.3,.04,7000,.05);},
+  powerdown:function(){tone(784,.3,'triangle',.1,392);},
+  milestone:function(){[784,988,1175].forEach(function(f,i){
+    tone(f,.18,'triangle',.12,null,i*.08);});},
+  star:function(i){var f=[880,1046,1318][Math.min(i||0,2)];
+    tone(f,.22,'triangle',.16);tone(f*2,.3,'sine',.07,null,.05);noiseHP(.18,.03,8000);},
+  record:function(){[523,659,784,1046,784,1046,1318].forEach(function(f,i){
+    tone(f,.24,'triangle',.15,null,i*.11);});
+    noiseHP(.6,.035,7500,.2);},
+  crash:function(){noiseBurst(.5,.36,480);tone(170,.55,'sawtooth',.2,42);
+    tone(90,.6,'sine',.24,38,.02);noiseHP(.25,.08,3000);},
+  count:function(final){
+    if(final){tone(1046,.42,'triangle',.22);tone(1568,.42,'sine',.1,null,.02);}
+    else tone(660,.16,'triangle',.2);},
+  near:function(){noiseHP(.16,.07,2400);tone(980,.12,'sine',.09,1500);}
+};;
 var bassLine=[131,131,196,131,147,147,220,147,165,165,247,165,196,175,147,131];
 var arpLine=[523,659,784,659,587,740,880,740,659,784,988,784,784,659,587,523];
 function startMusic(){
@@ -30420,9 +31375,17 @@ function startMusic(){
   musicTimer=setInterval(function(){
     if(state!=='playing'||muted||!audioCtx)return;
     var s=musicStep%16;
+    /* —— 节奏层 —— */
+    if(s%4===0)tone(128,.16,'sine',.16,44);            /* kick：四踩 */
+    if(s%4===2){noiseHP(.07,.05,6800);}                 /* hat：反拍 */
+    else if(s%2===1&&speed>21)noiseHP(.04,.028,7600);  /* 高速加十六分 hat */
+    if(s===4||s===12){noiseBurst(.11,.07,1900);         /* snare：2/4 拍 */
+      noiseHP(.09,.04,4200);}
+    /* —— 和声层（原有 bass/arp，高速加八度闪光）—— */
     tone(bassLine[s],.21,'triangle',.075);
     if(s%2===0)tone(arpLine[s],.16,'square',.028);
-    if(s%4===2)noiseBurst(.05,.035,6000);
+    if(speed>25&&s%4===2)tone(arpLine[s]*2,.12,'sine',.02);
+    if(s===0)tone(bassLine[0]*2,.85,'sine',.03);        /* 小节头 pad 铺底 */
     musicStep++;
   },215);
 }
@@ -30457,21 +31420,46 @@ var ALL_OBS=['barrier','cone','overhead','crate','gate','luggage','barrier','ove
 function spawnRow(zOverride){
   var z=zOverride==null?SPAWN_Z:zOverride,dist=distance+(-z);
   spawnCount++;
-  /* 开局教学段 */
+  /* 开局教学段（与原版一致） */
   if(spawnCount===1){coinLine(1,0.95,z,7);return;}
   if(spawnCount===2){spawnObstacle('barrier',1,z);coinArc(1,z);return;}
   if(spawnCount===3){spawnObstacle('overhead',1,z);coinLine(1,0.6,z+3,5);return;}
   if(spawnCount===4){spawnObstacle('cone',0,z);spawnObstacle('barrier',2,z);coinLine(1,0.95,z,6);return;}
   if(spawnCount===5){spawnObstacle('rampTrain',1,z);
     reservations.push({lane:1,until:dist+30});
-    coinLine(1,ROOF_H+0.95,z-4,7,1.9);return;}
+    coinLine(1,ROOF_H+0.95,z-4,7,1.9);
+    gp.lastPattern='train';gp.sinceBreather=1;return;}
 
   var free=freeLanes(dist);
-  if(!free.length){coinLine(Math.floor(srand()*3),0.95,z,6);return;}
-  var roll=srand();
-  var hard=clamp(distance/1600,0,1); /* 难度随距离上升 */
+  if(!free.length){ /* 三道都被列车占用：纯金币行，道具顺延到下一行 */
+    coinLine(Math.floor(srand()*3),0.95,z,6);
+    gp.lastPattern='breather';gp.sinceBreather=0;return;
+  }
+  var phase=distance<350?0:distance<900?1:distance<1800?2:3;
+  var hard=clamp(distance/1600,0,1);
 
-  if(roll<0.09&&free.length===3){ /* 双列车夹道：中间活路或上车顶 */
+  /* 模式导演：权重随阶段变化；连续 6 行无喘息或刚出双列车则强制喘息 */
+  var table=[
+    ['breather',    phase===0?26:14],
+    ['single',      phase===0?44:phase===1?30:20],
+    ['double',      free.length>=2?(phase===0?18:30):0],
+    ['train',       free.length>=2?(phase===0?8:18+hard*6):0],
+    ['doubleTrain', (free.length===3&&phase>=1)?7+hard*5:0],
+    ['doubleBarrier',free.length===3?12:0],
+    ['slalom',      (free.length===3&&phase>=1)?10+hard*8:0]
+  ];
+  var total=0,i;
+  for(i=0;i<table.length;i++)total+=table[i][1];
+  var roll=srand()*total,pattern='single';
+  for(i=0;i<table.length;i++){roll-=table[i][1];if(roll<0){pattern=table[i][0];break;}}
+  if(pattern===gp.lastPattern&&(pattern==='doubleTrain'||pattern==='slalom')&&srand()<0.7)
+    pattern='double'; /* 防高压模式连刷（此时 free 必为 3 道） */
+  if(gp.forceBreather||gp.sinceBreather>=6)pattern='breather'; /* 硬强制喘息（roll 已消耗，种子序列稳定） */
+  gp.lastPattern=pattern;
+  gp.forceBreather=(pattern==='doubleTrain');
+  gp.sinceBreather=pattern==='breather'?0:gp.sinceBreather+1;
+
+  if(pattern==='doubleTrain'){ /* 双列车夹道：中间活路全程金币指引 */
     var mid=spick([0,1,2]);
     [0,1,2].forEach(function(l){
       if(l===mid)return;
@@ -30480,9 +31468,11 @@ function spawnRow(zOverride){
       reservations.push({lane:l,until:dist+32});
       if(ramp2)coinLine(l,ROOF_H+0.95,z-4,7,1.9);
     });
-    coinLine(mid,0.95,z+2,8);
-    if(srand()<0.5)spawnObstacle(spick(LOW_OBS),mid,z-16);
-  }else if(roll<0.24&&free.length>=2){ /* 列车 */
+    coinLine(mid,0.95,z+4,9,1.7);
+    if(phase>=2&&srand()<0.4){ /* 后期在活路远端加一个可跳障碍+弧线币 */
+      spawnObstacle(spick(LOW_OBS),mid,z-17);coinArc(mid,z-17);
+    }
+  }else if(pattern==='train'){ /* 列车：斜坡上车顶，或对角金币引导绕行 */
     var tl=spick(free),ramp=srand()<0.55;
     spawnObstacle(ramp?'rampTrain':'train',tl,z);
     reservations.push({lane:tl,until:dist+32});
@@ -30493,34 +31483,50 @@ function spawnRow(zOverride){
       spawnObstacle(spick(ALL_OBS),bl,z-(2+srand()*5));
     }
     var coinLane=spick(others);
-    if(srand()<0.7)coinLine(coinLane,0.95,z-srand()*6,6);
-  }else if(roll<0.48&&free.length>=2){ /* 双障碍，留一条活路 */
+    if(!ramp)coinDiagonal(tl,coinLane,z+5,7);
+    else if(srand()<0.7)coinLine(coinLane,0.95,z+2,7,1.7);
+  }else if(pattern==='double'){ /* 双障碍：安全道 100% 引导金币（旧版仅 75%） */
     var safe=spick(free);
     free.forEach(function(l){
-      if(l!==safe)spawnObstacle(spick(ALL_OBS),l,z+(srand()*2-1));
+      if(l!==safe)spawnObstacle(spick(ALL_OBS),l,z+(srand()*1.6-0.8));
     });
-    if(srand()<0.75)coinLine(safe,0.95,z+2,6);
-  }else if(roll<0.68){ /* 单障碍 + 金币弧/线 */
+    coinLine(safe,0.95,z+4,9,1.7);
+  }else if(pattern==='single'){ /* 单障碍：弧线币奖励跳跃 / 滑铲线 / 对角引导 */
     var ol=spick(free),type=spick(ALL_OBS);
     spawnObstacle(type,ol,z);
     if(type==='overhead')coinLine(ol,0.6,z+3,5);
     else if(srand()<0.7)coinArc(ol,z);
-    else coinLine(spick(free),0.95,z,6);
-  }else if(roll<0.82&&free.length===3){ /* 双跳栏，可跳任意道 */
+    else{
+      var alt=free.filter(function(l){return l!==ol;});
+      if(alt.length)coinDiagonal(ol,spick(alt),z+5,7);
+      else coinLine(ol,0.95,z+4,6,1.7);
+    }
+  }else if(pattern==='doubleBarrier'){ /* 双跳栏：任选一道跳，弧线币标出跳点 */
     var skip=Math.floor(srand()*3);
     [0,1,2].forEach(function(l){if(l!==skip)spawnObstacle('barrier',l,z);});
     coinArc(spick([0,1,2].filter(function(l){return l!==skip;})),z);
-  }else{ /* 金币喘息段：直线/之字 */
-    if(srand()<0.5){
-      coinLine(spick(free),0.95,z,8);
-    }else{
+  }else if(pattern==='slalom'){ /* 蛇形三连（新）：三道障碍错开 12m，对角币画出 S 形活路 */
+    var order=spick([[0,1,2],[2,1,0],[1,0,2],[1,2,0]]);
+    for(var si2=0;si2<3;si2++)spawnObstacle(spick(ALL_OBS),order[si2],z-si2*12);
+    coinDiagonal(order[1],order[2],z+5,8);
+    coinDiagonal(order[2],order[1],z-14,8);
+  }else{ /* breather 喘息段：直线 / 之字 / S 形对角，纯收集 */
+    var roll2=srand();
+    if(roll2<0.4){
+      coinLine(spick(free),0.95,z+2,9,1.7);
+    }else if(roll2<0.7){
       var startL=spick(free),dir=startL===2?-1:1;
-      for(var i=0;i<9;i++){
-        var l=clamp(startL+Math.round(Math.sin(i/8*Math.PI)*dir),0,2);
-        spawnCoin(l,0.95,z-i*1.8);
+      for(var zi=0;zi<9;zi++){
+        var zl=clamp(startL+Math.round(Math.sin(zi/8*Math.PI)*dir),0,2);
+        spawnCoin(zl,0.95,z-zi*1.8);
       }
+    }else{
+      var fromL=spick(free),toL=fromL===1?spick([0,2]):1;
+      coinDiagonal(fromL,toL,z+4,9);
+      coinDiagonal(toL,fromL,z-13,9);
     }
   }
+  if(pattern!=='slalom')gpMaybeSpawnPowerup(z,dist,free); /* 蛇形行不刷道具，避免埋进障碍 */
   reservations=reservations.filter(function(r){return dist<r.until+40;});
 }
 
@@ -30528,14 +31534,22 @@ function spawnRow(zOverride){
 function doLeft(){if(state==='playing'&&lane>0){lane--;sfx.lane();}}
 function doRight(){if(state==='playing'&&lane<2){lane++;sfx.lane();}}
 function doJump(){
-  if(state!=='playing')return;
-  if(grounded){vy=12.6;grounded=false;sliding=0;jumpTimer=0.22;sfx.jump();
-    burst(playerX,playerY+0.15,0.5,0xffffff,7,1.4,1.6);}
+  if(state!=='playing'||gp.flyT>0)return;
+  if(grounded||gp.coyoteT>0){ /* 土狼时间：刚跑出车顶边缘也能跳 */
+    vy=gp.shoesT>0?16.8:12.6;
+    grounded=false;gp.coyoteT=0;gp.jumpBufferT=0;
+    sliding=0;jumpTimer=0.22;sfx.jump();
+    burst(playerX,playerY+0.15,0.5,0xffffff,7,1.4,1.6);
+    gpMissionAdd('jumps',1);
+  }else gp.jumpBufferT=0.12; /* 跳跃缓冲：落地前 0.12s 按跳，落地即跳 */
 }
 function doSlide(){
-  if(state!=='playing')return;
+  if(state!=='playing'||gp.flyT>0)return;
   if(!grounded){vy=Math.min(vy,-27);slideQueued=true;}
-  else{sliding=0.62;sfx.slide();} /* 滑铲可刷新连按 */
+  else{
+    if(sliding<=0)gpMissionAdd('slides',1);
+    sliding=0.62;sfx.slide(); /* 滑铲可刷新连按 */
+  }
 }
 addEventListener('keydown',function(e){
   var k=e.key;
@@ -30579,6 +31593,7 @@ function showToast(text){
   t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop');
 }
 function clearWorld(){
+  gpClearPowerups();
   obstacles.forEach(function(o){scene.remove(o.mesh);});obstacles=[];
   coins.forEach(function(c){scene.remove(c.mesh);});coins=[];
   reservations=[];spawnCount=0;
@@ -30589,18 +31604,143 @@ function resetRun(seed){
   lane=1;playerX=0;laneVelX=0;playerY=0;vy=0;grounded=true;sliding=0;slideQueued=false;
   distance=0;coinCount=0;score=0;runTime=0;speed=15;spawnIn=34;mult=1;landTimer=0;jumpTimer=0;
   hintStep=0;lastMilestone=0;shake=0;
+  gpResetRun();
   /* 开局预置：金币→跳栏→限高→双障碍，马上进入状态 */
   spawnRow(-42);spawnRow(-74);spawnRow(-106);spawnRow(-138);
   spawnIn=34;
   player.rotation.set(0,0,0);bodyG.rotation.set(0,0,0);bodyG.position.y=0;
   updateHUD();
 }
+var _dispScore=0,_dispCoins=0,_hudRaf=0,_prevMult=1;
 function updateHUD(){
-  $('score').textContent=Math.floor(score);
-  $('coins').textContent=coinCount;
   $('bestLine').textContent='最高 '+Math.max(best,Math.floor(score));
-  var _m=$('mult');if(_m)_m.textContent='×'+mult;
+  var _m=$('mult');
+  if(_m){_m.textContent='×'+mult;
+    if(mult!==_prevMult){_prevMult=mult;
+      _m.classList.remove('bump');void _m.offsetWidth;_m.classList.add('bump');
+      if(mult>1)showToast('倍率 ×'+mult+'！');}}
   $('distLine').textContent=Math.floor(distance)+' m';
+  if(!_hudRaf)_hudRaf=requestAnimationFrame(_hudTick);
+}
+function _hudTick(){
+  _hudRaf=0;
+  var target=Math.floor(score),diff=target-_dispScore;
+  if(diff!==0){
+    /* 快涨快滚、慢涨逐分；回落（新局重置）直接对齐 */
+    _dispScore+=diff<0?diff:Math.max(1,Math.ceil(diff*0.22));
+    if(_dispScore>target)_dispScore=target;
+    $('score').textContent=_dispScore.toLocaleString('zh-CN');
+  }
+  if(_dispCoins!==coinCount){_dispCoins=coinCount;$('coins').textContent=coinCount;}
+  if(_dispScore!==target)_hudRaf=requestAnimationFrame(_hudTick);
+}
+/* 金币飞入：fromX/fromY 为拾取点屏幕坐标（px）；省略则从屏幕中央下方飞出。
+   挂接：在现有金币拾取处（coinCount++ / sfx.coin() 附近）加一行 flyCoin(sx,sy)。
+   3D→屏幕坐标可用现有相机投影：v.project(camera) 后 sx=(v.x*0.5+0.5)*innerWidth 等。 */
+function flyCoin(fromX,fromY){
+  var pill=$('coinPill');if(!pill)return;
+  var r=pill.getBoundingClientRect();
+  var el=document.createElement('div');
+  el.className='fly-coin';el.textContent='★';
+  var sx=(fromX==null?innerWidth/2:fromX)-13, sy=(fromY==null?innerHeight*0.62:fromY)-13;
+  el.style.left=sx+'px';el.style.top=sy+'px';
+  document.body.appendChild(el);
+  var dx=(r.left+r.width/2-13)-sx, dy=(r.top+r.height/2-13)-sy;
+  var anim=el.animate([
+    {transform:'translate(0,0) scale(1) rotateY(0deg)',opacity:1},
+    {transform:'translate('+(dx*0.55)+'px,'+(dy-90)+'px) scale(1.15) rotateY(360deg)',opacity:1,offset:.55},
+    {transform:'translate('+dx+'px,'+dy+'px) scale(.55) rotateY(720deg)',opacity:.95}
+  ],{duration:520,easing:'cubic-bezier(.3,.7,.4,1)'});
+  anim.onfinish=function(){
+    el.remove();
+    pill.classList.remove('pop');void pill.offsetWidth;pill.classList.add('pop');
+  };
+}
+var _powerups={};
+function setPowerup(id,label,seconds,color,icon){
+  var box=$('powerups');if(!box)return;
+  var p=_powerups[id];
+  if(!p){
+    var el=document.createElement('div');el.className='pu';
+    el.style.setProperty('--pu',color||'#ffd93b');
+    el.innerHTML='<span class="pu-ico">'+(icon||'★')+'</span><span>'+label+'</span>'+
+      '<span class="pu-bar"><div class="pu-fill"></div></span>';
+    box.appendChild(el);
+    p=_powerups[id]={el:el,fill:el.querySelector('.pu-fill'),left:0,total:1};
+  }
+  p.left=p.total=seconds;
+  if(typeof sfx!=='undefined'&&sfx.powerup)sfx.powerup();
+  if(!setPowerup._raf)setPowerup._raf=requestAnimationFrame(_puTick);
+}
+function clearPowerups(){
+  for(var k in _powerups)_powerups[k].el.remove();
+  _powerups={};
+}
+var _puLast=0;
+function _puTick(now){
+  setPowerup._raf=0;
+  var dt=_puLast?Math.min(.1,(now-_puLast)/1000):0;_puLast=now;
+  var alive=false;
+  for(var k in _powerups){
+    var p=_powerups[k];
+    if(state==='playing')p.left-=dt;          /* 暂停/倒计时冻结 */
+    if(p.left<=0){p.el.remove();delete _powerups[k];continue;}
+    alive=true;
+    p.fill.style.width=Math.max(0,p.left/p.total*100)+'%';
+    p.el.classList.toggle('low',p.left<2);     /* 最后 2 秒闪烁提醒 */
+  }
+  if(alive)setPowerup._raf=requestAnimationFrame(_puTick);
+  else _puLast=0;
+}
+function _countUp(el,to,suffix,dur){
+  if(!el)return;var t0=performance.now();dur=dur||800;
+  (function step(now){
+    var k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);
+    el.textContent=Math.round(to*e).toLocaleString('zh-CN')+(suffix||'');
+    if(k<1)requestAnimationFrame(step);
+  })(t0);
+}
+function showSettlementFX(final,coins,dist,isRecord,prevBest){
+  /* 星级：达到历史最佳 50%/80%/100%（或新纪录）得 1/2/3 星；首局 prevBest=0 时按分数档 */
+  var ratio=prevBest>0?final/prevBest:(final>=3000?1:final>=1500?.8:final>=500?.5:0);
+  var stars=isRecord?3:ratio>=1?3:ratio>=.8?2:ratio>=.5?1:0;
+  var row=$('starRow');
+  if(row){var els=row.querySelectorAll('.star');
+    els.forEach(function(s,i){s.classList.remove('on');s.style.animationDelay='';});
+    for(var i=0;i<stars;i++)(function(i){
+      setTimeout(function(){
+        els[i].classList.add('on');
+        if(typeof sfx!=='undefined'&&sfx.star)sfx.star(i);
+      },420+i*260);
+    })(i);
+  }
+  _countUp($('finalScore'),final,'',900);
+  _countUp($('finalCoins'),coins,'',700);
+  _countUp($('finalDist'),dist,'m',700);
+  var fill=$('recordFill'),txt=$('recordTxt');
+  if(fill&&txt){
+    var pct=prevBest>0?Math.min(100,final/prevBest*100):100;
+    fill.style.width='0';
+    requestAnimationFrame(function(){requestAnimationFrame(function(){
+      fill.style.width=pct+'%';});});
+    txt.textContent=isRecord?'超过历史最佳 '+prevBest.toLocaleString('zh-CN')+'，新纪录诞生！'
+      :prevBest>0?'本局达到历史最佳的 '+Math.round(pct)+'%，还差 '+(prevBest-final).toLocaleString('zh-CN')+' 分'
+      :'第一局成绩已记录，下一局挑战自己！';
+  }
+  if(isRecord){_confetti();if(typeof sfx!=='undefined'&&sfx.record)sfx.record();}
+}
+function _confetti(){
+  var colors=['#ffd93b','#ff7a1a','#38bdf8','#7ac74f','#ff6b6b','#c084fc'];
+  for(var i=0;i<46;i++){
+    var c=document.createElement('div');c.className='confetti';
+    c.style.left=(Math.random()*100)+'vw';
+    c.style.background=colors[i%colors.length];
+    c.style.animationDuration=(1.6+Math.random()*1.4)+'s';
+    c.style.animationDelay=(Math.random()*.5)+'s';
+    c.style.transform='rotate('+(Math.random()*360)+'deg)';
+    document.body.appendChild(c);
+    setTimeout(function(el){el.remove();},3600,c);
+  }
 }
 function startGame(seed,isRace){
   ensureAudio();sfx.click();
@@ -30632,19 +31772,39 @@ function startGame(seed,isRace){
 }
 function pauseGame(){
   if(state!=='playing')return;
-  state='paused';$('pauseMenu').classList.remove('hidden');
+  state='paused';
+  var ps=$('pauseScore');if(ps)ps.textContent=Math.floor(score).toLocaleString('zh-CN');
+  var pc=$('pauseCoins');if(pc)pc.textContent=coinCount;
+  var pd=$('pauseDist');if(pd)pd.textContent=Math.floor(distance)+'m';
+  $('pauseMenu').classList.remove('hidden');
 }
 function resumeGame(){
   if(state!=='paused')return;
   ensureAudio();sfx.click();
-  $('pauseMenu').classList.add('hidden');state='playing';
+  $('pauseMenu').classList.add('hidden');
+  state='countdown';                       /* 借用倒计时态：物理/生成自动停住 */
+  var cd=$('countdown'),n=3;
+  cd.style.display='flex';cd.classList.remove('go');
+  (function tick(){
+    if(state!=='countdown'){cd.style.display='none';cd.classList.remove('go');return;}
+    if(n>0){
+      cd.textContent=n;sfx.count(false);
+      cd.classList.remove('tick');void cd.offsetWidth;cd.classList.add('tick');
+      n--;setTimeout(tick,520);
+    }else{
+      cd.textContent='跑！';cd.classList.add('go');sfx.count(true);
+      cd.classList.remove('tick');void cd.offsetWidth;cd.classList.add('tick');
+      state='playing';                     /* BGM 定时器未停，state 回 playing 自动续播 */
+      setTimeout(function(){cd.style.display='none';cd.classList.remove('go');},480);
+    }
+  })();
 }
-function gameOver(reason){
+function gameOverFinal(reason){
   if(state!=='playing')return;
   state='over';crashTimer=0;shake=1;sfx.crash();stopMusic();
   burst(playerX,playerY+1.1,0,0xffd93b,26,3.2,4.5);
   burst(playerX,playerY+1.1,0,0xff6b6b,16,2.6,3.6);
-  var final=Math.floor(score),isRecord=final>best;
+  var final=Math.floor(score),prevBest=best,isRecord=final>best;
   if(isRecord){best=final;localStorage.setItem('naiwa-run-best',String(best));}
   $('overTitle').textContent=reason==='train'?'撞上列车啦！':reason==='overhead'?'头撞到牌子啦！':
     reason==='crate'?'撞翻木箱啦！':reason==='gate'?'撞上栏杆啦！':
@@ -30669,7 +31829,7 @@ function gameOver(reason){
     $('rematchBtn').classList.add('hidden');
   }
   $('menuBest').textContent='最高分 '+best;
-  setTimeout(function(){if(state==='over')$('overMenu').classList.remove('hidden');},950);
+  setTimeout(function(){if(state==='over'){$('overMenu').classList.remove('hidden');showSettlementFX(final,coinCount,Math.floor(distance),isRecord,prevBest);}},950);
 }
 $('startBtn').addEventListener('click',function(){startGame(null,false);});
 $('restartBtn').addEventListener('click',function(){startGame(null,false);});
@@ -30780,7 +31940,7 @@ function onRaceResult(m){
   if(state==='playing'||state==='countdown'){
     /* 对手先撞/离开判负，或超时比距离：直接结算 */
     state='over';stopMusic();sfx.near();
-    var final=Math.floor(score),isRecord=final>best;
+    var final=Math.floor(score),prevBest=best,isRecord=final>best;
     if(isRecord){best=final;localStorage.setItem('naiwa-run-best',String(best));}
     $('overTitle').textContent=m.win?'竞技获胜！':m.draw?'势均力敌！':'竞技惜败';
     $('overSub').textContent='你跑了 '+Math.floor(distance)+'m，对手 '+(m.oppDist||0)+'m。';
@@ -30844,34 +32004,410 @@ function supportHeight(){
   return h;
 }
 function checkCollisions(){
+  var inv=gp.invT>0||gp.flyT>0;
   for(var i=0;i<obstacles.length;i++){
     var o=obstacles[i],z=o.mesh.position.z;
-    var sameLane=Math.abs(playerX-LANES[o.lane])<0.92;
+    var dx=Math.abs(playerX-LANES[o.lane]);
     if(o.type==='train'){
       var front=z+o.len/2;
-      if(sameLane&&front>-0.35&&front<o.len-0.2&&playerY<ROOF_H-0.55){
+      if(!inv&&dx<0.84&&front>-0.35&&front<o.len-0.2&&playerY<ROOF_H-0.55){
         if(!(o.hasRamp&&front<0.6)){gameOver('train');return;}
       }
-      if(!o.passed&&front>o.len+1){o.passed=true;}
+      if(!inv&&!o.nearDone&&front>0&&front<o.len&&
+         dx>=0.84&&dx<1.5&&playerY<ROOF_H-0.55){
+        o.nearDone=true;gpNearMiss(); /* 贴列车身侧过 */
+      }
+      if(!o.passed&&front>o.len+1)o.passed=true;
     }else{
-      if(Math.abs(z)<0.62&&sameLane){
-        if(o.type==='overhead'){
-          if(sliding<=0&&playerY<1.05){gameOver('overhead');return;}
-          if(playerY>=0.55){gameOver('overhead');return;}
-        }else{ /* barrier / cone / crate / gate / luggage 需要跳起 */
-          var needY=o.type==='crate'?1.05:0.78;
-          if(playerY<needY){gameOver(o.type);return;}
+      if(!o.checked&&z>=-0.15){ /* 单次判定：障碍越过玩家平面时结算一次 */
+        o.checked=true;
+        if(!inv&&dx<0.98){
+          var hit=false,graze=false;
+          if(o.type==='overhead'){
+            var flyOver=gp.shoesT>0&&playerY>1.85; /* 弹簧鞋可跳过限高牌 */
+            if(!flyOver&&playerY>=0.55){hit=dx<0.80;graze=!hit;}
+            else if(sliding<=0&&playerY<1.05){hit=dx<0.80;graze=!hit;}
+          }else{ /* barrier / cone / crate / gate / luggage 需要跳起 */
+            var needY=o.type==='crate'?0.90:0.62; /* 旧值 1.05/0.78，放宽起跳时机 */
+            if(playerY<needY){hit=dx<0.80;graze=!hit;}
+          }
+          if(hit){gameOver(o.type);return;}
+          if(graze&&!o.grazed){
+            o.grazed=true;gpStumble(o);
+            if(state!=='playing')return; /* 踉跄中再擦碰已触发结算/复活弹窗 */
+          }
         }
       }
       if(!o.passed&&z>0.9){
         o.passed=true;
-        var adjacent=Math.abs(Math.abs(playerX-LANES[o.lane])-2.3)<0.5;
-        if(adjacent&&Math.random()<0.5){score+=15;showToast('好险！+15');sfx.near();}
+        var adjacent=dx>=0.98&&dx<1.75; /* 换道途中贴身而过（旧版相邻道 50% 随机） */
+        var jumpedOver=o.type!=='overhead'&&dx<0.8&&playerY>0.62&&playerY<1.15;
+        if(!inv&&(adjacent||jumpedOver))gpNearMiss();
       }
     }
   }
 }
 
+/* ================= 玩法升级：道具/倍率/复活/任务 =================
+   生成随机只走 srand/spick（竞技同种子公平）；rand/Math.random 仅用于粒子等视觉。 */
+var GP_CFG={
+  magnet:{t:10,label:'🧲 磁铁吸金币',color:0xff4757},
+  shoes:{t:12,label:'👟 弹簧鞋',color:0xff9f1a},
+  double:{t:15,label:'×2 双倍分',color:0x2ed573},
+  jetpack:{t:6,label:'🚀 喷气背包',color:0x1e90ff}
+};
+var gp={powerups:[],magnetT:0,shoesT:0,doubleT:0,flyT:0,invT:0,stumbleT:0,
+  coyoteT:0,jumpBufferT:0,nextPowerupAt:420,lastPowerup:'',lastPattern:'',
+  sinceBreather:0,forceBreather:false,coinStreak:0,streakT:0,nearStreak:0,
+  nearToastAt:0,revives:0,pendingReason:'',reviveTimer:null,banked:false,
+  lastMissionDist:0,roofAcc:0,barT:0,
+  bank:parseInt(localStorage.getItem('naiwa-run-bank')||'0',10)||0,
+  missions:null};
+
+/* ---- 任务系统（永久倍率来源，竞技不生效） ---- */
+var GP_MISSIONS=[
+  {id:'coin50',metric:'coins',target:50,reward:30,text:'累计收集 50 枚金币'},
+  {id:'near5',metric:'near',target:5,reward:40,text:'累计近距离闪避 5 次'},
+  {id:'dist1000',metric:'bestDist',target:1000,reward:50,text:'单局跑到 1000 米'},
+  {id:'pow3',metric:'powerups',target:3,reward:50,text:'累计拾取 3 个道具'},
+  {id:'jump20',metric:'jumps',target:20,reward:40,text:'累计跳跃 20 次'},
+  {id:'slide10',metric:'slides',target:10,reward:40,text:'累计翻滚 10 次'},
+  {id:'roof100',metric:'roof',target:100,reward:60,text:'累计在车顶奔跑 100 米'},
+  {id:'coin300',metric:'coins',target:300,reward:80,text:'累计收集 300 枚金币'},
+  {id:'near25',metric:'near',target:25,reward:90,text:'累计近距离闪避 25 次'},
+  {id:'dist2500',metric:'bestDist',target:2500,reward:120,text:'单局跑到 2500 米'},
+  {id:'pow15',metric:'powerups',target:15,reward:120,text:'累计拾取 15 个道具'},
+  {id:'score30k',metric:'bestScore',target:30000,reward:150,text:'单局得分达到 30000'}];
+function gpSaveBank(){try{localStorage.setItem('naiwa-run-bank',String(gp.bank));}catch(e){}}
+function gpSaveMissions(){try{localStorage.setItem('naiwa-run-missions',JSON.stringify(gp.missions));}catch(e){}}
+function gpFillMissions(){
+  var m=gp.missions;
+  m.active=m.active.filter(function(id){return !m.done[id];});
+  for(var i=0;i<GP_MISSIONS.length&&m.active.length<3;i++){
+    var id=GP_MISSIONS[i].id;
+    if(!m.done[id]&&m.active.indexOf(id)<0)m.active.push(id);
+  }
+}
+function gpLoadMissions(){
+  try{gp.missions=JSON.parse(localStorage.getItem('naiwa-run-missions')||'null');}catch(e){gp.missions=null;}
+  if(!gp.missions||!gp.missions.progress)gp.missions={progress:{},done:{},active:[]};
+  gpFillMissions();
+}
+function gpMetaMult(){ /* 每完成 3 个任务 +1，上限 +4；竞技模式为 0 保公平 */
+  if(raceMode)return 0;
+  return Math.min(4,Math.floor(Object.keys(gp.missions.done).length/3));
+}
+function gpMissionAdd(metric,amt,isMax){
+  var m=gp.missions,old=m.progress[metric]||0;
+  m.progress[metric]=isMax?Math.max(old,amt):old+amt;
+  var changed=true;
+  while(changed){
+    changed=false;
+    for(var i=0;i<m.active.length;i++){
+      var def=null;
+      for(var j=0;j<GP_MISSIONS.length;j++)
+        if(GP_MISSIONS[j].id===m.active[i])def=GP_MISSIONS[j];
+      if(def&&(m.progress[def.metric]||0)>=def.target){
+        m.done[def.id]=1;gp.bank+=def.reward;gpSaveBank();
+        if(!raceMode)showToast('任务完成：'+def.text+' +'+def.reward+'金币');
+        sfx.near();changed=true;break;
+      }
+    }
+    gpFillMissions();
+  }
+  gpSaveMissions();
+}
+function gpBankRun(){ /* 结算时本局金币入银行（只入一次） */
+  if(gp.banked)return;
+  gp.banked=true;gp.bank+=coinCount;gpSaveBank();
+  gpMissionAdd('bestDist',Math.floor(distance),true);
+  gpMissionAdd('bestScore',Math.floor(score),true);
+}
+
+/* ---- HUD 道具倒计时条 + 主菜单任务面板（JS 注入，零 HTML 改动） ---- */
+var gpBar=document.createElement('div');
+gpBar.style.cssText='position:fixed;left:50%;top:86px;transform:translateX(-50%);display:flex;gap:6px;z-index:30;pointer-events:none;font:700 13px system-ui;color:#fff';
+document.body.appendChild(gpBar);
+function gpRenderPowerBar(){
+  var items=[];
+  if(gp.magnetT>0)items.push(['🧲',gp.magnetT,GP_CFG.magnet.t,'#ff4757']);
+  if(gp.shoesT>0)items.push(['👟',gp.shoesT,GP_CFG.shoes.t,'#ff9f1a']);
+  if(gp.doubleT>0)items.push(['×2',gp.doubleT,GP_CFG.double.t,'#2ed573']);
+  if(gp.flyT>0)items.push(['🚀',gp.flyT,GP_CFG.jetpack.t,'#1e90ff']);
+  gpBar.innerHTML=items.map(function(it){
+    var pct=Math.max(0,Math.min(100,it[1]/it[2]*100));
+    return '<div style="background:rgba(20,24,40,.55);border-radius:999px;padding:4px 10px 7px;position:relative;overflow:hidden">'+
+      it[0]+' '+Math.ceil(it[1])+'s'+
+      '<div style="position:absolute;left:0;bottom:0;height:3px;width:'+pct+'%;background:'+it[3]+'"></div></div>';
+  }).join('');
+}
+var gpMissionEl=document.createElement('div');
+gpMissionEl.style.cssText='margin:12px auto 0;max-width:360px;background:rgba(43,26,62,.55);border:2px solid rgba(255,255,255,.3);border-radius:16px;padding:8px 14px;font:600 12.5px system-ui;color:#ffe9b8;text-align:left;line-height:1.65;backdrop-filter:blur(6px)';
+function gpRenderMissions(){
+  var m=gp.missions;if(!m)return;
+  var html='<div style="font-weight:800">🎯 任务 · 金币银行 '+gp.bank+'★ · 任务倍率 +'+gpMetaMult()+'</div>';
+  if(!m.active.length)html+='<div>全部任务完成啦！</div>';
+  m.active.forEach(function(id){
+    var def=GP_MISSIONS.filter(function(d){return d.id===id;})[0];if(!def)return;
+    var cur=Math.min(def.target,Math.floor(m.progress[def.metric]||0));
+    html+='<div>'+def.text+'<span style="float:right">'+cur+'/'+def.target+' · +'+def.reward+'★</span></div>';
+  });
+  gpMissionEl.innerHTML=html;
+  var menu=document.querySelector('#menu .panel');
+  if(menu&&gpMissionEl.parentNode!==menu)menu.appendChild(gpMissionEl);
+}
+
+/* ---- 速度曲线 / 有效倍率 / 行距（主循环三行替换为调用这三个函数） ---- */
+function gpSpeedCurve(){
+  var s=13.5+20.5*(1-Math.exp(-runTime/55)); /* 13.5 起步，指数趋近 34 */
+  if(gp.flyT>0)s*=1.35;
+  if(gp.stumbleT>0)s*=0.55;
+  return Math.min(s,gp.flyT>0?44:34);
+}
+function gpCalcMult(){
+  var base=Math.min(1+Math.floor(distance/400),6);
+  return (base+gpMetaMult())*(gp.doubleT>0?2:1);
+}
+function gpSpawnGap(){ /* 行距按时间计；种子抖动替代旧 rand(0,5)，保同种子同赛道 */
+  var t=1.22-0.4*clamp(distance/2200,0,1);
+  if(gp.lastPattern==='doubleTrain'||gp.lastPattern==='train')t+=0.22;
+  if(gp.lastPattern==='slalom')t+=0.35;
+  if(gp.lastPattern==='breather')t-=0.12;
+  return Math.max(14,speed*t*(0.92+srand()*0.16));
+}
+
+/* ---- 道具生成（只在 spawnRow 内调用，全部走种子随机） ---- */
+function gpPowerupMesh(type){
+  var cfg=GP_CFG[type],g=new THREE.Group();
+  var core=new THREE.Mesh(new THREE.SphereGeometry(0.42,20,16),
+    new THREE.MeshStandardMaterial({color:cfg.color,emissive:cfg.color,emissiveIntensity:.85,roughness:.3}));
+  g.add(core);
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(0.68,0.07,10,28),
+    new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85}));
+  ring.rotation.x=Math.PI/2.4;g.add(ring);
+  var cv=document.createElement('canvas');cv.width=cv.height=128;
+  var ctx=cv.getContext('2d');
+  ctx.font='bold 76px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(type==='double'?'×2':type==='magnet'?'🧲':type==='shoes'?'👟':'🚀',64,68);
+  var sp=new THREE.Sprite(new THREE.SpriteMaterial({
+    map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false}));
+  sp.scale.set(1.15,1.15,1);sp.position.y=0.12;g.add(sp);
+  return g;
+}
+function gpMaybeSpawnPowerup(z,dist,free){
+  if(dist<gp.nextPowerupAt)return;
+  gp.nextPowerupAt=dist+230+srand()*130;
+  var types=['magnet','shoes','double','jetpack'];
+  var weights=[0.30,0.25,0.25,0.20],roll=srand(),type='magnet',acc=0;
+  for(var i=0;i<types.length;i++){acc+=weights[i];if(roll<acc){type=types[i];break;}}
+  if(type==='jetpack'&&dist<750)type='magnet';
+  if(type===gp.lastPowerup)type=types[(types.indexOf(type)+1)%types.length];
+  gp.lastPowerup=type;
+  var cands=free.filter(function(l){return !laneReserved(l,dist+10);});
+  if(!cands.length)return;
+  var l=spick(cands),mesh=gpPowerupMesh(type);
+  mesh.position.set(LANES[l],1.05,z-10);
+  scene.add(mesh);
+  gp.powerups.push({type:type,lane:l,mesh:mesh,taken:false});
+}
+function gpSkyCoins(){ /* 喷气段天空金币列：确定性图案引导换道，不消耗种子 */
+  var seq=[lane,clamp(lane+1,0,2),clamp(lane-1,0,2),lane];
+  for(var i=0;i<28;i++)spawnCoin(seq[Math.floor(i/7)%4],7.25,-9-i*3.2);
+}
+function gpPickup(type){
+  var cfg=GP_CFG[type];
+  if(type==='magnet')gp.magnetT=cfg.t;
+  else if(type==='shoes')gp.shoesT=cfg.t;
+  else if(type==='double')gp.doubleT=cfg.t;
+  else if(type==='jetpack'){gp.flyT=cfg.t;sliding=0;slideQueued=false;gpSkyCoins();}
+  showToast(cfg.label+'！');
+  burst(playerX,playerY+1.2,0,cfg.color,22,2.4,3.4);
+  tone(880,.14,'triangle',.18,1320);tone(1320,.2,'triangle',.16,1760,.09);
+  gpMissionAdd('powerups',1);
+  gpRenderPowerBar();
+}
+
+/* ---- 金币引导：对角线（任意 x 位置的金币） ---- */
+function gpCoinAt(x,y,z){
+  var g=new THREE.Group();
+  var outer=new THREE.Mesh(coinGeo,coinMat);outer.rotation.x=Math.PI/2;g.add(outer);
+  var inner=new THREE.Mesh(coinInnerGeo,coinInnerMat);inner.rotation.x=Math.PI/2;g.add(inner);
+  g.position.set(x,y,z);scene.add(g);
+  coins.push({mesh:g,lane:1,y:y,taken:false,spin:0});
+}
+function coinDiagonal(fromLane,toLane,z,n){ /* 金币斜线 = 提前告诉玩家往哪换道 */
+  n=n||8;
+  for(var i=0;i<n;i++){
+    var t=n===1?0:i/(n-1);
+    gpCoinAt(LANES[fromLane]+(LANES[toLane]-LANES[fromLane])*t,0.95,z-i*1.9);
+  }
+}
+function gpOnCoin(){ /* 主循环金币收集处调用：连串奖励 + 任务计数 */
+  gp.coinStreak++;gp.streakT=1.4;
+  gpMissionAdd('coins',1);
+  if(gp.coinStreak%10===0){
+    var bonus=50*mult;score+=bonus;
+    showToast('金币连串 ×'+gp.coinStreak+' +'+bonus);
+  }
+}
+function gpNearMiss(){ /* 确定性近距离闪避奖励（替代旧 50% 随机 +15） */
+  gp.nearStreak++;
+  var pts=(20+Math.min(30,gp.nearStreak*5))*mult;
+  score+=pts;
+  if(menuTime-gp.nearToastAt>1.2){gp.nearToastAt=menuTime;showToast('好险！近距离闪避 +'+pts);}
+  sfx.near();
+  burst(playerX,playerY+1,0.6,0x7bed9f,10,1.8,2.2);
+  gpMissionAdd('near',1);
+}
+function gpStumble(o){ /* 擦碰踉跄：减速+短无敌，踉跄中再擦碰才摔倒 */
+  if(gp.invT>0||gp.flyT>0)return;
+  if(gp.stumbleT>0){gameOver(o.type);return;}
+  gp.stumbleT=1.4;gp.invT=1.0;shake=Math.max(shake,.55);gp.nearStreak=0;
+  showToast('踉跄！小心！');
+  tone(220,.25,'sawtooth',.16,90);noiseBurst(.2,.16,700);
+  burst(playerX,playerY+0.6,0,0xffa502,14,2,2.4);
+}
+
+/* ---- 每帧逻辑（主循环 playing 分支内调用 gpTick(dt)） ---- */
+function gpTick(dt){
+  if(gp.magnetT>0)gp.magnetT-=dt;
+  if(gp.doubleT>0)gp.doubleT-=dt;
+  if(gp.shoesT>0&&gp.flyT<=0)gp.shoesT-=dt;
+  if(gp.invT>0)gp.invT-=dt;
+  if(gp.stumbleT>0)gp.stumbleT-=dt;
+  if(gp.streakT>0){gp.streakT-=dt;if(gp.streakT<=0)gp.coinStreak=0;}
+  /* 土狼时间 + 跳跃缓冲 */
+  if(grounded){
+    gp.coyoteT=0.10;
+    if(gp.jumpBufferT>0){gp.jumpBufferT=0;doJump();}
+  }else{
+    gp.coyoteT-=dt;
+    if(gp.jumpBufferT>0)gp.jumpBufferT-=dt;
+  }
+  /* 喷气飞行：托举到 6.2m，末 1s 缓降；主循环重力只造成极小下沉，下帧被托回 */
+  if(gp.flyT>0){
+    gp.flyT-=dt;
+    var target=gp.flyT>1?6.2:0.6+5.6*Math.max(0,gp.flyT);
+    playerY+=(target-playerY)*(1-Math.exp(-dt*5));
+    vy=0;grounded=false;sliding=0;
+    if(Math.random()<0.8)burst(playerX+rand(-.25,.25),playerY+0.1,0.7,0xff9f1a,2,0.7,0.2);
+    if(gp.flyT<=0){gp.flyT=0;gp.invT=Math.max(gp.invT,1.2);showToast('平稳落地！');}
+  }
+  /* 磁铁吸币：改 cn.y（主循环每帧用它覆写 mesh.y）+ mesh.x/z */
+  if(gp.magnetT>0){
+    var pull=1-Math.exp(-dt*9);
+    for(var i=0;i<coins.length;i++){
+      var c=coins[i],mz=c.mesh.position.z;
+      if(c.taken||mz<-15||mz>1.2)continue;
+      if(Math.abs(c.mesh.position.x-playerX)>4.8)continue;
+      if(Math.abs(c.y-(playerY+1.05))>3.4)continue;
+      c.mesh.position.x+=(playerX-c.mesh.position.x)*pull;
+      c.y+=((playerY+1.05)-c.y)*pull;
+      if(mz<0)c.mesh.position.z+=Math.min(-mz,20*dt);
+    }
+  }
+  /* 道具推进 / 旋转 / 拾取（playing 时世界以 speed 滚动，与障碍同步） */
+  for(var j=gp.powerups.length-1;j>=0;j--){
+    var p=gp.powerups[j];
+    p.mesh.position.z+=speed*dt;
+    p.mesh.rotation.y+=dt*3.2;
+    p.mesh.position.y=1.05+Math.sin(menuTime*3+p.lane*2)*0.12;
+    if(!p.taken&&Math.abs(p.mesh.position.z)<1.0&&
+       Math.abs(playerX-p.mesh.position.x)<0.95&&
+       Math.abs((playerY+1.05)-p.mesh.position.y)<1.3){
+      p.taken=true;scene.remove(p.mesh);gp.powerups.splice(j,1);
+      gpPickup(p.type);continue;
+    }
+    if(p.mesh.position.z>14){scene.remove(p.mesh);gp.powerups.splice(j,1);}
+  }
+  if(gp.shoesT>0&&grounded&&Math.random()<0.5)
+    burst(playerX,playerY+0.12,0.6,0xff9f1a,1,0.8,1.2);
+  player.visible=!(gp.invT>0&&gp.flyT<=0&&Math.floor(menuTime*14)%2===0);
+  /* 任务进度节流上报（避免每帧写 localStorage） */
+  if(distance-gp.lastMissionDist>=100){
+    gp.lastMissionDist=distance;
+    gpMissionAdd('bestDist',Math.floor(distance),true);
+    gpMissionAdd('bestScore',Math.floor(score),true);
+  }
+  if(grounded&&playerY>=ROOF_H-0.1){
+    gp.roofAcc+=speed*dt;
+    if(gp.roofAcc>=10){gpMissionAdd('roof',gp.roofAcc);gp.roofAcc=0;}
+  }
+  gp.barT-=dt;
+  if(gp.barT<=0){gp.barT=0.1;gpRenderPowerBar();}
+}
+function gpClearPowerups(){
+  gp.powerups.forEach(function(p){scene.remove(p.mesh);});
+  gp.powerups=[];
+}
+function gpResetRun(){ /* resetRun 内、预置教学行之前调用 */
+  gpClearPowerups();
+  gp.magnetT=gp.shoesT=gp.doubleT=gp.flyT=gp.invT=gp.stumbleT=0;
+  gp.coyoteT=gp.jumpBufferT=0;gp.coinStreak=0;gp.streakT=0;gp.nearStreak=0;
+  gp.nextPowerupAt=420;gp.lastPowerup='';gp.lastPattern='';
+  gp.sinceBreather=0;gp.forceBreather=false;
+  gp.revives=0;gp.banked=false;gp.lastMissionDist=0;gp.roofAcc=0;
+  if(gp.reviveTimer){clearInterval(gp.reviveTimer);gp.reviveTimer=null;}
+  gpReviveEl.style.display='none';
+  player.visible=true;
+  gpRenderPowerBar();gpRenderMissions();
+}
+
+/* ---- 金币复活（广告位替代；竞技模式直接结算，协议不变） ---- */
+var gpReviveEl=document.createElement('div');
+gpReviveEl.style.cssText='position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,14,30,.45);z-index:60';
+gpReviveEl.innerHTML='<div style="background:#fff;border-radius:24px;padding:26px 30px;text-align:center;font-family:system-ui;max-width:320px;width:86%;box-shadow:0 18px 50px rgba(0,0,0,.35)">'+
+  '<div style="font-size:44px">💫</div><h2 style="margin:6px 0;color:#333">奶娃摔倒啦！</h2>'+
+  '<p id="gpReviveInfo" style="color:#777;margin:4px 0 16px"></p>'+
+  '<button id="gpReviveBtn" style="display:block;width:100%;padding:14px;border:0;border-radius:999px;background:#ffb703;color:#5a3a00;font-size:18px;font-weight:800;cursor:pointer"></button>'+
+  '<button id="gpGiveUpBtn" style="display:block;width:100%;padding:11px;margin-top:10px;border:0;border-radius:999px;background:#eee;color:#666;font-size:15px;font-weight:700;cursor:pointer">结束本局</button>'+
+  '<div style="margin-top:10px;color:#bbb;font-size:12px">广告复活位预留 · 现在用金币复活</div></div>';
+document.body.appendChild(gpReviveEl);
+function gpReviveCost(){return [30,60,120][gp.revives]||9999;}
+function gameOver(reason){ /* 包装器：原 gameOver 改名为 gameOverFinal 后由本函数接管 */
+  if(state!=='playing')return;
+  var cost=gpReviveCost();
+  if(!raceMode&&reason!=='quit'&&gp.revives<3&&distance>120&&coinCount+gp.bank>=cost){
+    gp.pendingReason=reason;state='revive';stopMusic();sfx.crash();shake=1;
+    var left=5;
+    var upd=function(){
+      $('gpReviveInfo').textContent='本局金币 '+coinCount+' · 银行 '+gp.bank+' · '+left+' 秒后自动结束';
+      $('gpReviveBtn').textContent='★ '+cost+' 金币复活（第 '+(gp.revives+1)+' 次）';
+    };
+    upd();gpReviveEl.style.display='flex';
+    gp.reviveTimer=setInterval(function(){
+      left--;if(left<=0)gpGiveUp();else upd();
+    },1000);
+    return;
+  }
+  gpBankRun();gameOverFinal(reason);gpRenderMissions();
+}
+function gpDoRevive(){
+  if(state!=='revive')return;
+  var cost=gpReviveCost(),fromRun=Math.min(coinCount,cost);
+  coinCount-=fromRun;gp.bank-=(cost-fromRun);gpSaveBank();gp.revives++;
+  if(gp.reviveTimer){clearInterval(gp.reviveTimer);gp.reviveTimer=null;}
+  gpReviveEl.style.display='none';
+  for(var i=obstacles.length-1;i>=0;i--){ /* 清空前方 42m，给安全起跑区 */
+    if(obstacles[i].mesh.position.z>-42){
+      scene.remove(obstacles[i].mesh);obstacles.splice(i,1);
+    }
+  }
+  lane=1;playerX=0;laneVelX=0;playerY=0;vy=0;grounded=true;sliding=0;slideQueued=false;
+  gp.invT=2.5;gp.stumbleT=0;gp.flyT=0;runTime*=0.5;shake=0;
+  state='playing';startMusic();updateHUD();gpRenderPowerBar();
+  showToast('复活啦！无敌 2.5 秒');
+}
+function gpGiveUp(){
+  if(state!=='revive')return;
+  if(gp.reviveTimer){clearInterval(gp.reviveTimer);gp.reviveTimer=null;}
+  gpReviveEl.style.display='none';
+  state='playing'; /* gameOverFinal 以 playing 为门槛，同步调用无帧间隙 */
+  gpBankRun();gameOverFinal(gp.pendingReason);gpRenderMissions();
+}
+$('gpReviveBtn').addEventListener('click',gpDoRevive);
+$('gpGiveUpBtn').addEventListener('click',gpGiveUp);
+gpLoadMissions();gpRenderMissions();gpRenderPowerBar();
 /* ================= 主循环 ================= */
 var clock=new THREE.Clock(),menuTime=0;
 function animate(){
@@ -30882,16 +32418,18 @@ function animate(){
   var worldSpeed=0;
   if(state==='playing'){
     runTime+=dt;
-    speed=Math.min(15+runTime*0.34,36);
+    speed=gpSpeedCurve();
     worldSpeed=speed;
     distance+=speed*dt;
-    mult=Math.min(1+Math.floor(distance/400),6);
+    mult=gpCalcMult();
     score+=speed*dt*2.2*mult;
     var milestone=Math.floor(distance/500);
     if(milestone>lastMilestone){
       lastMilestone=milestone;
-      showToast(milestone*500+' 米！加速啦');
+      var mBonus=100*milestone*mult;score+=mBonus;
+      showToast(milestone*500+' 米！里程碑 +'+mBonus);
       sfx.near();
+      burst(playerX,playerY+1.6,0,0xffd93b,18,2.6,3.6);
     }
     /* 教学提示 */
     if(hintStep===0&&distance>48){hintStep=1;showHint('前方路障，↑ 跳过去！');}
@@ -30901,8 +32439,9 @@ function animate(){
     spawnIn-=speed*dt;
     if(spawnIn<=0){
       spawnRow();
-      spawnIn=clamp(27-speed*0.3,15.5,24)+rand(0,5);
+      spawnIn=gpSpawnGap();
     }
+    gpTick(dt);
     updateHUD();
     if(raceMode&&menuTime-lastStateSend>0.2){
       lastStateSend=menuTime;
@@ -30940,7 +32479,7 @@ function animate(){
     });
     /* 障碍与金币推进 */
     for(var i=obstacles.length-1;i>=0;i--){
-      var o=obstacles[i];o.mesh.position.z+=dz;
+      var o=obstacles[i];o.prevZ=o.mesh.position.z;o.mesh.position.z+=dz;
       if(o.mesh.position.z-(o.len/2)>22){scene.remove(o.mesh);obstacles.splice(i,1);}
     }
     for(var j=coins.length-1;j>=0;j--){
@@ -30957,7 +32496,7 @@ function animate(){
     if(state==='playing'&&!cn.taken){
       var dx=playerX-cn.mesh.position.x,dy=(playerY+1.05)-cn.mesh.position.y,dzc=cn.mesh.position.z;
       if(Math.abs(dzc)<0.95&&Math.abs(dx)<0.95&&Math.abs(dy)<1.15){
-        cn.taken=true;coinCount++;score+=25*mult;sfx.coin();
+        cn.taken=true;coinCount++;score+=25*mult;sfx.coin();gpOnCoin();flyCoin();
         burst(cn.mesh.position.x,cn.mesh.position.y,0,0xffd93b,9,1.7,2.6);
         var pill=$('coinPill');
         pill.classList.remove('pop');void pill.offsetWidth;pill.classList.add('pop');
@@ -30993,111 +32532,10 @@ function animate(){
     if(state==='playing')checkCollisions();
   }
   player.position.set(playerX,playerY,0);
-  blobShadow.position.x=playerX;
-  blobShadow.position.y=(state==='playing'?supportHeight():0)+0.03;
-  var shScale=clamp(1-(playerY-blobShadow.position.y)*0.13,0.45,1);
-  blobShadow.scale.set(shScale,shScale,1);
-  blobShadow.material.opacity=0.34*shScale;
-
-  /* 骨骼角色动画（Kenney Mini Characters） */
-  if(heroReady){
-    heroMixer.update(dt);
-    /* 步频匹配地面速度: 速度越快步频越快, 不滑步 */
-    if(heroActions.sprint)heroActions.sprint.timeScale=state==='playing'?clamp(speed/8.5,1.5,3.4):1.4;
-    if(heroActions.crouch)heroActions.crouch.timeScale=1.5;
-    if(heroActions.jump)heroActions.jump.timeScale=1.35;
-    landTimer=Math.max(0,landTimer-dt);jumpTimer=Math.max(0,jumpTimer-dt);
-    slideAnim=lerp(slideAnim,sliding>0?1:0,1-Math.exp(-dt*16));
-    if(state==='playing'||state==='countdown'){
-      if(sliding>0)playHero('crouch',0.07);
-      else if(!grounded)playHero(vy>0.5?'jump':'fall',0.08);
-      else playHero('sprint',0.09);
-      if(window.__heroWrap){
-        var hw=window.__heroWrap;
-        var bounce=(grounded&&sliding<=0)?Math.abs(Math.sin(runPhase))*0.16:0;
-        var landSquash=landTimer>0?Math.sin(landTimer/0.24*Math.PI)*0.22:0;
-        var jumpStretch=jumpTimer>0?Math.sin(jumpTimer/0.22*Math.PI)*0.14:0;
-        var slideSquash=slideAnim*0.30;
-        hw.position.y=bounce-slideAnim*0.42;
-        hw.scale.set(1+landSquash*0.7+slideSquash*0.35,
-                     1-landSquash+jumpStretch-slideSquash,1);
-        /* 前倾+滑铲后仰贴地; 换道倾斜扭转; 跑步左右摇摆 */
-        hw.rotation.x=0.20+slideAnim*0.85+(grounded?0:(vy>0?-0.14:0.10));
-        hw.rotation.z=clamp(-laneVel*0.055,-0.55,0.55)+
-          ((grounded&&sliding<=0)?Math.sin(runPhase)*0.09:0);
-        hw.rotation.y=clamp(-laneVel*0.045,-0.5,0.5);
-      }
-    }else if(state==='menu'){
-      playHero('idle',0.2);
-      if(window.__heroWrap){window.__heroWrap.rotation.set(0,Math.sin(menuTime*0.7)*0.2,0);
-        window.__heroWrap.position.y=Math.abs(Math.sin(menuTime*3.2))*0.06;
-        window.__heroWrap.scale.set(1,1,1);}
-    }
-    else if(state==='over')playHero('die',0.12);
-  }
-  /* 角色动画 */
-  if(state==='playing'||state==='countdown'){
-    heroSprite.visible=!naiwaReady;
-    runPhase+=dt*(state==='playing'?speed*0.98:10);
-    var s=Math.sin(runPhase),c=Math.cos(runPhase);
-    if(sliding>0){
-      bodyG.rotation.x=lerp(bodyG.rotation.x,1.05,dt*18);
-      bodyG.position.y=lerp(bodyG.position.y,-0.48,dt*18);
-      legL.rotation.x=lerp(legL.rotation.x,-1.5,dt*14);
-      legR.rotation.x=lerp(legR.rotation.x,-1.25,dt*14);
-      armL.rotation.x=lerp(armL.rotation.x,0.9,dt*14);
-      armR.rotation.x=lerp(armR.rotation.x,0.9,dt*14);
-      if(Math.random()<0.55)burst(playerX+rand(-.3,.3),playerY+0.14,0.75,0xffe9b8,2,1.1,1.5);
-    }else if(!grounded){
-      bodyG.rotation.x=lerp(bodyG.rotation.x,-0.16,dt*8);
-      bodyG.position.y=lerp(bodyG.position.y,0.05,dt*8);
-      legL.rotation.x=lerp(legL.rotation.x,-1.5,dt*13);
-      legR.rotation.x=lerp(legR.rotation.x,0.55,dt*9);
-      armL.rotation.x=lerp(armL.rotation.x,-3.0,dt*13);
-      armR.rotation.x=lerp(armR.rotation.x,-2.1,dt*9);
-    }else{
-      bodyG.rotation.x=lerp(bodyG.rotation.x,0.24,dt*12);
-      bodyG.position.y=Math.abs(c)*0.20;
-      var squash=1+Math.sin(runPhase*2)*0.075-(landTimer>0?Math.sin(landTimer/0.24*Math.PI)*0.18:0);
-      bodyG.scale.set(0.86*(2-squash>1.04?1.02:1/Math.sqrt(squash)),0.86*squash,0.86);
-      legL.rotation.x=s*1.45;legR.rotation.x=-s*1.45;
-      armL.rotation.x=-s*1.35;armR.rotation.x=s*1.35;
-      armL.rotation.z=0.32;armR.rotation.z=-0.32;
-      if(Math.random()<dt*speed*0.55)
-        burst(playerX+rand(-.25,.25),playerY+0.1,0.65,0xf2e4c8,1,0.8,1.1);
-    }
-    bodyG.rotation.z=clamp(-laneVel*0.055,-0.55,0.55)+(state==='playing'&&grounded&&sliding<=0?Math.sin(runPhase)*0.09:0);
-    bodyG.rotation.y=clamp(-laneVel*0.045,-0.5,0.5);
-  }else if(state==='menu'){
-    heroSprite.visible=false;
-    /* 菜单待机：原地小跑+挥手 */
-    runPhase+=dt*7;
-    var ms=Math.sin(runPhase);
-    if(window.__shotStatic){ /* 三视图验收：静止站姿 */
-      bodyG.position.y=0;bodyG.rotation.set(0,window.__shotBodyY||0,0);
-      legL.rotation.x=legR.rotation.x=0;armL.rotation.x=armR.rotation.x=0;
-      armL.rotation.z=0.14;armR.rotation.z=-0.14;
-    }else{
-    bodyG.position.y=Math.abs(Math.cos(runPhase))*0.09;
-    bodyG.rotation.x=0.08;bodyG.rotation.y=Math.sin(menuTime*0.7)*0.16;
-    legL.rotation.x=ms*0.85;legR.rotation.x=-ms*0.85;
-    armL.rotation.x=-ms*0.8;armR.rotation.x=-2.6+Math.sin(menuTime*7)*0.4;
-    armR.rotation.z=-0.5;
-    }
-    player.position.set(0,0,0);
-  }else if(state==='over'){
-    heroSprite.visible=!naiwaReady;
-    crashTimer+=dt;
-    bodyG.rotation.x=lerp(bodyG.rotation.x,-Math.PI/2.15,Math.min(1,dt*6));
-    bodyG.position.y=lerp(bodyG.position.y,0.32,dt*6);
-    armL.rotation.x=lerp(armL.rotation.x,-2.8,dt*6);
-    armR.rotation.x=lerp(armR.rotation.x,-2.4,dt*6);
-    if(crashTimer<1.4&&Math.random()<0.3)
-      burst(playerX+rand(-.5,.5),playerY+1.7,0,0xffe27a,2,1.2,1.4);
-  }
-
+  updateHeroShadow();
+  updateHeroAnim(dt);
   /* 速度线 */
-  var lineTarget=state==='playing'?clamp((speed-23)/80,0,0.26):0;
+  var lineTarget=state==='playing'?clamp((speed-21)/70,0,0.30):0;
   lineMat.opacity=lerp(lineMat.opacity,lineTarget,dt*3);
   if(lineMat.opacity>0.01){
     speedLines.forEach(function(sl){
