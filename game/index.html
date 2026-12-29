@@ -262,6 +262,12 @@ body[data-tone=rose]{--paper:#fff0f2;--accent:#883c59;--edge:#e397b1}
   .hero .hero-sub{margin:0;font-size:15px}.nav-links{gap:22px}
  }
  @media(max-width:620px){.brand{font-size:19px}.brand svg{width:27px}.board-card>.studio>*{min-height:40px}}
+ #film.training{cursor:crosshair;touch-action:manipulation}
+ #film.training:focus-visible{outline:3px solid #3462db}
+ #drillActions[hidden],#studyMove[hidden]{display:none}
+ #drillNote:not(:empty){margin:4px 0 10px;color:#183664;font-size:14px;line-height:1.55}
+ #studyMove{background:#e8efff;color:#184ba6;display:block;width:100%;font-size:14px;font-weight:700;padding:10px;border:0;border-radius:12px;margin-bottom:10px;cursor:pointer}
+ #studyMove:disabled{cursor:default;color:#59687a}
 </style>
 </head>
 <body>
@@ -297,7 +303,14 @@ body[data-tone=rose]{--paper:#fff0f2;--accent:#883c59;--edge:#e397b1}
       <dialog id="archive">
         <div class="studio"><b>我的棋谱</b><button onclick="this.closest('dialog').close()">关闭</button></div>
         <select id="games" aria-label="本机最近三十局"></select>
-        <canvas id="film" width="640" height="640"></canvas>
+        <canvas id="film" width="640" height="640" tabindex="-1" aria-label="复盘棋盘，练习时用方向键选择，回车确认"></canvas>
+        <div id="drillNote" role="status"></div>
+        <button type="button" id="studyMove">练关键手</button>
+        <div id="drillActions" class="studio" hidden>
+          <button id="revealMove">看解析</button>
+          <button id="anotherMove">下一题</button>
+          <button id="endDrill">回到回放</button>
+        </div>
         <div id="filmMeta"><output id="notation"></output><output id="step"></output></div>
         <input type="range" min="0" id="seek" aria-label="棋谱进度">
         <div class="studio" id="scrub">
@@ -572,7 +585,7 @@ body[data-tone=rose]{--paper:#fff0f2;--accent:#883c59;--edge:#e397b1}
   try {
     el("palette").selectedIndex=Number(localStorage.getItem("boardTone"))||0;
     const data=JSON.parse(localStorage.getItem("gomokuArchive"));
-    if(Array.isArray(data)) records=data.filter(r=>r&&Array.isArray(r.moves)).slice(0,30);
+    if(Array.isArray(data)) records=data.filter(r=>r&&validReplay(r.moves)).slice(0,30);
   } catch {}
   styleBoard();
   el("palette").onchange=()=>{
@@ -587,6 +600,122 @@ body[data-tone=rose]{--paper:#fff0f2;--accent:#883c59;--edge:#e397b1}
     records.length=Math.min(30,records.length);
     try {localStorage.setItem("gomokuArchive",JSON.stringify(records));} catch {}
   }
+  // Only completed local records are analysed. Never read or mutate the live board.
+  function tacticalMoments(moves) {
+    const cells = new Uint8Array(SIZE * SIZE), moments = [];
+    for (let n=0; n<moves.length; n++) {
+      const [mx,my,side]=moves[n];
+      const wins=new Set(), blocks=new Set();
+      if (n>=7) {
+        // Enumerate all five-cell windows. Shared gaps can close multiple lines.
+        for (const [dx,dy] of DIRS) for (let y=0;y<SIZE;y++) for (let x=0;x<SIZE;x++) {
+          if (x+4*dx>=SIZE || y+4*dy<0 || y+4*dy>=SIZE) continue;
+          let gap=-1, color=0, viable=true;
+          for (let j=0;j<5;j++) {
+            const i=(y+j*dy)*SIZE+x+j*dx;
+            if (!cells[i]) {
+              if (gap!==-1) {viable=false;break;}
+              gap=i;
+            } else if (color && cells[i]!==color) {viable=false;break;}
+            else color=cells[i];
+          }
+          if (viable && gap!==-1) (color===side?wins:blocks).add(gap);
+        }
+      }
+      // A forced block is meaningful only if one move can cover all threats.
+      const answers=wins.size?wins:blocks.size===1?blocks:null;
+      const played=my*SIZE+mx;
+      if (answers) moments.push({n,side,win:!!wins.size,answers:[...answers],played,miss:!answers.has(played)});
+      cells[played]=side;
+    }
+    return moments;
+  }
+  function validReplay(moves) {
+    if (!Array.isArray(moves) || !moves.length || moves.length>SIZE*SIZE) return false;
+    const seen=new Set();
+    return moves.every((m,n)=>{
+      if (!Array.isArray(m) || m.length<3) return false;
+      const [x,y,c]=m,k=y*SIZE+x;
+      if (!Number.isInteger(x) || !Number.isInteger(y) || x<0 || x>=SIZE || y<0 || y>=SIZE ||
+          c!==1+n%2 || seen.has(k)) return false;
+      seen.add(k);return true;
+    });
+  }
+  function notationFor(cell) {
+    return "ABCDEFGHIJKLMNO"[cell%SIZE]+(SIZE-Math.floor(cell/SIZE));
+  }
+  let moments=[], drill=-1, cursor=112, answered=false;
+  function finishDrill(){
+    drill=-1;answered=false;
+    el("film").tabIndex=-1;
+    el("film").classList.remove("training");
+    el("drillActions").hidden=true;
+    el("studyMove").hidden=false;
+    el("studyMove").disabled=!moments.length;
+    el("studyMove").textContent=moments.length?"练关键手 · "+moments.length:"本局没有单步胜负题";
+    el("drillNote").textContent="";
+  }
+  function openMoment(index) {
+    if (!moments.length) return;
+    pauseReplay();
+    drill=index;answered=false;cursor=112;
+    const q=moments[index];
+    el("seek").value=q.n;
+    el("studyMove").hidden=true;el("drillActions").hidden=false;
+    el("revealMove").disabled=false;
+    el("anotherMove").textContent=index+1<moments.length?"下一题":"再练一轮";
+    el("film").tabIndex=0;el("film").classList.add("training");
+    el("drillNote").textContent=(index+1)+" / "+moments.length+" · 第 "+(q.n+1)+" 手，"+(q.side===1?"黑":"黄")+"方走。点棋盘选出能取胜或解围的一手。";
+    frame();
+    el("film").focus({preventScroll:true});
+  }
+  function answerMove(cell) {
+    if (drill<0 || answered) return;
+    const q=moments[drill];
+    if (cell!==null && replayMoves.slice(0,q.n).some(([x,y])=>y*SIZE+x===cell)) {
+      el("drillNote").textContent="这里已有棋子，请选择空位。";return;
+    }
+    cursor=cell;answered=true;
+    el("revealMove").disabled=true;
+    el("drillNote").textContent=(cell===null?"解析":q.answers.includes(cell)?"答对了":"你选了 "+notationFor(cell))+
+      " · "+(q.win?"下在 "+q.answers.map(notationFor).join(" 或 ")+" 可直接成五。":"必须堵住 "+notationFor(q.answers[0])+"，否则对方下一手成五。")+
+      "实战走了 "+notationFor(q.played)+(q.miss?"，错过了这一步。":"。");
+    frame();
+  }
+  function drawDrill(c) {
+    const q=moments[drill];
+    if (!q) return;
+    function ring(i,color) {
+      c.beginPath();c.arc(40+40*(i%SIZE),40+40*Math.floor(i/SIZE),13,0,Math.PI*2);
+      c.strokeStyle="white";c.lineWidth=8;c.stroke();
+      c.strokeStyle=color;c.lineWidth=5;c.stroke();
+    }
+    if (answered) {
+      if (cursor!==null && !q.answers.includes(cursor)) ring(cursor,"#b13039");
+      q.answers.forEach(i=>ring(i,"#00765c"));
+    } else if (document.activeElement===el("film")) ring(cursor,"#2659da");
+  }
+  el("studyMove").onclick=()=>openMoment(0);
+  el("anotherMove").onclick=()=>openMoment((drill+1)%moments.length);
+  el("revealMove").onclick=()=>answerMove(null);
+  el("endDrill").onclick=()=>{finishDrill();frame();};
+  el("film").onclick=e=>{
+    if (drill<0) return;
+    const rect=e.currentTarget.getBoundingClientRect();
+    const x=Math.round((e.clientX-rect.left)*16/rect.width)-1;
+    const y=Math.round((e.clientY-rect.top)*16/rect.height)-1;
+    if (x>=0 && y>=0 && x<SIZE && y<SIZE) answerMove(y*SIZE+x);
+  };
+  el("film").onkeydown=e=>{
+    if (drill<0 || answered || !["ArrowUp","ArrowDown","ArrowRight","ArrowLeft","Enter"," "].includes(e.key)) return;
+    e.preventDefault();e.stopPropagation();
+    if (e.key==="Enter" || e.key===" ") { answerMove(cursor);return; }
+    const clamp=v=>Math.max(0,Math.min(SIZE-1,v));
+    cursor=clamp(cursor%SIZE+(e.key==="ArrowRight")-(e.key==="ArrowLeft"))+
+      SIZE*clamp(Math.floor(cursor/SIZE)+(e.key==="ArrowDown")-(e.key==="ArrowUp"));
+    el("drillNote").textContent="当前 "+notationFor(cursor)+" · 方向键选点，回车确认。";
+    frame();
+  };
   let playback=null, replayMoves=[];
   function pauseReplay(){
     clearInterval(playback);playback=null;
@@ -618,6 +747,7 @@ body[data-tone=rose]{--paper:#fff0f2;--accent:#883c59;--edge:#e397b1}
       c.font=i>=99?"bold 14px system-ui":"bold 18px system-ui";
       c.fillText(i+1,px,py);
     });
+    drawDrill(c);
     const last=moves[n-1];
     el("step").textContent=n+" / "+moves.length+" 手";
     el("notation").textContent=last?(last[2]===1?"黑":"黄")+" · "+"ABCDEFGHIJKLMNO"[last[0]]+(15-last[1]):"开局";
@@ -626,6 +756,7 @@ body[data-tone=rose]{--paper:#fff0f2;--accent:#883c59;--edge:#e397b1}
     if(n===moves.length)pauseReplay();
   }
   function playFilm(){
+    finishDrill();
     if(playback){pauseReplay();return;}
     const seek=el("seek");
     if(!replayMoves.length)return;
@@ -641,11 +772,13 @@ body[data-tone=rose]{--paper:#fff0f2;--accent:#883c59;--edge:#e397b1}
   el("games").onchange=()=>{
     pauseReplay();
     replayMoves=records[el("games").selectedIndex].moves.slice();
+    moments=tacticalMoments(replayMoves).sort((a,b)=>Number(b.miss)-Number(a.miss)||a.n-b.n);
+    finishDrill();
     el("seek").max=replayMoves.length;el("seek").value=el("seek").max;frame();
   };
-  el("seek").oninput=()=>{pauseReplay();frame();};
-  el("backMove").onclick=()=>{pauseReplay();el("seek").stepDown();frame();};
-  el("nextMove").onclick=()=>{pauseReplay();el("seek").stepUp();frame();};
+  el("seek").oninput=()=>{finishDrill();pauseReplay();frame();};
+  el("backMove").onclick=()=>{finishDrill();pauseReplay();el("seek").stepDown();frame();};
+  el("nextMove").onclick=()=>{finishDrill();pauseReplay();el("seek").stepUp();frame();};
   el("playFilm").onclick=playFilm;
   el("tempo").onchange=()=>{if(playback){pauseReplay();playFilm();}};
   el("archive").onclose=pauseReplay;

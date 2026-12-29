@@ -358,6 +358,13 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #ff
  .tiles button{padding:7px 12px}.ticket span{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){#menu *,#shelf *{animation:none!important;transition:none!important}}
+#runs{display:block;width:100%;padding:10px;border:0;border-radius:12px;background:#b4dfef19;color:#b5f5e4;font:700 14px system-ui;margin:8px auto}
+#items .log-row{text-align:left;padding:12px;font-variant-numeric:tabular-nums}
+#items .log-row small{display:block;color:#bae0ff;margin-top:5px;font-weight:500}
+#items p{color:#b4fbe7;margin:9px 0}
+#tripAdvice:not(:empty){font-size:13px;font-weight:650;line-height:1.6;margin-top:7px;color:#236456}
+#pace:not(:empty){position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 9px);right:16px;color:white;background:#14264bd9;border-radius:14px;padding:5px 10px;font-size:12px;font-weight:750;font-variant-numeric:tabular-nums}
+#overMenu #sameCourse{grid-column:1/-1;background:#e0f5ec;color:#18594e;border:1px solid #a6d9c9}
 </style>
 </head>
 <body>
@@ -386,7 +393,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #ff
     <div class="rb-track"><div class="rb-fill" id="rbFill"></div><div class="rb-dot" id="rbOpp"></div><div class="rb-dot" id="rbMe"></div></div>
   </div>
   <div id="touchControls" class="hidden" aria-label="触屏操作"><div class="touch-lanes"><button type="button" data-act="left" aria-label="向左换道">←</button><button type="button" data-act="right" aria-label="向右换道">→</button></div><div class="touch-lanes"><button type="button" data-act="slide" aria-label="翻滚">↓</button><button type="button" data-act="jump" aria-label="跳跃">↑</button></div></div>
-  <div id="distLine">0 m</div>
+  <div id="distLine">0 m</div><output id="pace" aria-live="off"></output>
   <div id="hint"></div>
   <div id="toast"></div>
   <div id="countdown">3</div>
@@ -411,6 +418,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #ff
         <button id="charts">竞技榜<small>全球前 20</small></button>
       </div>
       <div class="guide">左右滑换道　↑ 跳跃　↓ 翻滚　·　<span id="menuBest"></span></div>
+      <button id="runs">我的跑步记录　↗</button>
       <details id="tasks"><summary>任务与奖励</summary></details>
     </div>
     <a class="back-link" href="../">← 回到 SOAIX 主页</a>
@@ -439,9 +447,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #ff
     <div id="journey">
       <div id="tripInfo"><span id="growthLevel"></span><span id="remaining"></span></div>
       <div id="growth"><i id="growthFill"></i></div>
-      <div id="rewardLine"></div>
+      <div id="rewardLine"></div><div id="tripAdvice"></div>
     </div>
     <div class="btn-row">
+      <button class="ghost-btn hidden" id="sameCourse">同赛道再挑战</button>
       <button class="big-btn" id="restartBtn">再跑一次</button>
       <button class="race-btn hidden" id="rematchBtn" style="font-size:17px;padding:13px 28px">竞技再来一局</button>
       <button class="ghost-btn" id="homeRun">返回大厅</button>
@@ -9957,7 +9966,10 @@ var rand=function(a,b){return a+Math.random()*(b-a)};
 var randi=function(a,b){return Math.floor(rand(a,b+1))};
 var pick=function(arr){return arr[Math.floor(Math.random()*arr.length)]};
 
-var best=parseInt(localStorage.getItem('naiwa-run-best')||'0',10)||0;
+// Storage can be unavailable in a private window. Preserve in-session play.
+function getLocal(key){try{return localStorage.getItem(key);}catch{return null;}}
+function putLocal(key,value){try{localStorage.setItem(key,value);return true;}catch{return false;}}
+var best=parseInt(getLocal('naiwa-run-best')||'0',10)||0;
 var state='menu'; // menu | countdown | playing | paused | over
 var speed=0, distance=0, coinCount=0, score=0, runTime=0, shake=0;
 var lane=1, playerX=0, laneVelX=0, playerY=0, vy=0, grounded=true, sliding=0, slideQueued=false;
@@ -31400,7 +31412,7 @@ for(var si=0;si<26;si++){
 }
 
 /* ================= 音效（WebAudio 合成） ================= */
-var audioCtx=null,muted=localStorage.getItem('naiwa-run-muted')==='1',musicTimer=null,musicStep=0;
+var audioCtx=null,muted=getLocal('naiwa-run-muted')==='1',musicTimer=null,musicStep=0;
 function ensureAudio(){
   if(!audioCtx){
     try{
@@ -31491,7 +31503,7 @@ function refreshMute(){$('muteBtn').innerHTML=muted?ICON_MUTE:ICON_SOUND;}
 refreshMute();
 $('muteBtn').addEventListener('click',function(e){
   e.stopPropagation();ensureAudio();muted=!muted;
-  localStorage.setItem('naiwa-run-muted',muted?'1':'0');refreshMute();sfx.click();
+  putLocal('naiwa-run-muted',muted?'1':'0');refreshMute();sfx.click();
 });
 
 /* ================= 生成逻辑 ================= */
@@ -31512,8 +31524,9 @@ function srand(){ /* 竞技同种子赛道：mulberry32 */
 function spick(arr){return arr[Math.floor(srand()*arr.length)];}
 var LOW_OBS=['barrier','cone','crate','gate','luggage','barrier','cone'];
 var ALL_OBS=['barrier','cone','overhead','crate','gate','luggage','barrier','overhead'];
-function spawnRow(zOverride){
-  var z=zOverride==null?SPAWN_Z:zOverride,dist=distance+(-z);
+function spawnRow(zOverride,at){
+  var z=zOverride==null?SPAWN_Z:zOverride,dist=at==null?distance-z:at-SPAWN_Z;
+  const position=at==null?distance:at;
   spawnCount++;
   /* 开局教学段（与原版一致） */
   if(spawnCount===1){coinLine(1,0.95,z,7);return;}
@@ -31530,8 +31543,8 @@ function spawnRow(zOverride){
     coinLine(Math.floor(srand()*3),0.95,z,6);
     gp.lastPattern='breather';gp.sinceBreather=0;return;
   }
-  var phase=distance<350?0:distance<900?1:distance<1800?2:3;
-  var hard=clamp(distance/1600,0,1);
+  var phase=position<350?0:position<900?1:position<1800?2:3;
+  var hard=clamp(position/1600,0,1);
 
   /* 模式导演：权重随阶段变化；连续 6 行无喘息或刚出双列车则强制喘息 */
   var table=[
@@ -31543,7 +31556,7 @@ function spawnRow(zOverride){
     ['doubleBarrier',free.length===3?12:0],
     ['slalom',      (free.length===3&&phase>=1)?10+hard*8:0]
   ];
-  const preferred=routes[zone][4];
+  const preferred=routes[at==null?zone:(track.route+Math.floor(at/500))%3][4];
   table.forEach(row=>{if(row[0]===preferred&&row[1])row[1]+=22;});
   var total=0,i;
   for(i=0;i<table.length;i++)total+=table[i][1];
@@ -31722,6 +31735,7 @@ function updateHUD(){
       _m.classList.remove('bump');void _m.offsetWidth;_m.classList.add('bump');
       if(mult>1)showToast('倍率 ×'+mult+'！');}}
   $('distLine').textContent=Math.floor(distance)+' m';
+  renderGoal();
   if(!_hudRaf)_hudRaf=requestAnimationFrame(_hudTick);
 }
 function _hudTick(){
@@ -31869,18 +31883,22 @@ function _confetti(){
     setTimeout(function(el){el.remove();},3600,c);
   }
 }
-function startGame(seed,isRace){
+function startGame(seed,isRace,retry){
   runId++;startingXp=career.xp;startingWallet=gp.bank;
   document.querySelectorAll('.confetti').forEach(n=>n.remove());
   ensureAudio();sfx.click();
   raceMode=!!isRace;
-  daily=!raceMode&&seed!=null?seed:0;
-  eventAt=200;eventSeed=seed==null?Math.random()*4294967296:seed;
-  changeZone(raceMode?0:daily?daily%3:selected);
+  track=planTrip(seed,raceMode,retry,selected,today(),trips);
+  daily=track.day;
+  eventAt=200;eventSeed=track.seed;lastShown=-1;
+  $('pace').textContent=$('tripAdvice').textContent='';
+  $('sameCourse').classList.add('hidden');
+  $('restartBtn').textContent=daily?'今日再跑':'新赛道';
+  changeZone(track.route);
   if(!raceMode){$('raceBar').classList.add('hidden');if(raceWs){var oldWs=raceWs;raceWs=null;oldWs.close();}}
   $('rematchBtn').disabled=false;
   touchId=null;
-  resetRun(seed);
+  resetRun(track.seed);
   $('menu').classList.add('hidden');
   $('overMenu').classList.add('hidden');
   $('pauseMenu').classList.add('hidden');
@@ -31941,7 +31959,7 @@ function gameOverFinal(reason){
   burst(playerX,playerY+1.1,0,0xffd93b,26,3.2,4.5);
   burst(playerX,playerY+1.1,0,0xff6b6b,16,2.6,3.6);
   var final=Math.floor(score),prevBest=best,isRecord=final>best;
-  if(isRecord){best=final;localStorage.setItem('naiwa-run-best',String(best));}
+  if(isRecord){best=final;putLocal('naiwa-run-best',String(best));}
   $('overTitle').textContent=reason==='quit'?'本次旅程结束':reason==='train'?'撞上列车啦！':reason==='overhead'?'头撞到牌子啦！':
     reason==='crate'?'撞翻木箱啦！':reason==='gate'?'撞上栏杆啦！':
     reason==='luggage'?'被行李箱绊倒啦！':'撞上啦！';
@@ -31950,12 +31968,17 @@ function gameOverFinal(reason){
     '差一点点！奶娃表示不服。',
     '金币还在前面等你呢。',
     '奶娃拍拍灰：下一局跑更远！']);
-  if(reason==='quit')$('overSub').textContent='本局里程与金币已保存。';
+  finishTrip(reason);
+  if(reason==='quit')$('overSub').textContent='本局里程与金币已结算。';
   $('finalScore').textContent=final;
   $('finalCoins').textContent=coinCount;
   $('finalDist').textContent=Math.floor(distance)+'m';
   $('newRecord').style.display=isRecord?'block':'none';
-  if(daily)$('overSub').textContent='每日挑战 '+Math.floor(distance)+' / '+target(daily)+' m · '+(career.paid===daily?'今日奖励已领取':'再试一次吧');
+  if(daily){
+    $('overSub').textContent='每日挑战 '+Math.floor(distance)+' / '+target(daily)+' m · '+
+      (daily!==today()?'已跨日':career.paid===daily?'今日奖励已领取':'再试一次吧');
+    if(daily===today())$('sameCourse').classList.add('hidden');
+  }
   if(raceMode){
     $('restartBtn').disabled=$('homeRun').disabled=!raceResultText;
     raceSend({t:'finish',dist:Math.floor(distance),coins:coinCount,
@@ -31988,15 +32011,15 @@ $('menuBest').textContent='最高分 '+best;
        rematch_request{} opponent_left{} error{message} pong{}        */
 var raceMode=false,raceWs=null,raceResultText='',lastStateSend=0;
 var opp={name:'对手',dist:0,coins:0,alive:true};
-var myName=localStorage.getItem('naiwa-run-name');
+var myName=getLocal('naiwa-run-name');
 if(!myName){
   myName='奶娃骑士·'+Math.floor(1000+Math.random()*9000);
-  localStorage.setItem('naiwa-run-name',myName);
+  putLocal('naiwa-run-name',myName);
 }
-var myToken=localStorage.getItem('naiwa-run-token');
+var myToken=getLocal('naiwa-run-token');
 if(!myToken){
   myToken='r'+Math.random().toString(36).slice(2)+Date.now().toString(36);
-  localStorage.setItem('naiwa-run-token',myToken);
+  putLocal('naiwa-run-token',myToken);
 }
 function raceSend(obj){
   if(raceWs&&raceWs.readyState===1){
@@ -32078,6 +32101,10 @@ function connectRace(){
 function onRaceResult(m){
   var txt=m.draw?'🤝 平局！跑得一样远':
     m.win?'🏆 你赢了！对手 '+(m.oppDist||0)+'m':'💥 你输了，对手 '+(m.oppDist||0)+'m';
+  if(m.reason==='finish'&&m.me&&m.opponent){
+    const points=s=>s.dist+10*s.coins;
+    txt=(m.draw?'平局':m.win?'获胜':'落败')+' · 竞技分 '+points(m.me)+' 比 '+points(m.opponent)+'（米数 + 金币 × 10）';
+  }
   if(m.reason==='left')txt='🏆 对手离开了，你获胜！';
   if(m.reason==='network')txt='连接中断，本局未完成';
   if(m.reason==='disconnect'&&m.win)txt='🏆 对手断开连接，你获胜！';
@@ -32088,7 +32115,7 @@ function onRaceResult(m){
     /* 对手先撞/离开判负，或超时比距离：直接结算 */
     state='over';$('touchControls').classList.add('hidden');$('countdown').style.display='none';stopMusic();sfx.near();
     var final=Math.floor(score),prevBest=best,isRecord=final>best;
-    if(isRecord){best=final;localStorage.setItem('naiwa-run-best',String(best));}
+    if(isRecord){best=final;putLocal('naiwa-run-best',String(best));}
     $('overTitle').textContent=m.win?'竞技获胜！':m.draw?'势均力敌！':'竞技惜败';
     $('overSub').textContent='你跑了 '+Math.floor(distance)+'m，对手 '+(m.oppDist||0)+'m。';
     $('finalScore').textContent=final;
@@ -32215,7 +32242,7 @@ var gp={powerups:[],magnetT:0,shoesT:0,doubleT:0,flyT:0,invT:0,stumbleT:0,
   sinceBreather:0,forceBreather:false,coinStreak:0,streakT:0,nearStreak:0,
   nearToastAt:0,revives:0,pendingReason:'',reviveTimer:null,banked:false,
   lastMissionDist:0,roofAcc:0,barT:0,
-  bank:parseInt(localStorage.getItem('naiwa-run-bank')||'0',10)||0,
+  bank:parseInt(getLocal('naiwa-run-bank')||'0',10)||0,
   missions:null};
 
 /* ---- 任务系统（永久倍率来源，竞技不生效） ---- */
@@ -32232,8 +32259,8 @@ var GP_MISSIONS=[
   {id:'dist2500',metric:'bestDist',target:2500,reward:120,text:'单局跑到 2500 米'},
   {id:'pow15',metric:'powerups',target:15,reward:120,text:'累计拾取 15 个道具'},
   {id:'score30k',metric:'bestScore',target:30000,reward:150,text:'单局得分达到 30000'}];
-function gpSaveBank(){try{localStorage.setItem('naiwa-run-bank',String(gp.bank));}catch(e){}}
-function gpSaveMissions(){try{localStorage.setItem('naiwa-run-missions',JSON.stringify(gp.missions));}catch(e){}}
+function gpSaveBank(){try{putLocal('naiwa-run-bank',String(gp.bank));}catch(e){}}
+function gpSaveMissions(){try{putLocal('naiwa-run-missions',JSON.stringify(gp.missions));}catch(e){}}
 function gpFillMissions(){
   var m=gp.missions;
   m.active=m.active.filter(function(id){return !m.done[id];});
@@ -32243,7 +32270,7 @@ function gpFillMissions(){
   }
 }
 function gpLoadMissions(){
-  try{gp.missions=JSON.parse(localStorage.getItem('naiwa-run-missions')||'null');}catch(e){gp.missions=null;}
+  try{gp.missions=JSON.parse(getLocal('naiwa-run-missions')||'null');}catch(e){gp.missions=null;}
   if(!gp.missions||!gp.missions.progress)gp.missions={progress:{},done:{},active:[]};
   gpFillMissions();
 }
@@ -32323,12 +32350,14 @@ function gpCalcMult(){
   var base=Math.min(1+Math.floor(distance/400),6);
   return (base+gpMetaMult())*(gp.doubleT>0?2:1);
 }
-function gpSpawnGap(){ /* 行距按时间计；种子抖动替代旧 rand(0,5)，保同种子同赛道 */
-  var t=1.22-0.4*clamp(distance/2200,0,1);
+function gpSpawnGap(at){
+  // Solo rows are anchored in metres, independent of frame rate, boosts and revives.
+  const nominalSpeed=at==null?speed:13.5+20.5*(1-Math.exp(-at/1200));
+  var t=1.22-0.4*clamp((at??distance)/2200,0,1);
   if(gp.lastPattern==='doubleTrain'||gp.lastPattern==='train')t+=0.22;
   if(gp.lastPattern==='slalom')t+=0.35;
   if(gp.lastPattern==='breather')t-=0.12;
-  return Math.max(14,speed*t*(0.92+srand()*0.16));
+  return Math.max(14,nominalSpeed*t*(0.92+srand()*0.16));
 }
 
 /* ---- 道具生成（只在 spawnRow 内调用，全部走种子随机） ---- */
@@ -32646,12 +32675,85 @@ const today=()=>Number(new Date(Date.now()+28800000).toISOString().slice(0,10).r
 const target=day=>200+day%5*50;
 let career={xp:0,suit:0,owned:[0],paid:0}, selected=0, zone=-1, daily=0, eventAt=200, eventSeed=0;
 try {
-  const data=JSON.parse(localStorage.getItem('naiwa-v2'));
+  const data=JSON.parse(getLocal('naiwa-v2'));
   if(data&&Array.isArray(data.owned)&&suits[data.suit]&&Number.isFinite(data.xp))career=data;
 } catch {}
+// Personal route log. Public ranks still come exclusively from the race server.
+const RUN_BOOK='naiwa-routes-v1';
+function validTrip(r) {
+  return !!r && Number.isInteger(r.route) && r.route>=0 && r.route<3 &&
+    Number.isInteger(r.seed) && r.seed>=0 && r.seed<1000000000 &&
+    (r.day===0 || (r.day===r.seed && r.route===r.day%3 && r.day>=20200101 && r.day<30000101)) &&
+    [r.metres,r.score,r.coins,r.at].every(n=>Number.isSafeInteger(n)&&n>=0) && r.at<=8640000000000000;
+}
+function readTrips(raw) {
+  try {
+    const list=JSON.parse(raw);
+    return Array.isArray(list)?list.filter(validTrip).slice(0,20):[];
+  } catch { return []; }
+}
+function planTrip(seed,isRace,retry,route,date,trips) {
+  if(isRace)return {seed,route:0,day:0,goal:0,retry:false};
+  const from=retry?retry.route:seed==null?route:seed%3;
+  const key=retry?retry.seed:seed==null?Math.floor(Math.random()*1e9):seed;
+  const day=(retry?retry.day:seed)===date ? date : 0;
+  const previous=trips.filter(r=>r.route===from&&r.seed===key)
+    .reduce((best,r)=>Math.max(best,r.metres),0);
+  const goal=day?target(date):previous?previous+1:200;
+  return {seed:key,route:from,day,goal,retry:!!retry};
+}
+let logAvailable=true, trips=readTrips(getLocal(RUN_BOOK)), track=null, lastShown=-1;
+function finishTrip(reason) {
+  if(raceMode || !track)return;
+  const metres=Math.floor(distance);
+  const entry={route:track.route,seed:track.seed,day:daily,metres,at:Date.now(),score:Math.floor(score),coins:coinCount};
+  trips=[entry,...trips].slice(0,20);
+  logAvailable=putLocal(RUN_BOOK,JSON.stringify(trips));
+  const tip=reason==='quit'?'':reason==='overhead'?'遇到限高牌，提前下滑翻滚。':
+    reason==='train'||reason==='rampTrain'?'提前换道，找带斜坡的车顶。':'遇到矮障碍，提前上滑跳过。';
+  $('tripAdvice').textContent=(metres>=track.goal?'目标达成！':'距目标还差 '+(track.goal-metres)+' m。')+
+    tip+(logAvailable?'':' 本次记录仅在当前页可用。');
+  $('sameCourse').classList.remove('hidden');
+}
+function retryTrip(r) {
+  if(!validTrip(r) || !['menu','over'].includes(state))return;
+  $('shelf').close();
+  startGame(null,false,r);
+}
+function renderLog() {
+  const list=$('items');
+  $('shelfTitle').textContent='我的跑步记录';
+  list.textContent=trips.length?'最近 20 局单人记录 · 点选同一赛道重跑。往期每日挑战按自由跑结算。':'完成一局自由跑或每日挑战后，就能在这里重跑同一赛道。';
+  if(trips.length){
+    const best=Math.max(...trips.map(r=>r.metres));
+    const summary=document.createElement('p');
+    summary.textContent='近期最远 '+best+' m · 共跑 '+trips.reduce((sum,r)=>sum+r.metres,0)+' m';
+    list.append(summary);
+    for(const r of trips){
+      const btn=document.createElement('button'),note=document.createElement('small');
+      btn.className='log-row';
+      btn.textContent=routes[r.route][0]+' · '+r.metres+' m　↻ 重跑';
+      note.textContent=new Date(r.at).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+
+        (r.day?' · 每日':' · 自由')+' · '+r.score+' 分 · '+r.coins+' ★';
+      btn.append(note);btn.onclick=()=>retryTrip(r);list.append(btn);
+    }
+  }
+  $('shelf').showModal();
+  $('shelf').scrollTop=0;
+}
+$('runs').onclick=renderLog;
+$('sameCourse').onclick=()=>{if(!raceMode && trips.length)retryTrip(trips[0]);};
+function renderGoal() {
+  if(!track || raceMode)return;
+  const m=Math.floor(distance);
+  if(m===lastShown)return;
+  lastShown=m;
+  const label=daily?'每日':track.retry?'同路':'目标';
+  $('pace').textContent=m>=track.goal?'✓ '+label+'达成':label+' '+m+' / '+track.goal+' m';
+}
 const level=()=>1+Math.floor(career.xp/500);
 function saveCareer(){
-  localStorage.setItem('naiwa-v2',JSON.stringify(career));
+  putLocal('naiwa-v2',JSON.stringify(career));
   gpSaveBank();
 }
 function dress(){
@@ -32700,7 +32802,7 @@ function changeZone(index){
   $('routeMeter').textContent=name;
 }
 function tour(){
-  const next=((raceMode?0:daily?daily%3:selected)+Math.floor(distance/500))%3;
+  const next=(track.route+Math.floor(distance/500))%3;
   if(next!==zone)changeZone(next);
   if(distance>=eventAt){
     eventSeed=(Math.imul(eventSeed,1664525)+1013904223)>>>0;
@@ -32739,18 +32841,19 @@ $('charts').onclick=()=>{
   $('shelfTitle').textContent='竞技最高分';
   const list=$('items');list.textContent='正在获取排名…';$('shelf').showModal();
   const ws=new WebSocket('wss://once.soaix.com/run-ws');
-  let received=false;
+  let received=false,active=true;
   const timeout=setTimeout(()=>ws.close(),6000);
-  $('shelf').addEventListener('close',()=>ws.close(),{once:true});
+  $('shelf').addEventListener('close',()=>{active=false;ws.close();},{once:true});
   ws.onopen=()=>ws.send(JSON.stringify({t:'ranks'}));
   ws.onmessage=e=>{
+    if(!active)return;
     const m=JSON.parse(e.data);if(m.t!=='ranks')return;
     received=true;
     list.textContent='距离（米）+ 金币 × 10 · 仅完整竞技局\n'+
       (m.top.map((r,i)=>(i+1)+'　'+r.name+'　'+r.score).join('\n')||'暂无记录');
     ws.close();
   };
-  ws.onclose=()=>{clearTimeout(timeout);if(!received&&$('shelf').open)list.textContent='暂时无法获取排名，请稍后再试。';};
+  ws.onclose=()=>{clearTimeout(timeout);if(active&&!received&&$('shelf').open)list.textContent='暂时无法获取排名，请稍后再试。';};
 };
 $('mapPrev').onclick=()=>{selected=(selected+2)%3;changeZone(selected);lobby();};
 $('mapNext').onclick=()=>{selected=(selected+1)%3;changeZone(selected);lobby();};
@@ -32797,10 +32900,13 @@ function animate(){
     if(hintStep===1&&distance>82){hintStep=2;showHint('限高牌，↓ 翻滚钻过去！');}
     if(hintStep===2&&distance>150){hintStep=3;showHint('斜坡可以冲上列车顶！');}
     /* 生成 */
-    spawnIn-=speed*dt;
-    if(spawnIn<=0){
-      spawnRow();
-      spawnIn=gpSpawnGap();
+    if(raceMode){
+      spawnIn-=speed*dt;
+      if(spawnIn<=0){spawnRow();spawnIn=gpSpawnGap();}
+    }else if(distance>=spawnIn){
+      // The world scrolls by this frame's delta immediately after generating the row.
+      spawnRow(SPAWN_Z+distance-spawnIn-speed*dt,spawnIn);
+      spawnIn+=gpSpawnGap(spawnIn);
     }
     gpTick(dt);
     updateHUD();
