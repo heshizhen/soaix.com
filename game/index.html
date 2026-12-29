@@ -241,26 +241,48 @@ body[data-tone=rose]{--paper:#fff0f2;--accent:#883c59;--edge:#e397b1}
   .side section[aria-label="游戏设置"]{order:-1}
   #archive{padding:12px}
 }
-</style></head>
+</style><style>
+ :root{--bg:#f8f9fb;--surface:#fff;--ink:#182139;--muted:#526078;--faint:#616d83;--line:#dee4ef;--radius:19px}
+ header{background:#ffffffef}
+ .brand{font:850 21px Arial,sans-serif;letter-spacing:-.045em}
+ .brand svg{width:30px;color:#2359d6}
+ .nav-links a.active{color:#2359d6}
+ .board-card,.side .panel{box-shadow:0 9px 30px #1f375408}
+ .board-card{background:var(--surface)}
+ .side .panel,.modal-card,#archive{border-radius:20px;background:#fff}
+ .studio button,.btn-dark{background:#1b2b49}
+ .studio button:hover,.btn-dark:hover{background:#274ec5}
+ .btn,button,input,select{touch-action:manipulation}
+ :is(button,a,select,input,canvas):focus-visible{outline:3px solid #3e6bdf;outline-offset:3px}
+ .board-card .player-bar.active{background:var(--paper)}
+ .player-bar .ptime{font-variant-numeric:tabular-nums}
+ @media(min-width:621px){
+  .wrap.hero{width:min(100%,1052px);text-align:left;padding:26px 24px 23px;display:flex;align-items:center;gap:20px}
+  .hero .eyebrow{display:none}.hero h1{font-size:32px;letter-spacing:-1px;margin:0}
+  .hero .hero-sub{margin:0;font-size:15px}.nav-links{gap:22px}
+ }
+ @media(max-width:620px){.brand{font-size:19px}.brand svg{width:27px}.board-card>.studio>*{min-height:40px}}
+</style>
+</head>
 <body>
 
 <header>
   <div class="wrap nav">
-    <a class="brand" href="../" aria-label="返回 SOAIX 首页"><span class="brand-mark">S</span>SOAIX</a>
+    <a class="brand" href="../" aria-label="返回 SOAIX 首页"><svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true"><path d="M0 20A20 20 0 0 1 20 0v10A10 10 0 0 1 10 20ZM20 0a20 20 0 0 1 20 20H30A10 10 0 0 1 20 10Zm20 20a20 20 0 0 1-20 20V30a10 10 0 0 1 10-10ZM20 40A20 20 0 0 1 0 20h10a10 10 0 0 1 10 10Z"/><circle cx="20" cy="20" r="4"/></svg>SOAIX</a>
     <nav class="nav-links" aria-label="页面导航">
       <a href="../">首页</a>
-      <a href="../tools/">AI 工具箱</a>
+      <a href="https://study.soaix.com/">逐题学习站</a>
       <a href="./" class="active">奶龙五子棋</a>
-      <a href="https://once.soaix.com" target="_blank" rel="noopener">PROJECT ONCE</a>
+      <a href="https://once.soaix.com" target="_blank" rel="noopener">一晤</a>
     </nav>
   </div>
 </header>
 
 <main>
   <div class="wrap hero">
-    <span class="eyebrow">SOAIX 小游戏</span>
-    <h1><span class="hl">奶龙五子棋</span></h1>
-    <p class="hero-sub">挑战奶龙 AI，或者进入<b>在线匹配池</b>和真人对弈——一方执黑子，另一方的棋子是圆滚滚的<b>奶龙本龙</b>。15×15 棋盘，先连成五子者胜。</p>
+    <span class="eyebrow">SOAIX　/　棋室</span>
+    <h1>奶龙五子棋</h1>
+    <p class="hero-sub">15 × 15 棋盘，五子连线获胜。和 AI 练手，或邀请朋友对弈。</p>
   </div>
 
   <div id="compactMode"></div>
@@ -403,8 +425,8 @@ body[data-tone=rose]{--paper:#fff0f2;--accent:#883c59;--edge:#e397b1}
     <p>© 2026 SOAIX · 阿振后花园</p>
     <nav class="foot-links" aria-label="页脚链接">
       <a href="../">首页</a>
-      <a href="../tools/">AI 工具箱</a>
-      <a href="https://once.soaix.com" target="_blank" rel="noopener">PROJECT ONCE</a>
+      <a href="https://study.soaix.com/">逐题学习站</a>
+      <a href="https://once.soaix.com" target="_blank" rel="noopener">一晤</a>
     </nav>
   </div>
 </footer>

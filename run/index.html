@@ -336,6 +336,29 @@
 #routeMeter{position:absolute;left:16px;top:calc(env(safe-area-inset-top,0px) + 60px);padding:4px 10px;background:#14264bbc;border-radius:20px;font-size:12px;font-weight:750;margin-top:3px;letter-spacing:.03em}
 @media(prefers-reduced-motion:reduce){#overMenu *,#menu *,#overMenu .panel{animation:none!important;transition:none!important}.confetti{display:none}}
 </style>
+<style>
+#menu{background:linear-gradient(180deg,rgba(9,39,67,.26),rgba(10,24,51,.74));padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+#menu .panel{width:min(100%,440px)}
+#menu .logo{letter-spacing:-.015em;font-size:clamp(42px,7vh,63px);transform:none;margin:12px auto 6px}
+.station{color:#fff;font:750 12px system-ui;letter-spacing:.18em}
+.ticket span{background:#142342e8;font-size:14px;font-variant-numeric:tabular-nums}
+.depot,#shelf{background:#101e3bee;border:1px solid #c7eaff59;box-shadow:0 18px 48px #09142952;border-radius:24px}
+.depot{padding:16px}
+.depot .route{padding:0 0 3px}
+.depot .tiles button,.depot #raceBtn{border-radius:14px;background:#ffffff0f;border:1px solid #c5d3f42e;color:#f5f9ff;min-height:62px}
+.depot .tiles button:hover,.route button:hover,#shelf button:hover{background:#ffffff2e}
+.depot .tiles small{color:#b8dcff;font-weight:550}
+.depot #startBtn{background:#adf2db;color:#103d3b;border:0;box-shadow:0 4px 0 #54bba4;font-size:21px;text-shadow:none;border-radius:16px}
+.guide,#tasks{font-size:13px;color:#e9f4ff}
+.route button,#shelf form button{width:42px;height:42px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-height:710px){
+ #menu .hero-stage{--size:clamp(70px,14vh,100px);height:var(--size)}
+ #menu .logo{font-size:38px;margin-top:7px}.depot{padding:12px}
+ .tiles button{padding:7px 12px}.ticket span{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){#menu *,#shelf *{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 <div id="game"></div><div id="grade"></div>
@@ -373,7 +396,7 @@
   <div class="panel">
     <div class="ticket"><span id="xp"></span><span id="wallet"></span></div>
     <div class="logo">奶娃快跑</div>
-    <div class="station">NAIWA EXPRESS　 /　02</div>
+    <div class="station">SOAIX　/　NAIWA EXPRESS</div>
     <div class="hero-stage"><div class="hero-ring"></div>
       <div class="mascot-wrap"><img id="mascotImg" alt="奶娃"></div>
       <div class="hero-shadow"></div>
